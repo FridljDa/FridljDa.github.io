@@ -2,28 +2,22 @@
  * The figures of scrap-conditional-independence:
  *
  * - line: the production line, orders of three ball types passing four
- *   machines, each recording three signals, and good balls and scrap at the end.
- * - question: ball type Z drives both a signal X_i and the scrap rate Y; the
- *   post asks whether X_i and Y are linked beyond that.
+ *   machines that record signals, and good balls and scrap at the end.
  * - pooled: orders where temperature tracks scrap across all orders, but not
  *   within any ball type.
- * - u-shape: a hypothetical signal in basketball orders, scrap rising as the
- *   temperature leaves its set point either way, so the best straight line is flat.
- * - cancel: a hypothetical signal whose slope is positive for footballs and
- *   negative for volleyballs, so the common slope the GCM estimates is flat.
- * - residual: the residual left after the ball type against a model's
- *   prediction of it from the signals and the ball type: flat, where a link
- *   would tilt the orders towards the diagonal.
- * - forest: each signal's slope on scrap, beta-hat, with its 95% interval,
- *   against a band of slopes too small to act on.
- * - comparison: per learner, the held-out error of the models on the signals,
- *   with and without the ball type, minus that of the ball type alone.
- * - x7: the orders behind X7's rejection, centred on their type, and how the
- *   slope falls without the 5% of orders with the largest products.
+ * - question: the given variables Z drive both the signals X and the scrap
+ *   rate Y; the post asks whether X and Y are linked beyond that. An
+ *   unobserved U can link them too.
+ * - interaction: a hypothetical signal whose slope on scrap is positive after
+ *   long waits and negative after short ones, so the common slope the GCM
+ *   estimates is flat.
+ * - evidence: per signal family, the GCM's strongest |T| against the highest
+ *   weight the models give it, in four quadrants.
  *
- * All data are made up; the post says so once. Drawn in the style of the site's other figures (palette, icons, short
- * labels); the prose explains them. Static: rendered on the server, no
- * JavaScript. ScrapFigure.astro wraps them.
+ * All data are made up; the post says so once. Drawn in the style of the
+ * site's other figures (palette, icons, short labels); the prose explains
+ * them. Static: rendered on the server, no JavaScript. ScrapFigure.astro wraps
+ * them.
  */
 import type { ComponentType, ReactNode } from 'react';
 import { color, edgePath, Ball, Gauge, Grade, PALETTE, type BallKind } from '../remotion/shared';
@@ -62,19 +56,8 @@ const Var = ({ name, sub }: { name: string; sub?: string }) => (
   </>
 );
 
-/** A range of signals, X_a–X_b, with the baseline restored after each subscript. */
-const SignalRange = ({ from, to }: { from: number; to: number }) => (
-  <>
-    <tspan fontStyle="italic">X</tspan>
-    <tspan dy="0.3em" fontSize="0.7em">{from}</tspan>
-    <tspan dy="-0.3em">–</tspan>
-    <tspan fontStyle="italic">X</tspan>
-    <tspan dy="0.3em" fontSize="0.7em">{to}</tspan>
-  </>
-);
-
 const LineDescription =
-  'The production line: orders of footballs, volleyballs and basketballs, the ball type Z, pass machines M1 to M4 in turn. Each machine records three signals: X1 to X3 at M1, X4 to X6 at M2, X7 to X9 at M3, X10 to X12 at M4. At the end of the line, balls are either good or scrap.';
+  'The production line: orders of footballs, volleyballs and basketballs pass machines M1 to M4 in turn. Each machine records signals X, such as run times, temperatures and pressures. At the end of the line, balls are either good or scrap.';
 
 function Line() {
   const arrow = 'scrap-line-arrow';
@@ -89,7 +72,7 @@ function Line() {
         <Ball key={kind} kind={kind} fill={BALLS[kind].fill} x={46} y={46 + i * 34} scale={0.85} />
       ))}
       <text x={50} y={162} textAnchor="middle" fontSize={16} fontWeight={600} fill={color('text')}>
-        Ball type <Var name="Z" />
+        Ball type
       </text>
 
       <path d={`M68,${machine.y} H${machine.left(0) - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
@@ -107,12 +90,13 @@ function Line() {
             </text>
             <line x1={cx} x2={cx} y1={machine.y + machine.h / 2} y2={125} stroke={color('node-border')} strokeWidth={2} />
             <Gauge x={cx} y={136} />
-            <text x={cx} y={174} textAnchor="middle" fontSize={19} fill={color('text')}>
-              <SignalRange from={3 * k + 1} to={3 * k + 3} />
-            </text>
           </g>
         );
       })}
+
+      <text x={machine.left(0) + (3 * 92 + machine.w) / 2} y={176} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+        Signals <Var name="X" />
+      </text>
 
       {[50, 110].map((y) => (
         <path key={y} d={edgePath({ x: 460, y: machine.y }, { x: 490, y })} fill="none" stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
@@ -130,37 +114,45 @@ function Line() {
 }
 
 const QuestionDescription =
-  'Three nodes. Ball type Z has arrows to signal X_i and to scrap rate Y. A dashed line with a question mark joins X_i and Y: are they linked beyond the ball type?';
+  'Four nodes. The given variables Z, ball type, cover material and season, have arrows to the signals X, process, planning and climate, and to the log scrap rate Y. A dashed arrow with a question mark goes from X to Y: are they linked beyond Z? Below, in grey and dotted, an unobserved U, such as the raw-material batch, has arrows to both X and Y.';
 
 function Question() {
   const arrow = 'scrap-question-arrow';
-  const node = { w: 156, h: 46 };
-  const z = { x: 210, y: 36 };
-  const x = { x: 90, y: 158 };
-  const y = { x: 330, y: 158 };
-  const box = (c: { x: number; y: number }, children: ReactNode) => (
-    <g>
-      <rect x={c.x - node.w / 2} y={c.y - node.h / 2} width={node.w} height={node.h} rx={9} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
-      <text x={c.x} y={c.y} dy="0.35em" textAnchor="middle" fontSize={18} fontWeight={600} fill={color('text')}>
-        {children}
+  const node = { w: 190, h: 58 };
+  const z = { x: 260, y: 40 };
+  const x = { x: 110, y: 170 };
+  const y = { x: 410, y: 170 };
+  const u = { x: 260, y: 270 };
+  const box = (c: { x: number; y: number }, title: ReactNode, sub: string, faded = false) => (
+    <g opacity={faded ? 0.55 : 1}>
+      <rect x={c.x - node.w / 2} y={c.y - node.h / 2} width={node.w} height={node.h} rx={9} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} strokeDasharray={faded ? '4 4' : undefined} />
+      <text x={c.x} y={c.y - 9} dy="0.35em" textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+        {title}
+      </text>
+      <text x={c.x} y={c.y + 13} dy="0.35em" textAnchor="middle" fontSize={14} fill={color('muted')}>
+        {sub}
       </text>
     </g>
   );
   return (
-    <Svg viewBox="0 0 420 190" label={QuestionDescription}>
+    <Svg viewBox="0 0 520 304" label={QuestionDescription}>
       <defs>
         <ArrowMarker id={arrow} />
       </defs>
-      <path d={`M${z.x - 30},${z.y + node.h / 2} L${x.x + 10},${x.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
-      <path d={`M${z.x + 30},${z.y + node.h / 2} L${y.x - 10},${y.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
-      <line x1={x.x + node.w / 2} x2={y.x - node.w / 2} y1={x.y} y2={y.y} stroke={color('text')} strokeWidth={2} strokeDasharray="6 5" />
-      <circle cx={z.x} cy={x.y} r={14} fill={color('surface')} stroke={color('text')} strokeWidth={2} />
-      <text x={z.x} y={x.y} dy="0.35em" textAnchor="middle" fontSize={17} fontWeight={700} fill={color('text')}>
+      <path d={`M${z.x - 40},${z.y + node.h / 2} L${x.x + 20},${x.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
+      <path d={`M${z.x + 40},${z.y + node.h / 2} L${y.x - 20},${y.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
+      <path d={`M${x.x + node.w / 2},${x.y} L${y.x - node.w / 2 - 3},${y.y}`} stroke={color('text')} strokeWidth={2} strokeDasharray="6 5" markerEnd={`url(#${arrow})`} />
+      <g opacity={0.55}>
+        <path d={`M${u.x - 60},${u.y - node.h / 2} L${x.x + 30},${x.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
+        <path d={`M${u.x + 60},${u.y - node.h / 2} L${y.x - 30},${y.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
+      </g>
+      <text x={z.x} y={x.y - 14} textAnchor="middle" fontSize={18} fontWeight={700} fill={color('text')}>
         ?
       </text>
-      {box(z, <>Ball type <Var name="Z" /></>)}
-      {box(x, <>Signal <Var name="X" sub="i" /></>)}
-      {box(y, <>Scrap rate <Var name="Y" /></>)}
+      {box(z, <>Given <Var name="Z" /></>, 'ball type, material, season')}
+      {box(x, <>Signals <Var name="X" /></>, 'process, planning, climate')}
+      {box(y, <>Scrap <Var name="Y" /></>, 'log scrap rate')}
+      {box(u, <>Unobserved <Var name="U" /></>, 'e.g. raw-material batch', true)}
     </Svg>
   );
 }
@@ -343,103 +335,61 @@ function Pooled() {
 }
 
 /**
- * Basketball orders, temperature as distance d from the set point: scrap grows
- * with d squared, averaging the 4.9% the post gives basketballs. Mirrored, so
- * the orders are spread symmetrically about the set point.
+ * A hypothetical signal, M3's temperature, each order centred on what Z
+ * predicts: scrap rises with temperature after a long wait and falls after a
+ * short one, so the common slope through all orders is about flat.
  */
-const uMean = (d: number) => 4.4 + 0.03 * d * d;
-const U_ORDERS = (() => {
-  const rand = random(11);
-  return Array.from({ length: 30 }, () => 4.2 * normal(rand)).flatMap((d) =>
-    [d, -d].filter((v) => Math.abs(v) < 9.6).map((v) => ({ x: v, y: uMean(v) + 0.45 * normal(rand) })),
-  );
-})();
-
-const UShapeDescription =
-  'A hypothetical signal in basketball orders: scrap rate against how far the temperature is from its set point, from 10 degrees below to 10 above. Scrap is lowest at the set point and rises in both directions, a U. The best straight line through the orders is flat, so the covariance is about zero. The conditional mean follows the U.';
-
-function UShape() {
-  const box = { left: 56, top: 40, right: 412, bottom: 290 };
-  const x: Axis = { min: -10, max: 10, ticks: [-10, -5, 0, 5, 10], format: signed, label: 'Temperature − set point (°C)' };
-  const y = scrapAxis(8);
-  const { sx, sy } = scales(box, x, y);
-  const line = fit(U_ORDERS);
-  const curve = Array.from({ length: 41 }, (_, i) => -9.6 + (i * 19.2) / 40)
-    .map((d, i) => `${i ? 'L' : 'M'}${sx(d)},${sy(uMean(d))}`)
-    .join(' ');
-
-  return (
-    <Svg viewBox="0 0 560 350" label={UShapeDescription}>
-      <Axes box={box} x={x} y={y} />
-      {U_ORDERS.map((o, i) => (
-        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS.basketball.fill} />
-      ))}
-      <path d={curve} fill="none" stroke={color('text')} strokeWidth={2.5} strokeLinecap="round" />
-      <path d={`M${sx(-9.6)},${sy(line(-9.6))} L${sx(9.6)},${sy(line(9.6))}`} stroke={color('text')} strokeWidth={2} strokeDasharray="6 4" />
-      <g fontSize={16} fill={color('text')}>
-        <text x={sx(9.6) + 10} y={sy(uMean(9.6))} dy="0.35em">
-          Conditional mean
-        </text>
-        <text x={sx(9.6) + 10} y={sy(line(9.6))} dy="0.35em">
-          Best straight line
-        </text>
-      </g>
-    </Svg>
-  );
-}
-
-/**
- * A hypothetical signal in footballs and volleyballs, each order centred on its
- * type's averages: scrap rises with temperature in one type and falls in the
- * other, so the common slope through all of them is about flat.
- */
-const CANCEL_SLOPE: Partial<Record<BallKind, number>> = { football: 0.09, volleyball: -0.09 };
-const CANCEL_ORDERS = (() => {
+const GROUPS = {
+  long: { label: 'Long wait', fill: '#2563eb', slope: 0.09 },
+  short: { label: 'Short wait', fill: '#c06c9b', slope: -0.09 },
+};
+type Group = keyof typeof GROUPS;
+const INTERACTION_ORDERS = (() => {
   const rand = random(7);
-  const centred = (['football', 'volleyball'] as BallKind[]).map((kind) => {
+  const centred = (['long', 'short'] as Group[]).map((group) => {
     const orders = Array.from({ length: 30 }, () => 3 * normal(rand))
       .filter((x) => Math.abs(x) < 7.5)
-      .map((x) => ({ kind, x, y: CANCEL_SLOPE[kind]! * x + 0.22 * normal(rand) }));
+      .map((x) => ({ group, x, y: GROUPS[group].slope * x + 0.22 * normal(rand) }));
     const mx = orders.reduce((s, o) => s + o.x, 0) / orders.length;
     const my = orders.reduce((s, o) => s + o.y, 0) / orders.length;
     return orders.map((o) => ({ ...o, x: o.x - mx, y: o.y - my }));
   });
-  // Tilt the volleyballs just enough that the two covariances cancel exactly.
-  const [football, volleyball] = centred;
+  // Tilt the short waits just enough that the two covariances cancel exactly.
+  const [long, short] = centred;
   const sum = (orders: { x: number; y: number }[], f: (o: { x: number; y: number }) => number) => orders.reduce((s, o) => s + f(o), 0);
-  const tilt = -(sum(football, (o) => o.x * o.y) + sum(volleyball, (o) => o.x * o.y)) / sum(volleyball, (o) => o.x * o.x);
-  return [...football, ...volleyball.map((o) => ({ ...o, y: o.y + tilt * o.x }))];
+  const tilt = -(sum(long, (o) => o.x * o.y) + sum(short, (o) => o.x * o.y)) / sum(short, (o) => o.x * o.x);
+  return [...long, ...short.map((o) => ({ ...o, y: o.y + tilt * o.x }))];
 })();
 
-const CancelDescription =
-  'A hypothetical signal in football and volleyball orders, each centred on its ball type\'s averages: scrap rate against temperature, both as differences from the type\'s average. In footballs, scrap rises with temperature; in volleyballs, it falls. The best line through all orders together, the common slope, is flat: the two covariances cancel.';
+const InteractionDescription =
+  'A hypothetical signal: scrap rate against the temperature at M3, both as differences from what the given variables predict. After a long wait between M2 and M3, scrap rises with temperature; after a short wait, it falls. The best line through all orders together, the common slope, is flat: the two covariances cancel.';
 
-function Cancel() {
+function Interaction() {
   const box = { left: 64, top: 40, right: 420, bottom: 290 };
-  const x: Axis = { min: -8, max: 8, ticks: [-8, -4, 0, 4, 8], format: signed, label: 'Temperature − type average (°C)' };
-  const y: Axis = { min: -1, max: 1, ticks: [-1, 0, 1], format: signed, label: 'Scrap rate − type average (percentage points)' };
+  const x: Axis = { min: -8, max: 8, ticks: [-8, -4, 0, 4, 8], format: signed, label: 'M3 temperature − expected from Z (°C)' };
+  const y: Axis = { min: -1, max: 1, ticks: [-1, 0, 1], format: signed, label: 'Scrap rate − expected from Z (percentage points)' };
   const { sx, sy } = scales(box, x, y);
-  const common = fit(CANCEL_ORDERS);
-  const lo = Math.min(...CANCEL_ORDERS.map((o) => o.x));
-  const hi = Math.max(...CANCEL_ORDERS.map((o) => o.x));
+  const common = fit(INTERACTION_ORDERS);
+  const lo = Math.min(...INTERACTION_ORDERS.map((o) => o.x));
+  const hi = Math.max(...INTERACTION_ORDERS.map((o) => o.x));
   return (
-    <Svg viewBox="0 0 560 352" label={CancelDescription}>
+    <Svg viewBox="0 0 560 352" label={InteractionDescription}>
       <Axes box={box} x={x} y={y} />
-      {CANCEL_ORDERS.map((o, i) => (
-        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      {INTERACTION_ORDERS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={GROUPS[o.group].fill} />
       ))}
-      {(['football', 'volleyball'] as BallKind[]).map((kind) => {
-        const orders = CANCEL_ORDERS.filter((o) => o.kind === kind);
+      {(['long', 'short'] as Group[]).map((group) => {
+        const orders = INTERACTION_ORDERS.filter((o) => o.group === group);
         const line = fit(orders);
         const a = Math.min(...orders.map((o) => o.x));
         const b = Math.max(...orders.map((o) => o.x));
         const d = `M${sx(a)},${sy(line(a))} L${sx(b)},${sy(line(b))}`;
         return (
-          <g key={kind}>
+          <g key={group}>
             <path d={d} stroke={color('surface')} strokeWidth={7} strokeLinecap="round" />
-            <path d={d} stroke={BALLS[kind].fill} strokeWidth={3} strokeLinecap="round" />
-            <text x={sx(b) + 10} y={sy(line(b))} dy="0.35em" fontSize={16} fontWeight={600} fill={BALLS[kind].fill}>
-              {BALLS[kind].label}
+            <path d={d} stroke={GROUPS[group].fill} strokeWidth={3} strokeLinecap="round" />
+            <text x={sx(b) + 10} y={sy(line(b))} dy="0.35em" fontSize={16} fontWeight={600} fill={GROUPS[group].fill}>
+              {GROUPS[group].label}
             </text>
           </g>
         );
@@ -452,278 +402,96 @@ function Cancel() {
   );
 }
 
-/** Held-out orders: what the ball type leaves of each order's scrap rate, and a model's guess at it from the signals and the ball type, which know nothing about it. */
-const RESIDUAL_ORDERS = (() => {
-  const rand = random(5);
-  return Array.from({ length: 70 }, () => ({ x: 0.6 * normal(rand), y: 0.08 * normal(rand) })).filter((o) => Math.abs(o.x) < 1.9);
-})();
-
-const ResidualDescription =
-  'Held-out orders: the residual left after subtracting the average scrap rate of the order\'s ball type, against a second model\'s prediction of that residual from the signals and the ball type, both in percentage points from −2 to +2. The orders form a flat band around zero. A dashed diagonal marks where they would lie if the signals predicted the residual perfectly; a link would tilt the band towards it.';
-
-function Residual() {
-  const box = { left: 64, top: 40, right: 364, bottom: 340 };
-  const axis = (label: string): Axis => ({ min: -2, max: 2, ticks: [-2, -1, 0, 1, 2], format: signed, label });
-  const x = axis('Actual residual (percentage points)');
-  const y = axis('Predicted residual (percentage points)');
-  const { sx, sy } = scales(box, x, y);
-  return (
-    <Svg viewBox="0 0 384 402" label={ResidualDescription}>
-      <Axes box={box} x={x} y={y} />
-      <path d={`M${sx(-2)},${sy(-2)} L${sx(2)},${sy(2)}`} stroke={color('text')} strokeWidth={2} strokeDasharray="6 4" />
-      {RESIDUAL_ORDERS.map((o, i) => (
-        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
-      ))}
-      <text x={sx(1.6) - 10} y={sy(1.6)} dy="0.35em" textAnchor="end" fontSize={16} fill={color('text')}>
-        Predicted = actual
-      </text>
-    </Svg>
-  );
-}
-
 /**
- * Results of the GCM, one row per signal: beta-hat, the slope of scrap on the
- * signal in percentage points per within-type standard deviation of the
- * signal, and the half-width of its 95% interval. X7 is the one rejection at
- * 5% (p = 0.02), X11 the one interval reaching past the band. The post quotes
- * these numbers.
+ * The evidence per signal family, as the post's table gives it: the GCM's
+ * strongest |T| in the family, the highest weight its strongest column gets
+ * in any of the six attributions (percent of the attribution's total), and
+ * the priority the post gives it. `side` places the label.
  */
-const FOREST: { estimate: number; halfWidth: number }[] = [
-  { estimate: -0.021, halfWidth: 0.058 },
-  { estimate: 0.034, halfWidth: 0.061 },
-  { estimate: 0.008, halfWidth: 0.057 },
-  { estimate: -0.045, halfWidth: 0.066 },
-  { estimate: 0.012, halfWidth: 0.059 },
-  { estimate: 0.027, halfWidth: 0.071 },
-  { estimate: 0.075, halfWidth: 0.063 },
-  { estimate: -0.03, halfWidth: 0.06 },
-  { estimate: 0.041, halfWidth: 0.064 },
-  { estimate: -0.016, halfWidth: 0.062 },
-  { estimate: -0.03, halfWidth: 0.165 },
-  { estimate: 0.019, halfWidth: 0.058 },
+type Priority = 'A' | 'B' | 'C' | 'none';
+const EVIDENCE: { label: string; t: number; weight: number; priority: Priority; side: 'left' | 'right' | 'above' }[] = [
+  { label: 'Waits M2→M3', t: 3.9, weight: 5.5, priority: 'A', side: 'above' },
+  { label: 'Run times', t: 3.4, weight: 14, priority: 'A', side: 'left' },
+  { label: 'Batch size', t: 2.2, weight: 10, priority: 'B', side: 'right' },
+  { label: 'M3 temperature', t: 1.2, weight: 12, priority: 'B', side: 'right' },
+  { label: 'Outside climate', t: 0.7, weight: 7, priority: 'B', side: 'right' },
+  { label: 'Hall temperature', t: 1.4, weight: 3, priority: 'B', side: 'left' },
+  { label: 'Glue temperature', t: 1.9, weight: 0.5, priority: 'B', side: 'right' },
+  { label: 'M2 unit', t: 2.1, weight: 2, priority: 'B', side: 'above' },
+  { label: 'Rework', t: 1.1, weight: 4.5, priority: 'C', side: 'left' },
+  { label: 'Start time', t: 2.6, weight: 1.5, priority: 'C', side: 'right' },
+  { label: 'Spin speed', t: 0.4, weight: 1.2, priority: 'none', side: 'right' },
 ];
-/** Slopes inside ±BAND percentage points per within-type standard deviation are too small to act on. */
-const BAND = 0.15;
-/** Signals to look at, with the short note the figure gives each. */
-const LOOK_HERE: Record<number, ReactNode> = {
-  7: (
-    <>
-      <tspan fontStyle="italic">p</tspan> = 0.02
-    </>
-  ),
-  11: 'Wide interval',
+/** The GCM's threshold at raw p = 0.05, and after Benjamini–Hochberg over 45 tests. */
+const RAW = 1.96;
+const CORRECTED = 3.1;
+/** Weight from which the models count as relying on a family. */
+const RELIED = 5;
+const PRIORITY: Record<Priority, { label: string; fill: string }> = {
+  A: { label: 'A', fill: color('ok') },
+  B: { label: 'B', fill: PALETTE[2] },
+  C: { label: 'C', fill: color('muted') },
+  none: { label: 'No finding', fill: 'none' },
 };
 
-const ForestDescription =
-  'For each of the twelve signals, grouped by machine M1 to M4, the slope of scrap on the signal in percentage points per within-type standard deviation of the signal, with its 95% interval, on a scale from −0.25 to +0.25. A shaded band from −0.15 to +0.15 marks slopes too small to act on. Every interval but one lies inside the band. X7 at M3 is the only interval that excludes zero, from 0.01 to 0.14, with p = 0.02. X11 at M4 has a wide interval, from −0.20 to +0.14, reaching past the band on the left.';
+const EvidenceDescription =
+  'Evidence per signal family. Horizontally, the strongest test statistic |T| of the family given Z, from 0 to 5, with a dotted line at the raw 5% threshold, 1.96, and a dashed line at the threshold after correcting for 45 tests, 3.1. Vertically, the highest weight the models give the family, from 0 to 15%. The top right quadrant, where both point, is shaded. In it: run times (|T| 3.4, 14%) and waits between M2 and M3 (3.9, 5.5%), both priority A and past the corrected threshold, and batch size (2.2, 10%), priority B. Top left, models only: M3 temperature (1.2, 12%) and outside climate (0.7, 7%). Bottom right, test only: start time (2.6), M2 unit (2.1). Bottom left: hall temperature, glue temperature, rework and spin speed.';
 
-function Forest() {
-  const box = { left: 104, top: 56, right: 470, bottom: 400 };
-  const row = 24;
-  const gap = 12;
-  const min = -0.25;
-  const max = 0.25;
-  const sx = (v: number) => box.left + ((v - min) / (max - min)) * (box.right - box.left);
-  const rowY = (i: number) => box.top + 10 + i * row + Math.floor(i / 3) * gap + row / 2;
-
+function Evidence() {
+  const box = { left: 64, top: 48, right: 520, bottom: 320 };
+  const x: Axis = { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], format: (v) => `${v}`, label: 'Strongest |T| given Z' };
+  const y: Axis = { min: 0, max: 18, ticks: [0, 5, 10, 15], format: percent, label: 'Highest model weight' };
+  const { sx, sy } = scales(box, x, y);
+  const place = { left: { dx: -10, dy: 0, anchor: 'end' }, right: { dx: 10, dy: 0, anchor: 'start' }, above: { dx: 0, dy: -16, anchor: 'middle' } } as const;
   return (
-    <Svg viewBox="0 0 560 488" label={ForestDescription}>
-      <rect x={sx(-BAND)} y={box.top} width={sx(BAND) - sx(-BAND)} height={box.bottom - box.top} fill={color('edge')} fillOpacity={0.4} />
-      <text x={sx(0)} y={box.top - 14} textAnchor="middle" fontSize={16} fontWeight={600} fill={color('text')}>
-        Too small to act on (±{BAND})
-      </text>
-
-      <g fontSize={16} fill={color('muted')}>
-        {[-0.2, -0.1, 0, 0.1, 0.2].map((t) => (
-          <g key={t}>
-            <line x1={sx(t)} x2={sx(t)} y1={box.top} y2={box.bottom} stroke={color(t === 0 ? 'node-border' : 'edge')} strokeWidth={t === 0 ? 1.5 : 1} />
-            <text x={sx(t)} y={box.bottom + 22} textAnchor="middle">
-              {signed(t)}
-            </text>
-          </g>
-        ))}
-      </g>
-      <g textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
-        <text x={(box.left + box.right) / 2} y={box.bottom + 50}>
-          Percentage points of scrap
+    <Svg viewBox="0 0 560 410" label={EvidenceDescription}>
+      <rect x={sx(RAW)} y={box.top} width={box.right - sx(RAW)} height={sy(RELIED) - box.top} fill={color('edge')} fillOpacity={0.4} />
+      <Axes box={box} x={x} y={y} />
+      <line x1={sx(RAW)} x2={sx(RAW)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="2 4" />
+      <line x1={sx(CORRECTED)} x2={sx(CORRECTED)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="7 5" />
+      <g fontSize={14} fill={color('muted')}>
+        <text x={sx(RAW)} y={box.top - 8} textAnchor="middle">
+          p = 0.05
         </text>
-        <text x={(box.left + box.right) / 2} y={box.bottom + 72}>
-          per within-type standard deviation of the signal
+        <text x={sx(CORRECTED)} y={box.top - 8} textAnchor="middle">
+          corrected
+        </text>
+        <text x={box.left + 8} y={box.top + 18}>
+          Models only
+        </text>
+        <text x={box.right - 8} y={box.top + 18} textAnchor="end">
+          Both
+        </text>
+        <text x={box.right - 8} y={box.bottom - 10} textAnchor="end">
+          Test only
         </text>
       </g>
-
-      {[0, 1, 2, 3].map((m) => (
-        <text key={m} x={8} y={(rowY(3 * m) + rowY(3 * m + 2)) / 2} dy="0.35em" fontSize={16} fontWeight={600} fill={color('text')}>
-          M{m + 1}
-        </text>
-      ))}
-
-      {FOREST.map(({ estimate, halfWidth }, i) => {
-        const y = rowY(i);
-        const note = LOOK_HERE[i + 1];
-        const fill = note ? color('warn') : PALETTE[3];
+      {EVIDENCE.map((e) => {
+        const p = place[e.side];
+        const { fill } = PRIORITY[e.priority];
         return (
-          <g key={i}>
-            {note && (
-              <text x={sx(estimate + halfWidth) + 12} y={y} dy="0.35em" fontSize={16} fill={color('text')}>
-                {note}
-              </text>
-            )}
-            <text x={box.left - 14} y={y} dy="0.35em" textAnchor="end" fontSize={17} fill={color('text')}>
-              <Var name="X" sub={String(i + 1)} />
+          <g key={e.label}>
+            <circle cx={sx(e.t)} cy={sy(e.weight)} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : color('surface')} strokeWidth={fill === 'none' ? 2 : 1.5} />
+            <text x={sx(e.t) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
+              {e.label}
             </text>
-            <line x1={sx(estimate - halfWidth)} x2={sx(estimate + halfWidth)} y1={y} y2={y} stroke={fill} strokeWidth={3} strokeLinecap="round" />
-            <circle cx={sx(estimate)} cy={y} r={5.5} fill={fill} stroke={color('surface')} strokeWidth={1.5} />
           </g>
         );
       })}
-    </Svg>
-  );
-}
-
-/**
- * Results of the model comparison, per learner: the held-out mean absolute
- * error of a model minus that of the model on the ball type alone, with the
- * half-width of its 95% bootstrap interval, in percentage points. Positive is
- * worse. They average to the post's 0.49 − 0.48 and 0.51 − 0.48.
- */
-const COMPARISON: { learner: string; both: [number, number]; signals: [number, number] }[] = [
-  { learner: 'XGBoost', both: [0.012, 0.018], signals: [0.035, 0.022] },
-  { learner: 'Random forest', both: [0.008, 0.017], signals: [0.025, 0.02] },
-  { learner: 'TabICL', both: [0.01, 0.016], signals: [0.03, 0.021] },
-];
-const INPUTS = [
-  { key: 'both', label: 'Type + signals', fill: PALETTE[3] },
-  { key: 'signals', label: 'Signals only', fill: PALETTE[1] },
-] as const;
-
-const ComparisonDescription =
-  'For each of three learners, XGBoost, a random forest and TabICL: how much higher the held-out mean absolute error is than that of the same learner on the ball type alone, with a 95% interval, on a scale from −0.04 to +0.08 percentage points. Adding the signals to the ball type changes the error by about +0.01, with intervals that include zero. The signals on their own are about 0.03 worse, with intervals that mostly exclude zero. No learner gains from the signals.';
-
-function Comparison() {
-  const box = { left: 132, top: 40, right: 400, bottom: 268 };
-  const min = -0.04;
-  const max = 0.08;
-  const sx = (v: number) => box.left + ((v - min) / (max - min)) * (box.right - box.left);
-  const group = (box.bottom - box.top) / COMPARISON.length;
-  const rowY = (i: number, j: number) => box.top + i * group + group / 2 + (j - 0.5) * 26;
-
-  return (
-    <Svg viewBox="0 0 560 352" label={ComparisonDescription}>
-      <g fontSize={16} fill={color('muted')}>
-        {[-0.04, 0, 0.04, 0.08].map((t) => (
-          <g key={t}>
-            <line x1={sx(t)} x2={sx(t)} y1={box.top} y2={box.bottom} stroke={color(t === 0 ? 'node-border' : 'edge')} strokeWidth={t === 0 ? 1.5 : 1} />
-            <text x={sx(t)} y={box.bottom + 22} textAnchor="middle">
-              {signed(t)}
-            </text>
-          </g>
-        ))}
+      <g fontSize={15} fill={color('text')}>
+        {(Object.keys(PRIORITY) as Priority[]).map((key, i) => {
+          const { label, fill } = PRIORITY[key];
+          const cx = 150 + i * 90;
+          return (
+            <g key={key}>
+              <circle cx={cx} cy={396} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : 'none'} strokeWidth={2} />
+              <text x={cx + 12} y={396} dy="0.35em">
+                {label}
+              </text>
+            </g>
+          );
+        })}
       </g>
-      <text x={sx(0)} y={box.top - 14} textAnchor="middle" fontSize={16} fontWeight={600} fill={color('text')}>
-        Ball type alone
-      </text>
-      <g textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
-        <text x={(box.left + box.right) / 2} y={box.bottom + 50}>
-          Held-out absolute error minus that of the
-        </text>
-        <text x={(box.left + box.right) / 2} y={box.bottom + 72}>
-          ball type alone (percentage points)
-        </text>
-      </g>
-
-      {COMPARISON.map((c, i) => (
-        <g key={c.learner}>
-          <text x={box.left - 14} y={(rowY(i, 0) + rowY(i, 1)) / 2} dy="0.35em" textAnchor="end" fontSize={17} fontWeight={600} fill={color('text')}>
-            {c.learner}
-          </text>
-          {INPUTS.map(({ key, label, fill }, j) => {
-            const [estimate, halfWidth] = c[key];
-            const y = rowY(i, j);
-            return (
-              <g key={key}>
-                <line x1={sx(estimate - halfWidth)} x2={sx(estimate + halfWidth)} y1={y} y2={y} stroke={fill} strokeWidth={3} strokeLinecap="round" />
-                <circle cx={sx(estimate)} cy={y} r={5.5} fill={fill} stroke={color('surface')} strokeWidth={1.5} />
-                {i === 0 && (
-                  <text x={sx(estimate + halfWidth) + 12} y={y} dy="0.35em" fontSize={16} fontWeight={600} fill={fill}>
-                    {label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </g>
-      ))}
-    </Svg>
-  );
-}
-
-/**
- * X7, the one signal the GCM rejected before correction: each order's signal
- * and scrap rate minus its ball type's averages, the signal in within-type
- * standard deviations. Most orders follow a slope of 0.05; four far out on
- * the signal pull the slope through all of them up to the post's 0.075. The
- * 5% of orders with the largest products R_k are found, not placed, so the
- * figure shows what the influence check does.
- */
-const X7_ORDERS = (() => {
-  const rand = random(13);
-  const centre = (orders: Order[]) => {
-    const mx = orders.reduce((s, o) => s + o.x, 0) / orders.length;
-    const my = orders.reduce((s, o) => s + o.y, 0) / orders.length;
-    return orders.map((o) => ({ x: o.x - mx, y: o.y - my }));
-  };
-  const bulk = centre(Array.from({ length: 114 }, () => ({ x: normal(rand), y: 0.5 * normal(rand) })).filter((o) => Math.abs(o.x) < 2.2 && Math.abs(o.y) < 1.3));
-  const line = fit(bulk);
-  const tilted = bulk.map((o) => ({ ...o, y: o.y + (0.05 - (line(1) - line(0))) * o.x }));
-  const far: Order[] = [
-    [2.8, 1],
-    [2.5, 1],
-    [-2.7, -1],
-    [-2.4, -1],
-  ].map(([x, y]) => ({ x, y }));
-  // Scale the far orders' scrap so the slope through all orders is exactly 0.075.
-  const sum = (orders: Order[], f: (o: Order) => number) => orders.reduce((s, o) => s + f(o), 0);
-  const xx = (o: Order) => o.x * o.x;
-  const xy = (o: Order) => o.x * o.y;
-  const k = (0.075 * (sum(tilted, xx) + sum(far, xx)) - sum(tilted, xy)) / sum(far, xy);
-  const orders = [...tilted, ...far.map((o) => ({ ...o, y: k * o.y }))];
-  const cut = [...orders].sort((a, b) => Math.abs(xy(b)) - Math.abs(xy(a)))[Math.round(0.05 * orders.length) - 1];
-  return orders.map((o) => ({ ...o, top: Math.abs(xy(o)) >= Math.abs(xy(cut)) }));
-})();
-
-const X7Description =
-  'Signal X7 against scrap, each order as its difference from its ball type\'s averages: the signal in within-type standard deviations from −3 to +3, scrap in percentage points from −1.5 to +1.5. A solid line through all orders has the slope 0.075. Six orders, the 5% with the largest products of the two differences, are highlighted; four of them lie far out on the signal, two on each side. A dashed line through the other orders is nearly flat, with the slope 0.02.';
-
-function X7() {
-  const box = { left: 64, top: 40, right: 400, bottom: 290 };
-  const x: Axis = { min: -3, max: 3, ticks: [-3, -2, -1, 0, 1, 2, 3], format: signed, label: 'Signal − type average (standard deviations)' };
-  const y: Axis = { min: -1.5, max: 1.5, ticks: [-1, 0, 1], format: signed, label: 'Scrap rate − type average (percentage points)' };
-  const { sx, sy } = scales(box, x, y);
-  const lines = [
-    { label: 'All orders', line: fit(X7_ORDERS), dash: undefined },
-    { label: 'Without the 5%', line: fit(X7_ORDERS.filter((o) => !o.top)), dash: '6 4' },
-  ];
-  return (
-    <Svg viewBox="0 0 560 352" label={X7Description}>
-      <Axes box={box} x={x} y={y} />
-      {X7_ORDERS.filter((o) => !o.top).map((o, i) => (
-        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
-      ))}
-      {X7_ORDERS.filter((o) => o.top).map((o, i) => (
-        <circle key={i} cx={sx(o.x)} cy={sy(o.y)} r={6} fill={color('warn')} stroke={color('surface')} strokeWidth={1.5} />
-      ))}
-      {lines.map(({ label, line, dash }) => (
-        <g key={label}>
-          <path d={`M${sx(-2.8)},${sy(line(-2.8))} L${sx(2.8)},${sy(line(2.8))}`} stroke={color('text')} strokeWidth={2} strokeDasharray={dash} />
-          <text x={sx(2.8) + 10} y={sy(line(2.8)) + (dash ? 10 : -10)} dy="0.35em" fontSize={16} fill={color('text')}>
-            {label}
-          </text>
-        </g>
-      ))}
-      <text x={sx(-2.9)} y={sy(1.3)} dy="0.35em" fontSize={16} fontWeight={600} fill={color('warn')}>
-        Largest 5% of products
-      </text>
     </Svg>
   );
 }
@@ -734,14 +502,10 @@ function X7() {
  */
 export const FIGURES = {
   line: { component: Line, description: LineDescription, width: 600 },
-  question: { component: Question, description: QuestionDescription, width: 440 },
   pooled: { component: Pooled, description: PooledDescription, width: 600 },
-  'u-shape': { component: UShape, description: UShapeDescription, width: 600 },
-  cancel: { component: Cancel, description: CancelDescription, width: 600 },
-  residual: { component: Residual, description: ResidualDescription, width: 420 },
-  forest: { component: Forest, description: ForestDescription, width: 600 },
-  comparison: { component: Comparison, description: ComparisonDescription, width: 600 },
-  x7: { component: X7, description: X7Description, width: 600 },
+  question: { component: Question, description: QuestionDescription, width: 560 },
+  interaction: { component: Interaction, description: InteractionDescription, width: 600 },
+  evidence: { component: Evidence, description: EvidenceDescription, width: 600 },
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
 export type FigureName = keyof typeof FIGURES;
