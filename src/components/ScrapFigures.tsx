@@ -11,7 +11,9 @@
  * - interaction: a hypothetical signal whose slope on scrap is positive for
  *   footballs and negative for volleyballs, so the common slope the GCM
  *   estimates is flat.
- * - evidence: per signal family, the GCM's strongest |T| against the highest
+ * - pipeline: the GCM's five steps, from residuals to Benjamini–Hochberg.
+ * - decision: the sorted family p-values against the Benjamini–Hochberg line.
+ * - evidence: per signal family, the GCM's family p-value against the highest
  *   weight the models give it, in four quadrants.
  *
  * All data are made up; the post says so once. Drawn in the style of the
@@ -242,6 +244,8 @@ const Dot = ({ x, y, fill }: { x: number; y: number; fill: string }) => (
 );
 
 const percent = (v: number) => `${v}%`;
+/** p-value ticks on a log scale, by their log10. */
+const P_TICK: Record<number, string> = { 0: '1', [-1]: '0.1', [-2]: '0.01', [-3]: '0.001', [-4]: '0.0001' };
 const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`.replace('-', '−'));
 const scrapAxis = (max: number): Axis => ({
   min: 0,
@@ -403,28 +407,28 @@ function Interaction() {
 }
 
 /**
- * The evidence per signal family, as the post's table gives it: the GCM's
- * strongest |T| in the family, the highest weight its strongest column gets
- * in any of the six attributions (percent of the attribution's total), and
- * the priority the post gives it. `side` places the label.
+ * The evidence per signal family, as the post's table gives it: the family's
+ * GCM p-value (plotted as -log10 p), the highest weight its strongest column
+ * gets in any of the six attributions (percent of the attribution's total),
+ * and the priority the post gives it. `side` places the label.
  */
 type Priority = 'A' | 'B' | 'C' | 'none';
-const EVIDENCE: { label: string; t: number; weight: number; priority: Priority; side: 'left' | 'right' | 'above' }[] = [
-  { label: 'Waits M2→M3', t: 3.9, weight: 5.5, priority: 'A', side: 'above' },
-  { label: 'Run times', t: 3.4, weight: 14, priority: 'A', side: 'left' },
-  { label: 'Batch size', t: 2.2, weight: 10, priority: 'B', side: 'right' },
-  { label: 'M3 temperature', t: 1.2, weight: 12, priority: 'B', side: 'right' },
-  { label: 'Outside climate', t: 0.7, weight: 7, priority: 'B', side: 'right' },
-  { label: 'Hall temperature', t: 1.4, weight: 3, priority: 'B', side: 'left' },
-  { label: 'Glue temperature', t: 1.9, weight: 0.5, priority: 'B', side: 'right' },
-  { label: 'M2 unit', t: 2.1, weight: 2, priority: 'B', side: 'above' },
-  { label: 'Rework', t: 1.1, weight: 4.5, priority: 'C', side: 'left' },
-  { label: 'Start time', t: 2.6, weight: 1.5, priority: 'C', side: 'right' },
-  { label: 'Spin speed', t: 0.4, weight: 1.2, priority: 'none', side: 'right' },
+const EVIDENCE: { label: string; p: number; weight: number; priority: Priority; side: 'left' | 'right' | 'above' }[] = [
+  { label: 'Waits M2→M3', p: 0.0002, weight: 5.5, priority: 'A', side: 'above' },
+  { label: 'Run times', p: 0.0015, weight: 14, priority: 'A', side: 'left' },
+  { label: 'Batch size', p: 0.04, weight: 10, priority: 'B', side: 'right' },
+  { label: 'M3 temperature', p: 0.35, weight: 12, priority: 'B', side: 'right' },
+  { label: 'Outside climate', p: 0.7, weight: 7, priority: 'B', side: 'right' },
+  { label: 'Hall temp.', p: 0.17, weight: 2.8, priority: 'B', side: 'left' },
+  { label: 'Glue temperature', p: 0.06, weight: 0.5, priority: 'B', side: 'right' },
+  { label: 'M2 unit', p: 0.03, weight: 2, priority: 'B', side: 'right' },
+  { label: 'Rework', p: 0.28, weight: 4.5, priority: 'C', side: 'left' },
+  { label: 'Start time', p: 0.012, weight: 3.5, priority: 'C', side: 'right' },
+  { label: 'Spin speed', p: 0.7, weight: 1.2, priority: 'none', side: 'right' },
 ];
-/** The GCM's threshold at raw p = 0.05, and after Benjamini–Hochberg over 45 tests. */
-const RAW = 1.96;
-const CORRECTED = 3.1;
+/** 5%, and the Benjamini–Hochberg cut over the 14 families: two pass, so 2 · 0.05 / 14. */
+const RAW = 0.05;
+const CORRECTED = (2 * 0.05) / 14;
 /** Weight from which the models count as relying on a family. */
 const RELIED = 5;
 const PRIORITY: Record<Priority, { label: string; fill: string }> = {
@@ -435,26 +439,26 @@ const PRIORITY: Record<Priority, { label: string; fill: string }> = {
 };
 
 const EvidenceDescription =
-  'Evidence per signal family. Horizontally, the strongest test statistic |T| of the family given Z, from 0 to 5, with a dotted line at the raw 5% threshold, 1.96, and a dashed line at the threshold after correcting for 45 tests, 3.1. Vertically, the highest weight the models give the family, from 0 to 15%. The top right quadrant, where both point, is shaded. In it: run times (|T| 3.4, 14%) and waits between M2 and M3 (3.9, 5.5%), both priority A and past the corrected threshold, and batch size (2.2, 10%), priority B. Top left, models only: M3 temperature (1.2, 12%) and outside climate (0.7, 7%). Bottom right, test only: start time (2.6), M2 unit (2.1). Bottom left: hall temperature, glue temperature, rework and spin speed.';
+  'Evidence per signal family. Horizontally, the family\'s p-value from the GCM on a log scale, from 1 to 0.0001, with a dotted line at 0.05 and a dashed line at the cut Benjamini–Hochberg sets over the 14 families, 0.0071. Vertically, the highest weight the models give the family, from 0 to 15%. The top right quadrant, where both point, is shaded. In it: waits between M2 and M3 (p 0.0002, 5.5%) and run times (p 0.0015, 14%), both priority A and past the cut, and batch size (p 0.04, 10%), priority B. Top left, models only: M3 temperature (p 0.35, 12%) and outside climate (p 0.7, 7%). Bottom right, test only: start time (p 0.012) and M2 unit (p 0.03). Bottom left: hall temperature, glue temperature, rework and spin speed.';
 
 function Evidence() {
   const box = { left: 64, top: 48, right: 520, bottom: 320 };
-  const x: Axis = { min: 0, max: 5, ticks: [0, 1, 2, 3, 4, 5], format: (v) => `${v}`, label: 'Strongest |T| given Z' };
+  const x: Axis = { min: 0, max: 4, ticks: [0, 1, 2, 3, 4], format: (v) => P_TICK[-v], label: 'Family p-value from the GCM' };
   const y: Axis = { min: 0, max: 18, ticks: [0, 5, 10, 15], format: percent, label: 'Highest model weight' };
   const { sx, sy } = scales(box, x, y);
   const place = { left: { dx: -10, dy: 0, anchor: 'end' }, right: { dx: 10, dy: 0, anchor: 'start' }, above: { dx: 0, dy: -16, anchor: 'middle' } } as const;
   return (
     <Svg viewBox="0 0 560 410" label={EvidenceDescription}>
-      <rect x={sx(RAW)} y={box.top} width={box.right - sx(RAW)} height={sy(RELIED) - box.top} fill={color('edge')} fillOpacity={0.4} />
+      <rect x={sx(-Math.log10(RAW))} y={box.top} width={box.right - sx(-Math.log10(RAW))} height={sy(RELIED) - box.top} fill={color('edge')} fillOpacity={0.4} />
       <Axes box={box} x={x} y={y} />
-      <line x1={sx(RAW)} x2={sx(RAW)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="2 4" />
-      <line x1={sx(CORRECTED)} x2={sx(CORRECTED)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="7 5" />
+      <line x1={sx(-Math.log10(RAW))} x2={sx(-Math.log10(RAW))} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="2 4" />
+      <line x1={sx(-Math.log10(CORRECTED))} x2={sx(-Math.log10(CORRECTED))} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="7 5" />
       <g fontSize={14} fill={color('muted')}>
-        <text x={sx(RAW)} y={box.top - 8} textAnchor="middle">
+        <text x={sx(-Math.log10(RAW))} y={box.top - 8} textAnchor="middle">
           p = 0.05
         </text>
-        <text x={sx(CORRECTED)} y={box.top - 8} textAnchor="middle">
-          corrected
+        <text x={sx(-Math.log10(CORRECTED))} y={box.top - 8} textAnchor="middle">
+          BH cut
         </text>
         <text x={box.left + 8} y={box.top + 18}>
           Models only
@@ -471,8 +475,8 @@ function Evidence() {
         const { fill } = PRIORITY[e.priority];
         return (
           <g key={e.label}>
-            <circle cx={sx(e.t)} cy={sy(e.weight)} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : color('surface')} strokeWidth={fill === 'none' ? 2 : 1.5} />
-            <text x={sx(e.t) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
+            <circle cx={sx(-Math.log10(e.p))} cy={sy(e.weight)} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : color('surface')} strokeWidth={fill === 'none' ? 2 : 1.5} />
+            <text x={sx(-Math.log10(e.p)) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
               {e.label}
             </text>
           </g>
@@ -496,6 +500,87 @@ function Evidence() {
   );
 }
 
+const PipelineDescription =
+  'The GCM in five steps, left to right: residuals of the signal column and the scrap outcome given Z, cross-fitted over eight blocks of time; their products R_i; a test statistic T per column, with the variance from sums over five consecutive orders; the maximum over a family\'s columns, with its p-value; Benjamini–Hochberg over the 14 families.';
+
+function Pipeline() {
+  const arrow = 'scrap-pipeline-arrow';
+  const steps: [ReactNode, string][] = [
+    ['Residuals', 'given Z'],
+    [<>Products <Var name="R" sub="i" /></>, 'per order'],
+    [<><Var name="T" /> per column</>, 'block sums'],
+    ['Max per family', 'p-value'],
+    ['BH over', '14 families'],
+  ];
+  const w = 114;
+  const gap = 14;
+  const h = 58;
+  const y = 12;
+  return (
+    <Svg viewBox="0 0 634 82" label={PipelineDescription}>
+      <defs>
+        <ArrowMarker id={arrow} />
+      </defs>
+      {steps.map(([title, sub], k) => {
+        const x = 4 + k * (w + gap);
+        const last = k === steps.length - 1;
+        return (
+          <g key={k}>
+            {k > 0 && <path d={`M${x - gap + 2},${y + h / 2} H${x - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />}
+            <rect x={x} y={y} width={w} height={h} rx={9} fill={last ? color('added-bg') : color('node-bg')} stroke={last ? color('added') : color('node-border')} strokeWidth={2} />
+            <text x={x + w / 2} y={y + 22} dy="0.35em" textAnchor="middle" fontSize={15} fontWeight={600} fill={color('text')}>
+              {title}
+            </text>
+            <text x={x + w / 2} y={y + 42} dy="0.35em" textAnchor="middle" fontSize={13} fill={color('muted')}>
+              {sub}
+            </text>
+          </g>
+        );
+      })}
+    </Svg>
+  );
+}
+
+/** All 14 family p-values: the 11 in the post's table and three more without a finding. */
+const FAMILY_P = [0.0002, 0.0015, 0.012, 0.03, 0.04, 0.06, 0.17, 0.28, 0.35, 0.55, 0.7, 0.7, 0.8, 0.9];
+const BH_LABELS: Record<number, string> = { 1: 'Waits', 2: 'Run times', 3: 'Start time' };
+
+const DecisionDescription =
+  'Benjamini–Hochberg over the 14 families. The family p-values, sorted, against their rank from 1 to 14, on a log scale from 0.0001 to 1. A line rises from 0.05/14 at rank 1 to 0.05 at rank 14: the threshold k times 0.05 over 14. The two smallest p-values, waits (0.0002) and run times (0.0015), lie below the line and pass. The third, start time at 0.012, lies above its threshold of 0.0107, and so do all after it.';
+
+function Decision() {
+  const box = { left: 72, top: 40, right: 500, bottom: 290 };
+  const m = FAMILY_P.length;
+  const x: Axis = { min: 0.5, max: m + 0.5, ticks: [1, 2, 3, 5, 10, 14], format: (v) => `${v}`, label: 'Rank k of the family p-value' };
+  const y: Axis = { min: -4, max: 0, ticks: [-4, -3, -2, -1, 0], format: (v) => P_TICK[v], label: 'Family p-value' };
+  const { sx, sy } = scales(box, x, y);
+  const line = (k: number) => Math.log10((k * 0.05) / m);
+  const pass = FAMILY_P.filter((p, i) => p <= ((i + 1) * 0.05) / m).length;
+  return (
+    <Svg viewBox="0 0 560 352" label={DecisionDescription}>
+      <Axes box={box} x={x} y={y} />
+      <path d={`M${sx(0.5)},${sy(line(0.5))} L${sx(m + 0.5)},${sy(line(m + 0.5))}`} stroke={color('text')} strokeWidth={2} strokeDasharray="7 5" />
+      <text x={sx(m + 0.5) - 4} y={sy(line(m + 0.5)) - 12} textAnchor="end" fontSize={15} fill={color('text')}>
+        <Var name="k" /> · 0.05 / 14
+      </text>
+      {FAMILY_P.map((p, i) => {
+        const k = i + 1;
+        const ok = k <= pass;
+        return (
+          <g key={k}>
+            <circle cx={sx(k)} cy={sy(Math.log10(p))} r={6} fill={ok ? color('ok') : PALETTE[3]} stroke={color('surface')} strokeWidth={1.5} />
+            {BH_LABELS[k] && (
+              <text x={sx(k) + 10} y={sy(Math.log10(p))} dy="0.35em" fontSize={15} fill={color('text')}>
+                {BH_LABELS[k]}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </Svg>
+  );
+}
+
 /**
  * `width` caps the figure on wide screens, about its own size, so its type
  * doesn't grow past the post's body text.
@@ -506,6 +591,8 @@ export const FIGURES = {
   question: { component: Question, description: QuestionDescription, width: 560 },
   interaction: { component: Interaction, description: InteractionDescription, width: 600 },
   evidence: { component: Evidence, description: EvidenceDescription, width: 600 },
+  pipeline: { component: Pipeline, description: PipelineDescription, width: 640 },
+  decision: { component: Decision, description: DecisionDescription, width: 600 },
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
 export type FigureName = keyof typeof FIGURES;
