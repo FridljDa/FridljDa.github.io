@@ -188,6 +188,8 @@ A link in one reason counts through that reason, a link spread over all of them 
 
 The maximum has no normal null distribution; a multiplier bootstrap gives it one and keeps the correlation between the total and the reasons. Orders depend on their neighbours in time, so the multipliers come in short moving blocks of consecutive orders, and each $T$ is standardised with the same block sums as its null. For a signal that passes, the same draws say which outcome carries the link: the share of bootstrap maxima at least $|T_{j,r}|$ is the adjusted p-value of reason $r$. Most orders have none of a given reason, so the tests use rates, not their logs, and reasons seen in only a few orders join one "other" group.
 
+Whether the reasons earn their place is a question of power, and the scrap data answer it before any signal is tested. Add a made-up signal with a known link to the real reason rates, once in a single reason and once in all of them, and count how often the total alone and the maximum find it, at the threshold the correction will use. Neither step looks at a real signal, so choosing the test this way costs nothing in validity.
+
 Reasons are recorded at the end of the line, so which machine causes each is unknown. The pattern across reasons still helps:
 
 - **One or two reasons:** a specific mechanism.
