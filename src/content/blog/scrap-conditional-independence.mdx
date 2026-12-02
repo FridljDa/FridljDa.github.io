@@ -172,19 +172,21 @@ Conditioning on all other signals at once, $X_j \perp\!\!\!\perp Y \mid (Z, X_{-
 
 ## Which defect: scrap reasons
 
-Total scrap mixes defects. A defect mechanism usually drives one or two reasons, and in the total its link is diluted by the noise of all the others, or cancelled by a reason the same signal lowers. Each order's scrap splits into one rate per reason, with "no reason" as a reason of its own:
+Total scrap mixes defects. Each order's scrap splits into one rate per reason, with "no reason" as a reason of its own, so nothing is imputed and the parts add up to the total:
 
 $$
 Y_i = \sum_r Y_{i,r} + Y_{i,\text{unlabelled}}.
 $$
 
-So nothing is imputed, and the parts add up to the total. [Shah and Peters](https://arxiv.org/abs/1804.07203) extend the GCM to several outcomes: compute $T_{j,r}$ for signal $j$ and each reason $r$, and test the largest,
+A defect mechanism usually drives one or two reasons, and in the total its link is diluted by the noise of all the others. But every reason tested is one more test. [Shah and Peters](https://arxiv.org/abs/1804.07203) test several outcomes at once through the largest statistic, $\max_r |T_{j,r}|$. With three reasons that raises the threshold from 1.96 to about 2.4, so a link in one reason is found less often than by a test of that reason alone, and the reasons without a link add only noise to the maximum. Testing each reason on its own doesn't avoid the cost, it moves it: three reasons and 45 signals make 135 tests.
 
-$$
-S_j = \max_r |T_{j,r}|.
-$$
+So the order of testing is fixed before any test runs:
 
-The $T_{j,r}$ are correlated, since reasons share orders, so $S_j$ is calibrated with a multiplier bootstrap: multiply each order's centred, standardised products by a standard normal draw, take the maximum, repeat. Orders in the same time block share one draw, which keeps the serial dependence that Newey–West handles above. That gives one p-value per signal, corrected over the 45 as before. For a signal that passes, the same draws say which reason: the share of bootstrap maxima at least $|T_{j,r}|$ is reason $r$'s adjusted p-value. Most orders have none of a given reason, so the tests use the rates, not their logs. Reasons seen in only a few orders join one "other" group; the rest can be grouped by clustering reasons whose residual rates rise and fall together. That grouping uses only scrap and $Z$, never the signals, so it doesn't bias the tests.
+1. **Total scrap**, for every signal, as above. It is the one outcome with no missing labels.
+2. **One group of reasons**, those the engineers expect the process to cause, defined in advance, and only for the signals that pass the first test. In a fixed order, the second test doesn't split the level with the first.
+3. **Every reason, unlabelled included, as description:** $\rho$ per reason with an uncorrected interval, to say which defect a link runs through.
+
+A maximum, over reasons or over all signals at once, has no normal null distribution; a multiplier bootstrap gives it one. When orders depend on their neighbours in time, the multipliers come in short moving blocks of consecutive orders, and $T$ is standardised with the same block sums as its null. One multiplier per cross-fitting block, eight in all, looks similar but estimates the spread from eight numbers and rejects too often on pure noise. Shuffled signals, run through the same code, show whether a test holds its level.
 
 Reasons are recorded at the end of the line, so which machine causes each is unknown. The pattern across reasons still helps:
 
@@ -192,8 +194,6 @@ Reasons are recorded at the end of the line, so which machine causes each is unk
 - **Every reason in proportion:** a general factor such as a difficult batch, or a lever that degrades everything.
 - **Only unlabelled:** a defect nobody names, or a change in how often reasons are recorded.
 - **One reason up, unlabelled down:** a change in labelling, not in defects, as when the night shift records reasons less often.
-
-The total stays the main analysis: it is the one outcome with no missing labels.
 
 ## What it found
 
