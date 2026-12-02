@@ -97,7 +97,7 @@ $$
 
 Under independence, $T_j$ is approximately standard normal. Orders run in the same week share the weather, the shift and the state of the machines, so the products $R_i$ are not independent; the [Newey–West](https://doi.org/10.2307/1913610) variance $\hat\sigma^2_{\mathrm{NW}}$ allows for that. $\rho_j$, the partial correlation, is the effect size, and its interval comes from the same statistic, $\operatorname{se}(\rho_j) = \rho_j / T_j$. With 45 tests, [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) sets the corrected threshold, here $|T| \approx 3.1$.
 
-The assumption is that the two regressions' errors, multiplied, shrink faster than $1/\sqrt{n}$. Nobody can prove that from the data, but it can be checked: if what is left of $X_j$ or $Y$ still depends on $Z$, a regression missed something.
+The assumption is that the two regressions' errors, multiplied, shrink faster than $1/\sqrt{n}$. Nobody can prove that from the data, but it can be checked: if what is left of $X_j$ or $Y$ still depends on $Z$, a regression missed something. The level can be checked too. A signal's residuals shifted by a month keep their dependence in time but lose any link to scrap; run through the same test, they show how often it rejects by chance, at the corrected threshold and not only at 5%.
 
 What the GCM tests is narrower than independence: $\bar R$ estimates the covariance of $X_j$ and $Y$ given $Z$, averaged over $Z$. Independence implies that this is zero. The converse fails, and that is the GCM's blind spot, the subject of a section below.
 
@@ -178,15 +178,15 @@ $$
 Y_i = \sum_r Y_{i,r} + Y_{i,\text{unlabelled}}.
 $$
 
-A defect mechanism usually drives one or two reasons, and in the total its link is diluted by the noise of all the others. But every reason tested is one more test. [Shah and Peters](https://arxiv.org/abs/1804.07203) test several outcomes at once through the largest statistic, $\max_r |T_{j,r}|$. With three reasons that raises the threshold from 1.96 to about 2.4, so a link in one reason is found less often than by a test of that reason alone, and the reasons without a link add only noise to the maximum. Testing each reason on its own doesn't avoid the cost, it moves it: three reasons and 45 signals make 135 tests.
+A defect mechanism usually drives one or two reasons, and in the total its link is diluted by the noise of all the others. A link spread over all reasons, on the other hand, shows most clearly in the total. So each signal gets one test over the total and every reason at once, through the largest statistic, as [Shah and Peters](https://arxiv.org/abs/1804.07203) do for several outcomes:
 
-So the order of testing is fixed before any test runs:
+$$
+S_j = \max\big(|T_{j,\text{total}}|,\ \max_r |T_{j,r}|\big).
+$$
 
-1. **Total scrap**, for every signal, as above. It is the one outcome with no missing labels.
-2. **One group of reasons**, those the engineers expect the process to cause, defined in advance, and only for the signals that pass the first test. In a fixed order, the second test doesn't split the level with the first.
-3. **Every reason, unlabelled included, as description:** $\rho$ per reason with an uncorrected interval, to say which defect a link runs through.
+A link in one reason counts through that reason, a link spread over all of them through the total, and a link only in unlabelled scrap through its own term. It is still one test per signal, corrected over the 45 as before.
 
-A maximum, over reasons or over all signals at once, has no normal null distribution; a multiplier bootstrap gives it one. When orders depend on their neighbours in time, the multipliers come in short moving blocks of consecutive orders, and $T$ is standardised with the same block sums as its null. One multiplier per cross-fitting block, eight in all, looks similar but estimates the spread from eight numbers and rejects too often on pure noise. Shuffled signals, run through the same code, show whether a test holds its level.
+The maximum has no normal null distribution; a multiplier bootstrap gives it one and keeps the correlation between the total and the reasons. Orders depend on their neighbours in time, so the multipliers come in short moving blocks of consecutive orders, and each $T$ is standardised with the same block sums as its null. For a signal that passes, the same draws say which outcome carries the link: the share of bootstrap maxima at least $|T_{j,r}|$ is the adjusted p-value of reason $r$. Most orders have none of a given reason, so the tests use rates, not their logs, and reasons seen in only a few orders join one "other" group.
 
 Reasons are recorded at the end of the line, so which machine causes each is unknown. The pattern across reasons still helps:
 
