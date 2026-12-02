@@ -13,7 +13,7 @@ image: /images/blog/scrap-conditional-independence/featured.png
 import ScrapFigure from '../../components/ScrapFigure.astro';
 
 ## TL;DR
-In a factory's data, scrap was predicted best by what the client can't change: the ball type, the material and the season. So we asked which signals are linked to scrap once those are known. Two measures answer neighbouring questions. Feature importance says what a fitted model relies on, but not whether that is a cause or a stand-in. The [generalised covariance measure](https://arxiv.org/abs/1804.07203) (GCM) tests one signal at a time against what is given, but it only sees a link that shows up as an average covariance, and so misses links that run through another signal. We analysed only what both point at, and read the disagreements as clues: a signal that the models rely on but the test doesn't flag is where to look for interactions.
+In a factory's data, scrap was predicted best by what the client can't change: the ball type, the material and the season. So we asked which signals are linked to scrap once those are known. Two measures answer neighbouring questions. Feature importance says what a fitted model relies on, but not whether that is a cause or a stand-in. The [generalised covariance measure](https://arxiv.org/abs/1804.07203) (GCM) tests one signal at a time against what is given, but it only sees a link that shows up as an average covariance, and so misses links that run through another signal. We analysed only what both point at, and read the disagreements as clues: a signal that the models rely on but the test doesn't flag is where to look for interactions, most likely with the ball type. Splitting scrap by the reason given at inspection says which defect a link runs through.
 
 ## The problem
 
@@ -31,7 +31,7 @@ We look at 400 orders over a year, and sort what we know about each into three k
 
 - **Given, $Z$:** the ball type, the cover material, and the season. The order fixes the first two, the calendar the third. The client can't change them.
 - **Signals, $X$:** what happens to the order: the run time at each machine, the waits between them, temperatures against their set points, the start time, the climate in and outside the hall. Of 58 recorded columns, 45 are recorded on enough orders to test.
-- **Scrap, $Y$:** the share of the order's balls thrown away, on a log scale, so that a signal that raises scrap by a tenth counts the same for footballs at 2% as for basketballs at 5%.
+- **Scrap, $Y$:** the share of the order's balls thrown away, on a log scale, so that a signal that raises scrap by a tenth counts the same for footballs at 2% as for basketballs at 5%. At the final inspection, most scrapped balls also get a reason, such as a split seam or a wrong weight; some get none.
 
 ### The obvious answer
 
@@ -97,7 +97,7 @@ $$
 
 Under independence, $T_j$ is approximately standard normal. Orders run in the same week share the weather, the shift and the state of the machines, so the products $R_i$ are not independent; the [Newey–West](https://doi.org/10.2307/1913610) variance $\hat\sigma^2_{\mathrm{NW}}$ allows for that. $\rho_j$, the partial correlation, is the effect size, and its interval comes from the same statistic, $\operatorname{se}(\rho_j) = \rho_j / T_j$. With 45 tests, [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) sets the corrected threshold, here $|T| \approx 3.1$.
 
-The assumption is that the two regressions' errors, multiplied, shrink faster than $1/\sqrt{n}$. Nobody can prove that from the data, but it can be checked: if what is left of $X_j$ or $Y$ still depends on $Z$, a regression missed something.
+The assumption is that the two regressions' errors, multiplied, shrink faster than $1/\sqrt{n}$. Nobody can prove that from the data, but it can be checked: if what is left of $X_j$ or $Y$ still depends on $Z$, a regression missed something. The level can be checked too. A signal's residuals shifted by a month keep their dependence in time but lose any link to scrap; run through the same test, they show how often it rejects by chance, at the corrected threshold and not only at 5%.
 
 What the GCM tests is narrower than independence: $\bar R$ estimates the covariance of $X_j$ and $Y$ given $Z$, averaged over $Z$. Independence implies that this is zero. The converse fails, and that is the GCM's blind spot, the subject of a section below.
 
@@ -144,27 +144,58 @@ The C families show why both measures together are still not enough. Rework is d
 
 ## What the test can't see: interactions
 
-The GCM averages one covariance per signal. Three kinds of link have a covariance of zero although the signal matters:
-
-- **It depends on another signal.** The M3 temperature might raise scrap after a long wait and lower it after a short one. The two covariances cancel.
-- **It depends on $Z$, with changing sign.** The same, with footballs and volleyballs instead of long and short waits.
-- **It isn't monotone.** Scrap rises when a temperature leaves its set point in either direction, a U whose best straight line is flat.
+The GCM averages one covariance per signal over all of $Z$, so a link whose sign changes can average to zero. Here the likeliest case is the ball type. It is the strongest column in every attribution, and its three types are different pools: they run at different set points, over different ranges of every signal. A temperature can raise scrap in footballs and lower it in volleyballs.
 
 <ScrapFigure name="interaction" />
 
-*A hypothetical signal, each order centred on what $Z$ predicts. The two slopes cancel, so the GCM sees nothing; a model that also sees the wait learns both.*
+*A hypothetical signal, each order centred on what $Z$ predicts. The slopes of the two ball types cancel, so the GCM sees nothing; a model that sees the ball type learns both.*
 
-A tree model can learn all three, so a signal with such a link lands in the top left of the map: models rely on it, the test doesn't flag it. That quadrant is where to look, and two checks narrow it down.
+The same happens when a link depends on another signal, a temperature that matters only after a long wait, or isn't monotone, scrap rising when a temperature leaves its set point either way. A tree model can learn all of these, so such a signal lands in the top left of the map: models rely on it, the test doesn't flag it. That quadrant is where to look.
 
-**Do the models use interactions at all?** Pairwise Shapley interaction indices (k-SII, computed with [shapiq](https://arxiv.org/abs/2410.01649)) split each tree model's prediction into contributions of single signals and of pairs. The strongest pair carried about a five-hundredth of the weight of the strongest single column, in XGBoost and the random forest alike. And the top pairs were batch size with batch size, the number of panels with the material mass: two measures of one quantity, not two process steps working together. The fitted models found no interaction worth naming. With 400 orders that is weak evidence that there is none; it is evidence that these models can't find one.
+**Split the test by ball type.** Compute $T_{j,z}$ within each ball type $z$, from residuals centred within each block and type, since the mix of types changes between blocks, and combine them:
 
-**Test the reason, not the signal.** For a family in the top left, name why a model might rely on it, and test that:
+$$
+S_j = \sum_{z} T_{j,z}^2.
+$$
 
-- An interaction with $Z$ or a U: the [weighted GCM](https://arxiv.org/abs/2111.04361) weights the residual products by a function learned on other orders, so links of changing sign or curved shape no longer cancel.
-- An interaction with a named partner: test $X_j \perp\!\!\!\perp Y \mid (Z, X_k)$ with the [projected covariance measure](https://arxiv.org/abs/2211.02039), which learns on half the orders which function of $X_j$ and its partner predicts scrap and tests that function on the other half.
-- Whether the importance is real at all: [leave-one-covariate-out importance with an interval](https://arxiv.org/abs/2004.03683) asks whether a model without $X_j$ predicts held-out orders worse, and says how sure that is.
+Under independence, $S_j$ is approximately $\chi^2$ with three degrees of freedom. Slopes of opposite sign no longer cancel, and it is still one test per signal. A $\rho$ per type shows whether a link holds in all three pools or in one; a link in one pool is still a hypothesis, just not a lever for the whole factory. The price is power: for a slope all types share, the pooled test is stronger. So run both, and fix before looking which one sets the priority.
 
-Conditioning on all other signals at once, $X_j \perp\!\!\!\perp Y \mid (Z, X_{-j})$, would catch every interaction in one test, but not with 400 orders: 44 continuous signals in the conditioning set bring the hardness result back, and correlated signals compete for one link until neither is significant. A few targeted tests keep their power.
+**Ask the models which pairs they use.** Pairwise Shapley interaction indices (k-SII, computed with [shapiq](https://arxiv.org/abs/2410.01649)) split each tree model's prediction into contributions of single columns and of pairs. Among pairs of signals, the strongest carried about a five-hundredth of the weight of the strongest single column, and the top pairs were two measures of one quantity, the number of panels and the material mass. So the models found no interaction between two signals worth naming. But the check left out the pairs with $Z$, so it says nothing about the ball type. Including them, and plotting each top-left family's SHAP values coloured by ball type, does.
+
+**For the rest, test the reason a model might rely on a signal:**
+
+- A U, or a link that varies with the season: the [weighted GCM](https://arxiv.org/abs/2111.04361) weights the residual products by a function learned on other orders, so curved links and links of changing sign no longer cancel.
+- A named partner signal: test $X_j \perp\!\!\!\perp Y \mid (Z, X_k)$ with the [projected covariance measure](https://arxiv.org/abs/2211.02039).
+- Whether the importance is real at all: [leave-one-covariate-out importance with an interval](https://arxiv.org/abs/2004.03683) asks whether a model without $X_j$ predicts held-out orders worse.
+
+Conditioning on all other signals at once, $X_j \perp\!\!\!\perp Y \mid (Z, X_{-j})$, would catch every interaction in one test, but not with 400 orders: 44 continuous signals in the conditioning set bring the hardness result back, and correlated signals compete for one link until neither is significant.
+
+## Which defect: scrap reasons
+
+Total scrap mixes defects. Each order's scrap splits into one rate per reason, with "no reason" as a reason of its own, so nothing is imputed and the parts add up to the total:
+
+$$
+Y_i = \sum_r Y_{i,r} + Y_{i,\text{unlabelled}}.
+$$
+
+A defect mechanism usually drives one or two reasons, and in the total its link is diluted by the noise of all the others. A link spread over all reasons, on the other hand, shows most clearly in the total. So each signal gets one test over the total and every reason at once, through the largest statistic, as [Shah and Peters](https://arxiv.org/abs/1804.07203) do for several outcomes:
+
+$$
+S_j = \max\big(|T_{j,\text{total}}|,\ \max_r |T_{j,r}|\big).
+$$
+
+A link in one reason counts through that reason, a link spread over all of them through the total, and a link only in unlabelled scrap through its own term. It is still one test per signal, corrected over the 45 as before.
+
+The maximum has no normal null distribution; a multiplier bootstrap gives it one and keeps the correlation between the total and the reasons. Orders depend on their neighbours in time, so the multipliers come in short moving blocks of consecutive orders, and each $T$ is standardised with the same block sums as its null. For a signal that passes, the same draws say which outcome carries the link: the share of bootstrap maxima at least $|T_{j,r}|$ is the adjusted p-value of reason $r$. Most orders have none of a given reason, so the tests use rates, not their logs, and reasons seen in only a few orders join one "other" group.
+
+Whether the reasons earn their place is a question of power, and the scrap data answer it before any signal is tested. Add a made-up signal with a known link to the real reason rates, once in a single reason and once in all of them, and count how often the total alone and the maximum find it, at the threshold the correction will use. Neither step looks at a real signal, so choosing the test this way costs nothing in validity.
+
+Reasons are recorded at the end of the line, so which machine causes each is unknown. The pattern across reasons still helps:
+
+- **One or two reasons:** a specific mechanism.
+- **Every reason in proportion:** a general factor such as a difficult batch, or a lever that degrades everything.
+- **Only unlabelled:** a defect nobody names, or a change in how often reasons are recorded.
+- **One reason up, unlabelled down:** a change in labelling, not in defects, as when the night shift records reasons less often.
 
 ## What it found
 

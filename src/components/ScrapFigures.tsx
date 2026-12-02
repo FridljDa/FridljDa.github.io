@@ -8,8 +8,8 @@
  * - question: the given variables Z drive both the signals X and the scrap
  *   rate Y; the post asks whether X and Y are linked beyond that. An
  *   unobserved U can link them too.
- * - interaction: a hypothetical signal whose slope on scrap is positive after
- *   long waits and negative after short ones, so the common slope the GCM
+ * - interaction: a hypothetical signal whose slope on scrap is positive for
+ *   footballs and negative for volleyballs, so the common slope the GCM
  *   estimates is flat.
  * - evidence: per signal family, the GCM's strongest |T| against the highest
  *   weight the models give it, in four quadrants.
@@ -336,12 +336,12 @@ function Pooled() {
 
 /**
  * A hypothetical signal, M3's temperature, each order centred on what Z
- * predicts: scrap rises with temperature after a long wait and falls after a
- * short one, so the common slope through all orders is about flat.
+ * predicts: scrap rises with temperature in footballs and falls in
+ * volleyballs, so the common slope through all orders is about flat.
  */
 const GROUPS = {
-  long: { label: 'Long wait', fill: '#2563eb', slope: 0.09 },
-  short: { label: 'Short wait', fill: '#c06c9b', slope: -0.09 },
+  long: { label: BALLS.football.label, fill: BALLS.football.fill, slope: 0.09 },
+  short: { label: BALLS.volleyball.label, fill: BALLS.volleyball.fill, slope: -0.09 },
 };
 type Group = keyof typeof GROUPS;
 const INTERACTION_ORDERS = (() => {
@@ -354,7 +354,7 @@ const INTERACTION_ORDERS = (() => {
     const my = orders.reduce((s, o) => s + o.y, 0) / orders.length;
     return orders.map((o) => ({ ...o, x: o.x - mx, y: o.y - my }));
   });
-  // Tilt the short waits just enough that the two covariances cancel exactly.
+  // Tilt the volleyballs just enough that the two covariances cancel exactly.
   const [long, short] = centred;
   const sum = (orders: { x: number; y: number }[], f: (o: { x: number; y: number }) => number) => orders.reduce((s, o) => s + f(o), 0);
   const tilt = -(sum(long, (o) => o.x * o.y) + sum(short, (o) => o.x * o.y)) / sum(short, (o) => o.x * o.x);
@@ -362,7 +362,7 @@ const INTERACTION_ORDERS = (() => {
 })();
 
 const InteractionDescription =
-  'A hypothetical signal: scrap rate against the temperature at M3, both as differences from what the given variables predict. After a long wait between M2 and M3, scrap rises with temperature; after a short wait, it falls. The best line through all orders together, the common slope, is flat: the two covariances cancel.';
+  'A hypothetical signal: scrap rate against the temperature at M3, both as differences from what the given variables predict. In football orders, scrap rises with temperature; in volleyball orders, it falls. The best line through all orders together, the common slope, is flat: the two covariances cancel.';
 
 function Interaction() {
   const box = { left: 64, top: 40, right: 420, bottom: 290 };
