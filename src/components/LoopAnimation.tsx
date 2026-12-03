@@ -12,12 +12,14 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Player, Thumbnail, type PlayerRef } from '@remotion/player';
 import { FPS } from '../remotion/shared';
 import { ShadowLoop, SHADOW_LOOP_FRAMES, LAYOUTS } from '../remotion/ShadowLoop';
+import { GcmShift, GCM_SHIFT_FRAMES, GCM_SHIFT_LAYOUTS } from '../remotion/GcmShift';
 import './loop-animation.css';
 
 type Layout = 'wide' | 'tall';
 
 export const ANIMATIONS = {
   'shadow-loop': { component: ShadowLoop, durationInFrames: SHADOW_LOOP_FRAMES, layouts: LAYOUTS },
+  'gcm-shift': { component: GcmShift, durationInFrames: GCM_SHIFT_FRAMES, layouts: GCM_SHIFT_LAYOUTS },
 } satisfies Record<
   string,
   { component: ComponentType<{ layout?: Layout }>; durationInFrames: number; layouts: Record<Layout, { width: number; height: number }> }
