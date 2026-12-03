@@ -6,43 +6,36 @@ tags:
   - Statistics
   - Math
 math: true
-description: "Which signals are linked to scrap beyond the ball type, material and season? Each hypothesis gets two kinds of evidence that fail in different places, a conditional independence test and the weight models give it, and three compact views of them: a map, a table and a card per hypothesis."
+description: "Which signals are linked to scrap beyond the ball type? Each hypothesis gets two kinds of evidence that fail in different places, a conditional independence test and the weight models give it, shown as a map and a table for all hypotheses, and as a card with the same three figures for each one."
 image: /images/blog/scrap-conditional-independence/featured.png
 ---
 
 import ScrapFigure from '../../components/ScrapFigure.astro';
 
 ## TL;DR
-In a factory's data, scrap is predicted best by what no one can change: the ball type, the material and the season. The hypotheses are about everything else, such as run times, waits and temperatures. Each gets two kinds of evidence that fail in different places: a test of whether the signal is linked to scrap beyond the given variables, and the weight prediction models give it, which also sees interactions the test misses. Three views put the evidence side by side: a map for the overview, a table for the details, and a card per hypothesis for the people who run the line. Two hypotheses come out on top: the wait between two machines and the run time.
+In a factory's data, scrap is predicted best by what no one can change: the ball type. The hypotheses are about everything else, such as temperatures, waits and run times. Each gets two kinds of evidence that fail in different places: a test of whether the signal is linked to scrap beyond the ball type, and the weight prediction models give it, which also sees interactions the test misses. A map and a table show all hypotheses at once. Each hypothesis then gets a section of its own with the same structure: a card with the evidence, a short comment, and the same three figures. The fixed structure makes each hypothesis quick to discuss.
 
 ## The factory
 
-The running example is invented to protect the client, but the project behind it is real. The factory, the signals, every number and every figure are fictional; what carries over is the approach.
+The running example is invented to protect the client, but the project behind it is real. The factory and its data are simulated; what carries over is the approach.
 
-A factory makes footballs, volleyballs and basketballs. Every order runs through four machines, M1 to M4, which record signals: run times, temperatures, speeds, pressures. Some balls come off the line below standard and are thrown away. That is the scrap.
+It is the factory of [The Generalised Covariance Measure, in Pictures](/post/generalised-covariance-measure), with the same 90 orders. It makes footballs, volleyballs and basketballs, and every order runs through four machines, M1 to M4, which record signals: run times, temperatures, speeds, pressures. Some balls come off the line below standard and are thrown away. That is the scrap.
 
 <ScrapFigure name="line" />
 
 *Orders pass four machines, which record signals. At the end, some balls are scrap.*
 
-We look at 400 orders over a year:
+- **Given, $Z$:** the ball type. The client can't change it, and it predicts scrap best.
+- **Hypotheses, $X$:** 14 signals that the people on the line or the data point at, such as the temperature at M2 or the wait between M2 and M3. Each is a hypothesis: this signal is linked to scrap.
+- **Scrap, $Y$:** the share of an order's balls thrown away.
 
-- **Given, $Z$:** the ball type, the cover material and the season. The client can't change them, and they predict scrap best.
-- **Hypotheses, $X$:** 14 signals that the people on the line or the data point at, such as the wait between M2 and M3 or the temperature at M3. Each is a hypothesis: this signal is linked to scrap.
-- **Scrap, $Y$:** the share of an order's balls thrown away for a defect the process can cause, such as a split seam or a wrong weight.
-
-The question for each hypothesis is whether the signal says anything about scrap that $Z$ doesn't: $X \perp\!\!\!\perp Y \mid Z$?
+The question for each hypothesis is whether the signal says anything about scrap that the ball type doesn't: $X \perp\!\!\!\perp Y \mid Z$?
 
 ## Two kinds of evidence
 
 ### The test
 
-The [generalised covariance measure](/post/generalised-covariance-measure) (GCM) answers that question directly. For each signal, two random forests take out of the signal and out of scrap what $Z$ explains, each fitted on other months than the orders it predicts. The test statistic $T$ is the mean product of the two residuals over its standard error. Two adjustments for real data:
-
-- **Orders in the same week are alike.** They share the weather, the shift and the state of the machines, so the standard error comes from sums over five consecutive orders rather than from single ones.
-- **14 hypotheses, 14 tests.** With the p-values sorted, $p_{(1)} \le \dots \le p_{(14)}$, the hypotheses up to the largest $k$ with $p_{(k)} \le k \cdot 0.05 / 14$ pass. That is [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x): it keeps the expected share of false findings among them at 5%.
-
-The same test runs against downstream damage, from handling and packing after the line, as a control. A machine's signal can't cause that, so a link there points to something both depend on, such as the shift.
+The [generalised covariance measure](/post/generalised-covariance-measure) (GCM) answers that question directly: it takes out of the signal and out of scrap what the ball type explains, and tests whether the residuals $\varepsilon_X$ and $\varepsilon_Y$ move together. With 14 hypotheses there are 14 tests. With the p-values sorted, $p_{(1)} \le \dots \le p_{(14)}$, the hypotheses up to the largest $k$ with $p_{(k)} \le k \cdot 0.05 / 14$ pass. That is [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x): it keeps the expected share of false findings among them at 5%.
 
 The test conditions on $Z$ exactly and gives a p-value, but it sees only an average covariance: a link that flips with the ball type, or that holds only when another signal is high, averages away.
 
@@ -52,9 +45,9 @@ Three learners predict scrap from all signals and $Z$: a linear model, a random 
 
 The models see what the test misses: a tree can learn that a signal matters for footballs only, or only when the line runs fast. They miss what the test sees. A signal that stands in for $Z$ scores high, two signals that measure the same thing share the credit and both score low, and nothing says where weight stops meaning anything.
 
-## Three views of the evidence
+## All hypotheses at once
 
-### The map: all hypotheses at once
+### The map
 
 <ScrapFigure name="evidence" />
 
@@ -63,42 +56,75 @@ The models see what the test misses: a tree can learn that a signal matters for 
 The quadrants say what to do next:
 
 - **Both (top right):** a hypothesis to take to the people who run the line.
-- **Models only (top left):** a stand-in for $Z$, or a link that depends on the ball type or another signal. Next: test per ball type.
-- **Test only (bottom right):** a link too small for the models to use, or a stand-in for something that drifts over time.
+- **Models only (top left):** a stand-in for $Z$, or a link that depends on the ball type or another signal.
+- **Test only (bottom right):** a link too small for the models to use.
 - **Neither (bottom left):** nothing these data can show.
 
-### The table: the details
+### The table
 
 <div className="table-scroll">
 
-| Hypothesis | $\rho$ given $Z$ ($n$) | $p$ | Checks | Model rank | Priority |
+| Hypothesis | $\rho$ given $Z$ | Orders | $p$ | Model rank | Priority |
 |---|---|---|---|---|---|
-| Wait between M2 and M3 | +0.21 (398) | 0.0002 | ●●●● | 4 | A |
-| Run time at M3 | +0.18 (400) | 0.0015 | ●●●● | 1 | A |
-| Batch size | −0.12 (400) | 0.04 | ●◐○● | 3 | B |
-| M3 temperature against set point | −0.07 (330) | 0.35 | ●○○● | 1 | B |
-| Outside temperature | −0.04 (400) | 0.70 | ●○●● | 4 | B |
-| Hall temperature | −0.09 (290) | 0.17 | ●○●● | 8 | B |
-| Glue temperature at M2 | −0.24 (80) | 0.06 | ●○●○ | – | B |
-| Which M2 unit | −0.11 (400) | 0.03 | ●◐○● | 13 | B |
-| Rework | −0.07 (310) | 0.28 | ○○●● | 5 | C |
-| Start hour | −0.12 (400) | 0.012 | ○◐●● | – | C |
-| Spin speed at M3 | +0.02 (400) | 0.70 | ●●●● | – | – |
+| Temperature at M2 | +0.69 | 90 | < 0.0001 | 3 | A |
+| Wait between M2 and M3 | +0.39 | 89 | 0.0002 | 4 | A |
+| Run time at M3 | +0.33 | 90 | 0.0015 | 1 | A |
+| Batch size | −0.22 | 90 | 0.04 | 5 | B |
+| Temperature at M3 | −0.11 | 69 | 0.60 | 1 | B |
+| Outside temperature | −0.04 | 90 | 0.70 | 4 | B |
+| Hall temperature | −0.17 | 64 | 0.17 | 8 | B |
+| Glue temperature at M2 | −0.38 | 24 | 0.06 | – | B |
+| Which M2 unit | −0.23 | 90 | 0.03 | 13 | B |
+| Rework | −0.12 | 80 | 0.28 | 5 | C |
+| Start hour | −0.25 | 90 | 0.02 | – | C |
+| Spin speed at M3 | +0.04 | 90 | 0.70 | – | – |
 
 </div>
 
-*$\rho$: partial correlation of signal and scrap given $Z$, the effect size. Checks, in order: downstream damage shows no link; raw instead of log scrap rate; each half of the year; without the 5% most extreme orders. ● agrees with the test, ◐ same sign but weaker, ○ disagrees. Model rank: the best rank in the six rankings. Three hypotheses without any finding are not shown.*
+*$\rho$: partial correlation of signal and scrap given the ball type, the effect size. Orders: how many of the 90 have a value. Model rank: the best rank in the six rankings. Two hypotheses without any finding are not shown.*
 
-The priority combines the columns. **A**: both measures point, the test passes Benjamini–Hochberg, and the checks hold. **B**: one measure points, or both weakly. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it. The start hour stands for the shift, and fails the downstream control.
+The priority combines the columns. **A**: both measures point, and the test passes Benjamini–Hochberg. **B**: one measure points, or both weakly. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it. The start hour stands for the shift.
 
-### The card: one hypothesis, for the people who run the line
+## One section per hypothesis
 
-<ScrapFigure name="cards" />
+Each hypothesis gets a section with the same structure: its card, a short comment on how plausible it is, and three figures. $X$ against $Y$ comes first, because anyone can read it and a mistake in the data shows there first. Then $\varepsilon_X$ against $\varepsilon_Y$, which the test is about. Last, how the ball type drives the signal: the averages $\hat g(z)$ that the residuals subtract. Once $Z$ holds more than the ball type, this becomes the importance of each part of $Z$ for predicting $X$.
 
-*One card per hypothesis: the claim, its priority, the evidence as balls, what could explain it instead, and the next step.*
+### Hotter M2, more scrap
 
-The map and the table are for us. A conversation with the people who run the line is about one hypothesis at a time, and the card holds what that conversation needs: the claim in words, how strong the evidence is without a p-value to read, what else could explain it, and what to do next.
+<ScrapFigure name="m2-card" />
+
+The strongest test of all, and the models rely on it too. It is the example of the [GCM post](/post/generalised-covariance-measure): plotted against scrap, the temperature shows nothing, because the ball type hides the link. Plausible, but a raw-material batch that heats the machine and weakens the balls would look the same.
+
+<ScrapFigure name="m2-raw" />
+
+*$X$ against $Y$: no trend across all orders.*
+
+<ScrapFigure name="m2-residuals" />
+
+*$\varepsilon_X$ against $\varepsilon_Y$: within each ball type, hotter orders scrap more.*
+
+<ScrapFigure name="m2-by-type" />
+
+*The temperature at M2 per ball type, with each type's average: footballs run hot, basketballs cool.*
+
+### Hotter M3, more scrap
+
+<ScrapFigure name="m3-card" />
+
+The models rank it first, the test finds nothing, and only 69 orders have a value. The residuals show why: footballs scrap more when M3 runs hot, basketballs less, and the two cancel. Worth a test per ball type before anyone acts on it.
+
+<ScrapFigure name="m3-raw" />
+
+*$X$ against $Y$: a falling trend, but it is the ball type: hot footballs, cool basketballs.*
+
+<ScrapFigure name="m3-residuals" />
+
+*$\varepsilon_X$ against $\varepsilon_Y$: footballs rise, basketballs fall, and the best line is flat.*
+
+<ScrapFigure name="m3-by-type" />
+
+*The temperature at M3 per ball type: it tracks the ball type as closely as the temperature at M2 does.*
 
 ## What it found
 
-Two hypotheses are priority A: scrap rises with longer waits between M2 and M3 and with longer run times at M3. Both are candidates, not levers yet. Both could run through something unrecorded: a difficult raw-material batch runs slower, is held back longer between machines, and scraps more. No signal recorded the batch, so the most useful next data are not another sensor but a record of which batch went into which order.
+Three hypotheses are priority A: scrap rises with the temperature at M2, with longer waits between M2 and M3, and with longer run times at M3. They are candidates, not levers yet, and could all run through something unrecorded: a difficult raw-material batch runs hotter and slower, is held back longer between machines, and scraps more. No signal recorded the batch, so the most useful next data are not another sensor but a record of which batch went into which order.

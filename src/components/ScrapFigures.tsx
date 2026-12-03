@@ -5,8 +5,12 @@
  *   machines that record signals, and good balls and scrap at the end.
  * - evidence: per hypothesis, the GCM's p-value against the highest weight the
  *   models give the signal, in four quadrants.
- * - cards: one card per hypothesis, its evidence as filled, half-filled or
- *   empty balls, what could explain it instead, and the next step.
+ * - m2-card, m3-card: one card per hypothesis, its evidence as filled,
+ *   half-filled or empty balls, what could explain it instead, and the next
+ *   step.
+ * - m2-*, m3-*: the three figures every hypothesis section shows (X against
+ *   Y, the residuals, X per ball type), drawn in GcmFigures.tsx from the same
+ *   simulated orders as generalised-covariance-measure.
  *
  * All data are made up; the post says so once. Drawn in the style of the
  * site's other figures (palette, icons, short labels); the prose explains
@@ -16,6 +20,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { color, edgePath, Ball, Gauge, Grade, PALETTE, type BallKind } from '../remotion/shared';
 import { ArrowMarker } from './map-parts';
+import { HYPOTHESES, formatP, hypothesisByType, hypothesisRaw, hypothesisResiduals } from './GcmFigures';
 
 /**
  * One color per ball type, the same in every figure and both themes. Checked
@@ -162,7 +167,7 @@ function Axes({ box, x, y }: { box: Box; x: Axis; y: Axis }) {
 
 const percent = (v: number) => `${v}%`;
 /** p-value ticks on a log scale, by their log10. */
-const P_TICK: Record<number, string> = { 0: '1', [-1]: '0.1', [-2]: '0.01', [-3]: '0.001', [-4]: '0.0001' };
+const P_TICK: Record<number, string> = { 0: '1', [-2]: '0.01', [-4]: '0.0001', [-6]: '10⁻⁶', [-8]: '10⁻⁸' };
 
 /**
  * The evidence per hypothesis, as the post's table gives it: the signal's GCM
@@ -171,22 +176,24 @@ const P_TICK: Record<number, string> = { 0: '1', [-1]: '0.1', [-2]: '0.01', [-3]
  * gives it. `side` places the label.
  */
 type Priority = 'A' | 'B' | 'C' | 'none';
+const { m2: M2, m3: M3 } = HYPOTHESES;
 const EVIDENCE: { label: string; p: number; weight: number; priority: Priority; side: 'left' | 'right' | 'above' }[] = [
+  { label: 'M2 temperature', p: M2.p, weight: 11, priority: 'A', side: 'left' },
   { label: 'Wait M2→M3', p: 0.0002, weight: 5.5, priority: 'A', side: 'above' },
   { label: 'Run time M3', p: 0.0015, weight: 14, priority: 'A', side: 'left' },
-  { label: 'Batch size', p: 0.04, weight: 10, priority: 'B', side: 'right' },
-  { label: 'M3 temperature', p: 0.35, weight: 12, priority: 'B', side: 'right' },
+  { label: 'Batch size', p: 0.04, weight: 8.5, priority: 'B', side: 'right' },
+  { label: 'M3 temperature', p: M3.p, weight: 12, priority: 'B', side: 'right' },
   { label: 'Outside temp.', p: 0.7, weight: 7, priority: 'B', side: 'right' },
-  { label: 'Hall temp.', p: 0.17, weight: 2.8, priority: 'B', side: 'left' },
-  { label: 'Glue temperature', p: 0.06, weight: 0.5, priority: 'B', side: 'right' },
+  { label: 'Hall temp.', p: 0.17, weight: 2.8, priority: 'B', side: 'right' },
+  { label: 'Glue temp.', p: 0.06, weight: 0.5, priority: 'B', side: 'right' },
   { label: 'M2 unit', p: 0.03, weight: 2, priority: 'B', side: 'right' },
-  { label: 'Rework', p: 0.28, weight: 4.5, priority: 'C', side: 'left' },
-  { label: 'Start hour', p: 0.012, weight: 3.5, priority: 'C', side: 'right' },
+  { label: 'Rework', p: 0.28, weight: 4.5, priority: 'C', side: 'right' },
+  { label: 'Start hour', p: 0.02, weight: 3.5, priority: 'C', side: 'right' },
   { label: 'Spin speed', p: 0.7, weight: 1.2, priority: 'none', side: 'right' },
 ];
-/** 5%, and the Benjamini–Hochberg cut over the 14 hypotheses: two pass, so 2 · 0.05 / 14. */
+/** 5%, and the Benjamini–Hochberg cut over the 14 hypotheses: three pass, so 3 · 0.05 / 14. */
 const RAW = 0.05;
-const CORRECTED = (2 * 0.05) / 14;
+const CORRECTED = (3 * 0.05) / 14;
 /** Weight from which the models count as relying on a signal. */
 const RELIED = 5;
 const PRIORITY: Record<Priority, { label: string; fill: string }> = {
@@ -196,12 +203,11 @@ const PRIORITY: Record<Priority, { label: string; fill: string }> = {
   none: { label: 'No finding', fill: 'none' },
 };
 
-const EvidenceDescription =
-  'Evidence per hypothesis. Horizontally, the signal\'s p-value from the GCM on a log scale, from 1 to 0.0001, with a dotted line at 0.05 and a dashed line at the cut Benjamini–Hochberg sets over the 14 hypotheses, 0.0071. Vertically, the highest weight the models give the signal, from 0 to 15%. The top right quadrant, where both point, is shaded. In it: the wait between M2 and M3 (p 0.0002, 5.5%) and the run time at M3 (p 0.0015, 14%), both priority A and past the cut, and batch size (p 0.04, 10%), priority B. Top left, models only: M3 temperature (p 0.35, 12%) and outside temperature (p 0.7, 7%). Bottom right, test only: start hour (p 0.012) and M2 unit (p 0.03). Bottom left: hall temperature, glue temperature, rework and spin speed.';
+const EvidenceDescription = `Evidence per hypothesis. Horizontally, the signal's p-value from the GCM on a log scale, from 1 to 10⁻⁸, with a dotted line at 0.05 and a dashed line at the cut Benjamini–Hochberg sets over the 14 hypotheses, ${CORRECTED.toFixed(4)}. Vertically, the highest weight the models give the signal, from 0 to 15%. The top right quadrant, where both point, is shaded. ${EVIDENCE.map((e) => `${e.label}: p ${formatP(e.p)}, ${e.weight}%, priority ${e.priority === 'none' ? 'none' : e.priority}.`).join(' ')}`;
 
 function Evidence() {
   const box = { left: 64, top: 48, right: 520, bottom: 320 };
-  const x: Axis = { min: 0, max: 4, ticks: [0, 1, 2, 3, 4], format: (v) => P_TICK[-v], label: 'p-value from the GCM' };
+  const x: Axis = { min: 0, max: 8, ticks: [0, 2, 4, 6, 8], format: (v) => P_TICK[-v], label: 'p-value from the GCM' };
   const y: Axis = { min: 0, max: 18, ticks: [0, 5, 10, 15], format: percent, label: 'Highest model weight' };
   const { sx, sy } = scales(box, x, y);
   const place = { left: { dx: -10, dy: 0, anchor: 'end' }, right: { dx: 10, dy: 0, anchor: 'start' }, above: { dx: 0, dy: -16, anchor: 'middle' } } as const;
@@ -212,10 +218,10 @@ function Evidence() {
       <line x1={sx(-Math.log10(RAW))} x2={sx(-Math.log10(RAW))} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="2 4" />
       <line x1={sx(-Math.log10(CORRECTED))} x2={sx(-Math.log10(CORRECTED))} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="7 5" />
       <g fontSize={14} fill={color('muted')}>
-        <text x={sx(-Math.log10(RAW))} y={box.top - 8} textAnchor="middle">
+        <text x={sx(-Math.log10(RAW)) - 4} y={box.top - 8} textAnchor="end">
           p = 0.05
         </text>
-        <text x={sx(-Math.log10(CORRECTED))} y={box.top - 8} textAnchor="middle">
+        <text x={sx(-Math.log10(CORRECTED)) + 4} y={box.top - 8} textAnchor="start">
           BH cut
         </text>
         <text x={box.left + 8} y={box.top + 18}>
@@ -282,80 +288,76 @@ interface Card {
   next: string;
 }
 
+const level = (p: number): Level => (p < 0.05 ? 1 : p < 0.2 ? 0.5 : 0);
 const CARDS: Card[] = [
   {
-    claim: 'Longer waits, more scrap',
+    claim: 'Hotter M2, more scrap',
     priority: 'A',
     rows: [
-      ['Test given Z', 1, 'p 0.0002'],
-      ['Model weight', 0.5, 'rank 4'],
-      ['Checks', 1, '4 of 4'],
+      ['Test given Z', level(M2.p), `p ${formatP(M2.p)}`],
+      ['Model weight', 1, 'rank 3'],
+      ['Orders with a value', 1, `${M2.n} of 90`],
+      ['Without outliers', level(M2.pTrimmed), `p ${formatP(M2.pTrimmed)}`],
     ],
     instead: 'raw-material batch',
-    next: 'ask why orders wait',
+    next: 'ask why M2 runs hot',
   },
   {
-    claim: 'Hotter M3, less scrap',
+    claim: 'Hotter M3, more scrap',
     priority: 'B',
     rows: [
-      ['Test given Z', 0, 'p 0.35'],
+      ['Test given Z', level(M3.p), `p ${formatP(M3.p)}`],
       ['Model weight', 1, 'rank 1'],
-      ['Checks', 0.5, '2 of 4'],
+      ['Orders with a value', 0.5, `${M3.n} of 90`],
+      ['Without outliers', level(M3.pTrimmed), `p ${formatP(M3.pTrimmed)}`],
     ],
-    instead: 'stand-in for the ball type',
+    instead: 'flips with the ball type',
     next: 'test per ball type',
   },
 ];
 
-const CardsDescription =
-  'Two hypothesis cards. Each names the claim, gives its priority as a coloured badge, and three rows of evidence with a filled, half-filled or empty ball: the test given Z, the weight in the models, and the checks. First card, priority A: longer waits between M2 and M3, more scrap. Test filled, p 0.0002; model weight half, rank 4; checks filled, 4 of 4. Could also be: the raw-material batch. Next: ask why orders wait. Second card, priority B: hotter M3, less scrap. Test empty, p 0.35; model weight filled, rank 1; checks half, 2 of 4. Could also be: a stand-in for the ball type. Next: test per ball type.';
-
-function Cards() {
-  const w = 300;
-  const h = 250;
-  return (
-    <Svg viewBox="0 0 640 262" label={CardsDescription}>
-      {CARDS.map((card, i) => {
-        const x = 8 + i * (w + 24);
-        const y = 6;
-        const badge = PRIORITY[card.priority];
-        return (
-          <g key={card.claim}>
-            <rect x={x} y={y} width={w} height={h} rx={10} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
-            <text x={x + 16} y={y + 30} fontSize={16} fontWeight={700} fill={color('text')}>
-              {card.claim}
-            </text>
-            <circle cx={x + w - 24} cy={y + 25} r={13} fill={badge.fill} />
-            <text x={x + w - 24} y={y + 25} dy="0.35em" textAnchor="middle" fontSize={15} fontWeight={700} fill={color('surface')}>
-              {badge.label}
-            </text>
-            <line x1={x + 16} x2={x + w - 16} y1={y + 48} y2={y + 48} stroke={color('edge')} />
-            {card.rows.map(([label, level, value], j) => {
-              const ry = y + 76 + j * 32;
-              return (
-                <g key={label} fontSize={15}>
-                  <Pip x={x + 26} y={ry} level={level} />
-                  <text x={x + 44} y={ry} dy="0.35em" fill={color('text')}>
-                    {label}
-                  </text>
-                  <text x={x + w - 16} y={ry} dy="0.35em" textAnchor="end" fill={color('muted')}>
-                    {value}
-                  </text>
-                </g>
-              );
-            })}
-            <line x1={x + 16} x2={x + w - 16} y1={y + 168} y2={y + 168} stroke={color('edge')} />
-            <text x={x + 16} y={y + 194} fontSize={14} fill={color('muted')}>
-              Could also be: <tspan fill={color('text')}>{card.instead}</tspan>
-            </text>
-            <text x={x + 16} y={y + 224} fontSize={15} fontWeight={600} fill={color('text')}>
-              Next: {card.next}
-            </text>
-          </g>
-        );
-      })}
-    </Svg>
-  );
+/** One hypothesis card. */
+function hypothesisCard(card: Card) {
+  const description = `Hypothesis card, priority ${card.priority}: ${card.claim}. Four rows of evidence, each with a filled, half-filled or empty ball: ${card.rows.map(([label, l, value]) => `${label}, ${value} (${l === 1 ? 'filled' : l === 0.5 ? 'half' : 'empty'})`).join('; ')}. Could also be: ${card.instead}. Next: ${card.next}.`;
+  const Figure = () => {
+    const [x, y, w, h] = [8, 6, 300, 282];
+    const badge = PRIORITY[card.priority];
+    return (
+      <Svg viewBox="0 0 316 294" label={description}>
+        <rect x={x} y={y} width={w} height={h} rx={10} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
+        <text x={x + 16} y={y + 30} fontSize={16} fontWeight={700} fill={color('text')}>
+          {card.claim}
+        </text>
+        <circle cx={x + w - 24} cy={y + 25} r={13} fill={badge.fill} />
+        <text x={x + w - 24} y={y + 25} dy="0.35em" textAnchor="middle" fontSize={15} fontWeight={700} fill={color('surface')}>
+          {badge.label}
+        </text>
+        <line x1={x + 16} x2={x + w - 16} y1={y + 48} y2={y + 48} stroke={color('edge')} />
+        {card.rows.map(([label, level, value], j) => {
+          const ry = y + 76 + j * 32;
+          return (
+            <g key={label} fontSize={15}>
+              <Pip x={x + 26} y={ry} level={level} />
+              <text x={x + 44} y={ry} dy="0.35em" fill={color('text')}>
+                {label}
+              </text>
+              <text x={x + w - 16} y={ry} dy="0.35em" textAnchor="end" fill={color('muted')}>
+                {value}
+              </text>
+            </g>
+          );
+        })}
+        <line x1={x + 16} x2={x + w - 16} y1={y + 200} y2={y + 200} stroke={color('edge')} />
+        <text x={x + 16} y={y + 226} fontSize={14} fill={color('muted')}>
+          Could also be: <tspan fill={color('text')}>{card.instead}</tspan>
+        </text>
+        <text x={x + 16} y={y + 256} fontSize={15} fontWeight={600} fill={color('text')}>
+          Next: {card.next}
+        </text>
+      </Svg>
+    );
+  };
+  return { component: Figure, description, width: 340 };
 }
 
 /**
@@ -365,7 +367,14 @@ function Cards() {
 export const FIGURES = {
   line: { component: Line, description: LineDescription, width: 600 },
   evidence: { component: Evidence, description: EvidenceDescription, width: 600 },
-  cards: { component: Cards, description: CardsDescription, width: 640 },
+  'm2-card': hypothesisCard(CARDS[0]),
+  'm3-card': hypothesisCard(CARDS[1]),
+  'm2-raw': hypothesisRaw('m2'),
+  'm2-residuals': hypothesisResiduals('m2'),
+  'm2-by-type': hypothesisByType('m2'),
+  'm3-raw': hypothesisRaw('m3'),
+  'm3-residuals': hypothesisResiduals('m3'),
+  'm3-by-type': hypothesisByType('m3'),
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
 export type FigureName = keyof typeof FIGURES;

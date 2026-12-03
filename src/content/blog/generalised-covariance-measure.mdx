@@ -36,7 +36,7 @@ $$
 \varepsilon_Y = Y - f(Z), \qquad \varepsilon_X = X - g(Z).
 $$
 
-In the data, $f$ and $g$ are estimated, here by the averages of each type, $\hat f$ and $\hat g$. For order $i$, that gives $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$ and $\varepsilon_{X,i} = X_i - \hat g(Z_i)$. The test multiplies the two residuals, and divides the mean of the products by its standard error:
+In the data, $f$ and $g$ are estimated, here by the averages of each type, $\hat f$ and $\hat g$. Type averages are the simplest regression on $Z$; any regression that predicts $X$ and $Y$ from $Z$ will do, which matters once $Z$ holds many columns (more [at the end](#when-the-ball-type-is-not-enough)). For order $i$, that gives $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$ and $\varepsilon_{X,i} = X_i - \hat g(Z_i)$. The test multiplies the two residuals, and divides the mean of the products by its standard error:
 
 $$
 R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}, \qquad T = \frac{\sqrt{n}\,\bar R}{\hat\sigma}, \qquad \bar R = \frac1n\sum_{i=1}^n R_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n \big(R_i - \bar R\big)^2.
@@ -118,7 +118,7 @@ Ignoring the ball type, $T = 0.2$ lies in the middle of the bell. Given the ball
 
 ## When the ball type is not enough
 
-Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material and the season, some of it continuous, and the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest. They are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small.
+Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material, the season and the machine settings, some of it continuous, often dozens of columns. There is no average per combination of all of them, so the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest or gradient boosting. The regressions are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small. Everything after the residuals stays as above: their products, $T$ and the decision rule.
 
 This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes from: *The hardness of conditional independence testing*. Shah and Peters prove that once $Z$ is continuous, no test of conditional independence can keep its level against every distribution and still have power against any alternative. Some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply.
 

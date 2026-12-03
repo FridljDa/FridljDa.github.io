@@ -516,6 +516,152 @@ const BySignal = () => (
   />
 );
 
+/*
+ * The same orders, as hypotheses in scrap-conditional-independence: the
+ * temperature at M2 is the signal above; the temperature at M3 is a second
+ * signal, recorded on fewer orders, whose link to scrap flips with the ball
+ * type. Each gets the same three figures there.
+ */
+
+/** 1 − Φ(|t|), twice: the two-sided p-value of a standard normal statistic (erfc after Numerical Recipes). */
+export function pValue(t: number) {
+  const z = Math.abs(t) / Math.SQRT2;
+  const u = 1 / (1 + 0.5 * z);
+  const poly = -1.26551223 + u * (1.00002368 + u * (0.37409196 + u * (0.09678418 + u * (-0.18628806 + u * (0.27886807 + u * (-1.13520398 + u * (1.48851587 + u * (-0.82215223 + u * 0.17087277))))))));
+  return u * Math.exp(-z * z + poly);
+}
+
+export const formatP = (p: number) => (p < 0.0001 ? '< 0.0001' : p < 0.001 ? p.toFixed(4) : p < 0.01 ? p.toFixed(3) : p.toFixed(2));
+
+/** Where the link to scrap points, per ball type, for the temperature at M3. */
+const FLIP: Record<BallKind, number> = { football: 1, volleyball: 0, basketball: -1 };
+
+const M3_VALUES: (number | null)[] = (() => {
+  const rand = random(29);
+  const raw = ORDERS.map((o) => {
+    const value = 0.8 * SHIFT[o.kind] + FLIP[o.kind] * 1.3 * (o.y - MEANS[o.kind].y) + 0.55 * normal(rand);
+    return rand() < 0.31 ? null : value;
+  });
+  const present = raw.filter((v): v is number => v !== null);
+  const [m, sd] = [mean(present), Math.sqrt(cov(present, present))];
+  return raw.map((v) => (v === null ? null : (v - m) / sd));
+})();
+
+function analyse(values: (number | null)[]) {
+  const points = ORDERS.flatMap((o, i) => (values[i] === null ? [] : [{ kind: o.kind, x: values[i] as number, y: o.y }]));
+  const avg = (kind: BallKind, f: (p: Order) => number) => mean(points.filter((p) => p.kind === kind).map(f));
+  const means = Object.fromEntries(KINDS.map((k) => [k, { x: avg(k, (p) => p.x), y: avg(k, (p) => p.y) }])) as Record<BallKind, { x: number; y: number }>;
+  const residuals = points.map((p) => ({ kind: p.kind, x: p.x - means[p.kind].x, y: p.y - means[p.kind].y }));
+  const t = statistic(residuals);
+  const ex = residuals.map((r) => r.x);
+  const ey = residuals.map((r) => r.y);
+  // Without the 5% of orders with the largest products.
+  const keep = [...residuals].sort((a, b) => Math.abs(a.x * a.y) - Math.abs(b.x * b.y)).slice(0, Math.round(residuals.length * 0.95));
+  return {
+    n: points.length,
+    points,
+    means,
+    residuals,
+    t,
+    p: pValue(t),
+    rho: cov(ex, ey) / Math.sqrt(cov(ex, ex) * cov(ey, ey)),
+    pTrimmed: pValue(statistic(keep)),
+  };
+}
+
+export const HYPOTHESES = {
+  m2: { name: 'Temperature at M2', ...analyse(ORDERS.map((o) => o.x)) },
+  m3: { name: 'Temperature at M3', ...analyse(M3_VALUES) },
+};
+export type HypothesisKey = keyof typeof HYPOTHESES;
+
+/** 'Temperature at M2' as it reads mid-sentence. */
+const inline = (name: string) => name[0].toLowerCase() + name.slice(1);
+
+/** X against Y for one hypothesis, as recorded: one colour, the best line. */
+export function hypothesisRaw(key: HypothesisKey) {
+  const h = HYPOTHESES[key];
+  const x = axis(<>{h.name} <Var name="X" /></>);
+  const description = `${h.n} orders, ${inline(h.name)} against scrap rate, both standardised, in one colour. The best straight line has slope ${fmt(fit(h.points).slope)}.`;
+  const Figure = () => {
+    const { sx, sy } = scales(x, Y_RAW);
+    return (
+      <Svg viewBox="0 0 560 392" label={description}>
+        <Axes x={x} y={Y_RAW} />
+        {h.points.map((o, i) => (
+          <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
+        ))}
+        <BestLine points={h.points} x={x} y={Y_RAW} dashed />
+      </Svg>
+    );
+  };
+  return { component: Figure, description, width: 560 };
+}
+
+/** εX against εY for one hypothesis, coloured by ball type, with the best line. */
+export function hypothesisResiduals(key: HypothesisKey) {
+  const h = HYPOTHESES[key];
+  const description = `The temperature residual against the scrap residual for the ${inline(h.name)}, both minus their ball type's averages, coloured by ball type. The best straight line has slope ${fmt(fit(h.residuals).slope)}; the partial correlation is ${fmt(h.rho)}.`;
+  const Figure = () => {
+    const { sx, sy } = scales(X_ADJ, Y_ADJ);
+    return (
+      <Svg viewBox="0 0 560 392" label={description}>
+        <Axes x={X_ADJ} y={Y_ADJ} />
+        {h.residuals.map((o, i) => (
+          <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+        ))}
+        <BestLine points={h.residuals} x={X_ADJ} y={Y_ADJ} />
+        <Legend />
+      </Svg>
+    );
+  };
+  return { component: Figure, description, width: 560 };
+}
+
+/** How Z drives X: the signal per ball type, with each type's average, the ĝ(z) the residuals subtract. */
+export function hypothesisByType(key: HypothesisKey) {
+  const h = HYPOTHESES[key];
+  const describe = (k: BallKind) => `${BALLS[k].label.toLowerCase()}s ${fmt(h.means[k].x)}`;
+  const description = `${h.name} per ball type, one column of dots per type, with each type's average as a bar: ${KINDS.map(describe).join(', ')}.`;
+  const Figure = () => {
+    const y = axis(<>{h.name} <Var name="X" /></>);
+    const { sy } = scales(X_RAW, y);
+    const column = (k: BallKind) => BOX.left + ((KINDS.indexOf(k) + 0.5) / KINDS.length) * (BOX.right - BOX.left);
+    return (
+      <Svg viewBox="0 0 560 392" label={description}>
+        <g fontSize={16} fill={color('muted')}>
+          {y.ticks.map((t) => (
+            <g key={t}>
+              <line x1={BOX.left} x2={BOX.right} y1={sy(t)} y2={sy(t)} stroke={color(t === 0 ? 'node-border' : 'edge')} strokeWidth={t === 0 ? 1.5 : 1} />
+              <text x={BOX.left - 8} y={sy(t)} dy="0.35em" textAnchor="end">
+                {tick(t)}
+              </text>
+            </g>
+          ))}
+          <text x={4} y={BOX.top - 18} fontSize={17} fontWeight={600} fill={color('text')}>
+            {y.label}
+          </text>
+          <text x={(BOX.left + BOX.right) / 2} y={BOX.bottom + 50} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+            Ball type <Var name="Z" />
+          </text>
+        </g>
+        {KINDS.map((k) => (
+          <text key={k} x={column(k)} y={BOX.bottom + 22} textAnchor="middle" fontSize={16} fontWeight={700} fill={BALLS[k].fill}>
+            {BALLS[k].label}
+          </text>
+        ))}
+        {h.points.map((o, i) => (
+          <Dot key={i} x={column(o.kind) + (((i * 37) % 13) - 6) * 4.5} y={sy(o.x)} fill={BALLS[o.kind].fill} />
+        ))}
+        {KINDS.map((k) => (
+          <path key={k} d={`M${column(k) - 46},${sy(h.means[k].x)} H${column(k) + 46}`} stroke={color('text')} strokeWidth={3.5} />
+        ))}
+      </Svg>
+    );
+  };
+  return { component: Figure, description, width: 560 };
+}
+
 /**
  * `width` caps the figure on wide screens, about its own size, so its type
  * doesn't grow past the post's body text.
