@@ -26,25 +26,23 @@ $$
 
 <GcmFigure name="graph" />
 
-*The ball type drives both temperature and scrap. Is there more between them?*
-
-A link beyond the ball type need not be the dashed arrow. Something unobserved, $U$, such as the raw-material batch, could move both. The test tells whether a link is left once $Z$ is known, not which of the two it is.
+*The ball type drives both temperature and scrap. Is there more between them, directly or through something unobserved, $U$?*
 
 ## The answer first
 
-Let $f(z) = \mathbb E[Y \mid Z = z]$ be the average scrap and $g(z) = \mathbb E[X \mid Z = z]$ the average temperature of ball type $z$, and $\hat f$, $\hat g$ their estimates: with three ball types, simply the averages of each type in the data. The residuals of order $i$ are what is left of its scrap and its temperature once the ball type is taken out:
+Let $f(z) = \mathbb E[Y \mid Z = z]$ be the average scrap and $g(z) = \mathbb E[X \mid Z = z]$ the average temperature of ball type $z$. The residuals are what is left of scrap and temperature once the ball type is taken out:
 
 $$
-\varepsilon_{Y,i} = Y_i - \hat f(Z_i), \qquad \varepsilon_{X,i} = X_i - \hat g(Z_i).
+\varepsilon_Y = Y - f(Z), \qquad \varepsilon_X = X - g(Z).
 $$
 
-The test multiplies them, and divides the mean of the products by its standard error:
+In the data, $f$ and $g$ are estimated, here by the averages of each type, $\hat f$ and $\hat g$. For order $i$, that gives $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$ and $\varepsilon_{X,i} = X_i - \hat g(Z_i)$. The test multiplies the two residuals, and divides the mean of the products by its standard error:
 
 $$
 R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}, \qquad T = \frac{\sqrt{n}\,\bar R}{\hat\sigma}, \qquad \bar R = \frac1n\sum_{i=1}^n R_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n \big(R_i - \bar R\big)^2.
 $$
 
-Up to the denominator, $T$ is the covariance of the two residuals. The rest of this post builds it up in pictures, from $X$ against $Y$ to $\varepsilon_X$ against $\varepsilon_Y$, one axis at a time: first $Y$ becomes $\varepsilon_Y$, then $X$ becomes $\varepsilon_X$.
+Up to the denominator, $T$ is the covariance of $\varepsilon_X$ and $\varepsilon_Y$. The rest of this post builds it up in pictures, from $X$ against $Y$ to $\varepsilon_X$ against $\varepsilon_Y$, one axis at a time: first $Y$ becomes $\varepsilon_Y$, then $X$ becomes $\varepsilon_X$.
 
 ## Ignoring the ball type: $X$ against $Y$
 
@@ -54,7 +52,7 @@ Plot temperature against scrap for all 90 orders:
 
 *All orders, both variables standardised. The best straight line is flat.*
 
-A round cloud, the kind two independent normal variables give. The best straight line through it has slope +0.02. The same statistic without the ball type, with $\hat f$ and $\hat g$ the averages over all orders, is $T = 0.2$. Nothing to see.
+A round cloud, the kind two independent normal variables give. The best straight line through it has slope +0.02. The same statistic with the overall averages in place of the type averages is $T = 0.2$. Nothing to see.
 
 Colour the same orders by ball type:
 
@@ -66,41 +64,45 @@ The types sit in different places. Footballs run hot and scrap little, basketbal
 
 ## Step 1: replace $Y$ by $\varepsilon_Y$
 
-Move each order down or up by its type's dashed line: subtract $\hat f(Z_i)$ from its scrap.
+Move each order down or up by its type's dashed line: its scrap $Y_i$ becomes $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$.
 
 <GcmFigure name="y-adjusted" />
 
-*Temperature against the scrap residual. The dashed lines now mark each type's average temperature, $\hat g(z)$.*
+*$X$ against $\varepsilon_Y$. The dashed lines now mark each type's average temperature, $\hat g(z)$.*
 
 The colours now share one height, and the line rises, with slope +0.42. Three reasons why $\varepsilon_Y$ is the right thing to put on the y-axis:
 
-- **It is what is new.** $\hat f(Z_i)$ is the scrap we expect from the ball type alone, known before anyone looks at the temperature. $\varepsilon_{Y,i}$ is the surprise: how much more or less order $i$ scraps than its type usually does. "Does temperature tell us anything about scrap beyond the ball type?" becomes "Does temperature predict the surprise?"
-- **Without a link, the cloud is flat.** If $X \perp\!\!\!\perp Y \mid Z$, the temperature adds nothing to what the ball type says about scrap: $\mathbb E[Y \mid X, Z] = \mathbb E[Y \mid Z] = f(Z)$. So the residual averages to zero at every temperature, $\mathbb E[Y - f(Z) \mid X, Z] = 0$, and the best line is flat up to noise, whatever the ball types do. In $X$ against $Y$ there is no such guarantee: the differences between types alone can tilt the line either way, or, as here, hide a trend. Its slope says nothing either way.
-- **Only the relation within each type is left.** The covariance of temperature with the scrap residual is the average of the covariances within each type: $\operatorname{Cov}\big(X,\; Y - f(Z)\big) = \mathbb E\big[\operatorname{Cov}(X, Y \mid Z)\big]$. The pull between types is gone.
+- **It is what is new.** $\hat f(Z_i)$ is the scrap we expect from the ball type alone, known before anyone looks at the temperature. $\varepsilon_{Y,i}$ is the surprise: how much more or less order $i$ scraps than its type usually does. "Does temperature tell us anything about scrap beyond the ball type?" becomes "Does temperature predict $\varepsilon_Y$?"
+- **Without a link, the cloud is flat.** If $X \perp\!\!\!\perp Y \mid Z$, the temperature adds nothing to what the ball type says about scrap: $\mathbb E[Y \mid X, Z] = \mathbb E[Y \mid Z] = f(Z)$. So $\varepsilon_Y$ averages to zero at every temperature, $\mathbb E[\varepsilon_Y \mid X, Z] = 0$, and the best line is flat up to noise, whatever the ball types do. In $X$ against $Y$ there is no such guarantee: the differences between types alone can tilt the line either way, or, as here, hide a trend. Its slope says nothing either way.
+- **Only the relation within each type is left.** The covariance of $X$ with $\varepsilon_Y$ is the average of the covariances within each type: $\operatorname{Cov}(X, \varepsilon_Y) = \mathbb E\big[\operatorname{Cov}(X, Y \mid Z)\big]$. The pull between types is gone.
 
 ## Step 2: replace $X$ by $\varepsilon_X$
 
-The colours still sit side by side along the temperature axis, around their dashed lines. Move each order left or right by its type's line: subtract $\hat g(Z_i)$ from its temperature.
+The colours still sit side by side along the temperature axis, around their dashed lines. Move each order left or right by its type's line: its temperature $X_i$ becomes $\varepsilon_{X,i} = X_i - \hat g(Z_i)$.
 
 <GcmFigure name="both-adjusted" />
 
-*The temperature residual against the scrap residual. Products $\varepsilon_X\varepsilon_Y$ are positive in the green quadrants, negative in the red ones.*
+*$\varepsilon_X$ against $\varepsilon_Y$. The products $R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}$ are positive in the green quadrants, negative in the red ones.*
 
 The three colours merge into one cloud, and it rises steeply, with slope +0.73: an order that runs hotter than usual for its ball type scraps more than usual for its ball type. That is the finding, and the first picture hid it.
 
 Step 1 alone already gives a flat line without a link. Step 2 is still worth taking:
 
-- **It removes noise.** How far the types sit apart in temperature has nothing to do with the scrap residual. That spread flattens the line, from +0.73 to +0.42, and adds noise to the products.
+- **It removes noise.** How far the types sit apart in temperature has nothing to do with $\varepsilon_Y$. That spread flattens the line, from +0.73 to +0.42, and adds noise to the products.
 - **Errors in $\hat f$ stop mattering.** $\hat f$ is estimated, not known. Whatever error it carries is a function of the ball type, and $\varepsilon_X$ is uncorrelated with every function of the ball type. So an error in $\hat f$ alone doesn't bias $\bar R$, nor does one in $\hat g$ alone; only the two errors multiplied do.
 - **It is the familiar regression.** The slope of $\varepsilon_Y$ on $\varepsilon_X$ is the coefficient of temperature in a linear regression of scrap on temperature and ball type ([Frisch–Waugh–Lovell](https://en.wikipedia.org/wiki/Frisch%E2%80%93Waugh%E2%80%93Lovell_theorem)).
 
-The shading shows the sign of the products $R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}$. An order in the top right is hotter and scrappier than its type's average, one in the bottom left cooler and cleaner: both give a positive product. Orders in the other two quadrants give negative ones. Without a link, the quadrants would balance and $\bar R$ would be near zero. Here most orders sit in the green ones.
+The shading shows the sign of $R_i$. An order in the top right is hotter and scrappier than its type's average, one in the bottom left cooler and cleaner: both give a positive product. Orders in the other two quadrants give negative ones. Without a link, the quadrants would balance and $\bar R$ would be near zero. Here most orders sit in the green ones.
 
 ## From an average to a decision
 
-Without a link, the products average to zero. That follows from step 1: the scrap residual averages to zero at every temperature and ball type, and so does its product with the temperature residual, $\mathbb E[R_i] = \mathbb E\big[\varepsilon_{X,i}\;\mathbb E[\varepsilon_{Y,i} \mid X_i, Z_i]\big] = 0$.
+Without a link, the products average to zero. That follows from step 1: $\varepsilon_Y$ averages to zero at every temperature and ball type, and $\varepsilon_X$ depends on nothing else, so
 
-Their mean $\bar R$ then scatters around zero, by an amount that shrinks as orders accumulate. The central limit theorem says by how much: $\sqrt n\,\bar R$ is close to normal, with the standard deviation of a single product, $\sigma$. Dividing by its estimate $\hat\sigma$ is the quotient in $T$, and it puts every test on the same scale:
+$$
+\mathbb E[\varepsilon_X\,\varepsilon_Y] = \mathbb E\big[\varepsilon_X\;\mathbb E[\varepsilon_Y \mid X, Z]\big] = 0.
+$$
+
+The mean $\bar R$ then scatters around zero, by an amount that shrinks as orders accumulate. The central limit theorem says by how much: $\sqrt n\,\bar R$ is close to normal, with the standard deviation of a single product, $\sigma$. Dividing by its estimate $\hat\sigma$ is the quotient in $T$, and it puts every test on the same scale:
 
 $$
 T \approx \mathcal N(0, 1) \quad \text{if } X \perp\!\!\!\perp Y \mid Z.
@@ -120,8 +122,15 @@ Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practi
 
 This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes from: *The hardness of conditional independence testing*. Shah and Peters prove that once $Z$ is continuous, no test of conditional independence can keep its level against every distribution and still have power against any alternative. Some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply.
 
-## What the test doesn't see
+## Caveats
 
-$T$ averages the products over all orders. A link that runs one way for footballs and the other way for basketballs can cancel in that average, and so can a U-shaped one, where orders that run too hot and too cold both scrap more. The GCM detects a covariance given $Z$; links that average out are invisible to it.
+$T$ measures one thing: the covariance of $\varepsilon_X$ and $\varepsilon_Y$. Links whose products cancel in that average go unseen:
 
-For the same test on many signals at once, with orders that follow each other in time, see [Finding Scrap Sources Beyond the Obvious](/post/scrap-conditional-independence).
+<GcmFigure name="caveats" />
+
+*Two links the test misses. In both, the best line through the residuals is flat.*
+
+- **U-shapes.** If orders that run much hotter or much cooler than usual both scrap more, the products in the four quadrants cancel. $T$ sees only the straight-line part of a link.
+- **Interactions with $Z$.** If hotter means more scrap for footballs and less for basketballs, the products cancel across types. $\hat f$ and $\hat g$ take the ball type out of each variable on its own; nothing in $T$ lets the link between them change with the ball type.
+- **A link, not a cause.** A large $T$ says that temperature and scrap are linked beyond the ball type. The unobserved $U$ from the first picture, such as a raw-material batch that heats the machine and weakens the balls, would give the same picture as a direct effect.
+- **Independent orders, one test.** The step to a standard normal assumes that the products of different orders are independent. Orders that follow each other in time, sharing a shift or a batch, are not, and $\hat\sigma$ then understates the noise. And at 5%, one test in twenty rejects without a link, so many signals need a correction for multiple testing. [Finding Scrap Sources Beyond the Obvious](/post/scrap-conditional-independence) runs the test on many signals over orders in time.

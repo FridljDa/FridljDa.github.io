@@ -13,6 +13,8 @@
  *   their product is positive or negative are shaded.
  * - null: the standard normal the test statistic follows under independence,
  *   with the statistic ignoring Z and given Z.
+ * - caveats: two links the test misses, in residuals: a U-shape, and a link
+ *   that rises for one ball type and falls for another. Both lines are flat.
  *
  * The data are simulated and the same on every render; the post says so.
  * Drawn in the style of the site's other figures (palette, short labels); the
@@ -420,6 +422,81 @@ function Null() {
   );
 }
 
+/* The caveats: two more simulated sets, each forced to a flat best line. */
+
+/** Takes out the straight-line part, so that the best line is exactly flat. */
+function flatten(points: Order[]): Order[] {
+  const { slope } = fit(points);
+  const my = mean(points.map((p) => p.y));
+  const mx = mean(points.map((p) => p.x));
+  return points.map((p) => ({ ...p, x: p.x - mx, y: p.y - my - slope * (p.x - mx) }));
+}
+
+const U_SHAPE = (() => {
+  const rand = random(5);
+  return flatten(
+    Array.from({ length: 90 }, () => {
+      const x = Math.max(-2.1, Math.min(2.1, 0.9 * normal(rand)));
+      return { kind: 'volleyball' as BallKind, x, y: 0.6 * (x * x - 0.81) + 0.3 * normal(rand) };
+    }),
+  );
+})();
+
+const OPPOSITE = (() => {
+  const rand = random(11);
+  return flatten(
+    (['football', 'basketball'] as BallKind[]).flatMap((kind) =>
+      Array.from({ length: 45 }, () => {
+        const x = 0.9 * normal(rand);
+        return { kind, x, y: (kind === 'football' ? 0.8 : -0.8) * x + 0.35 * normal(rand) };
+      }),
+    ),
+  );
+})();
+
+const CaveatsDescription =
+  'Two scatter plots of the temperature residual against the scrap residual, each with a flat best line. Left, U-shape: orders that run much hotter or much cooler than usual both scrap more, so the points form a U. Right, opposite by type: footballs rise from left to right, basketballs fall, and the two cancel.';
+
+function Caveats() {
+  const panel = (left: number, title: string, points: Order[], colour: (o: Order) => string) => {
+    const box = { left, top: 50, right: left + 240, bottom: 270 };
+    const lim = 2.6;
+    const sx = (v: number) => box.left + ((v + lim) / (2 * lim)) * (box.right - box.left);
+    const sy = (v: number) => box.bottom - ((v + lim) / (2 * lim)) * (box.bottom - box.top);
+    return (
+      <g>
+        <text x={(box.left + box.right) / 2} y={22} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+          {title}
+        </text>
+        <rect x={box.left} y={box.top} width={box.right - box.left} height={box.bottom - box.top} fill="none" stroke={color('edge')} />
+        <line x1={box.left} x2={box.right} y1={sy(0)} y2={sy(0)} stroke={color('node-border')} strokeWidth={1.5} />
+        <line x1={sx(0)} x2={sx(0)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} />
+        {points.map((o, i) => (
+          <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={colour(o)} />
+        ))}
+        <path d={`M${sx(-lim + 0.2)},${sy(0)} H${sx(lim - 0.2)}`} stroke={color('text')} strokeWidth={2.5} strokeDasharray="7 5" />
+        <text x={(box.left + box.right) / 2} y={box.bottom + 28} textAnchor="middle" fontSize={16} fill={color('text')}>
+          <Var name="ε" sub="X" />
+        </text>
+        <text x={box.left - 10} y={sy(0)} dy="0.35em" textAnchor="end" fontSize={16} fill={color('text')}>
+          <Var name="ε" sub="Y" />
+        </text>
+      </g>
+    );
+  };
+  return (
+    <Svg viewBox="0 0 640 340" label={CaveatsDescription}>
+      {panel(40, 'U-shape', U_SHAPE, () => PALETTE[3])}
+      {panel(360, 'Opposite by type', OPPOSITE, (o) => BALLS[o.kind].fill)}
+      {(['football', 'basketball'] as BallKind[]).map((kind, i) => (
+        <text key={kind} x={360 + 120 + (i ? 60 : -60)} y={330} textAnchor="middle" fontSize={16} fontWeight={700} fill={BALLS[kind].fill}>
+          {BALLS[kind].label}
+        </text>
+      ))}
+    </Svg>
+  );
+}
+
 /**
  * `width` caps the figure on wide screens, about its own size, so its type
  * doesn't grow past the post's body text.
@@ -431,6 +508,7 @@ export const FIGURES = {
   'y-adjusted': { component: YAdjusted, description: YAdjustedDescription, width: 560 },
   'both-adjusted': { component: BothAdjusted, description: BothDescription, width: 560 },
   null: { component: Null, description: NullDescription, width: 600 },
+  caveats: { component: Caveats, description: CaveatsDescription, width: 640 },
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
 export type FigureName = keyof typeof FIGURES;
