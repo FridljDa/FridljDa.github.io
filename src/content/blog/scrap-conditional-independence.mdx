@@ -11,13 +11,14 @@ image: /images/blog/scrap-conditional-independence/featured.png
 ---
 
 import ScrapFigure from '../../components/ScrapFigure.astro';
+import { EvidenceTable } from '../../components/ScrapFigures';
 
 ## TL;DR
 In a factory's data, scrap is predicted best by what no one can change: the ball type. The hypotheses are about everything else, such as temperatures, waits and run times. Each gets two kinds of evidence that fail in different places: a test of whether the signal is linked to scrap beyond the ball type, and the weight prediction models give it, which also sees interactions the test misses. A map and a table show all hypotheses at once. Each hypothesis then gets a section of its own with the same structure: a card with the evidence, a short comment, and the same three figures. The fixed structure makes each hypothesis quick to discuss.
 
 ## The factory
 
-The running example is invented to protect the client, but the project behind it is real. The factory and its data are simulated; what carries over is the approach.
+The running example is invented to protect the client, but the project behind it is real. The factory and its data are simulated; what carries over is the approach. Each signal is drawn from a stated mechanism: how much the ball type moves it, how it is linked to scrap given the ball type, and on how many orders it is recorded. Every number below is computed from those data by [one script](https://github.com/FridljDa/FridljDa.github.io/blob/master/scripts/toy-factory/simulate.py).
 
 It is the factory of [The Generalised Covariance Measure, in Pictures](/post/generalised-covariance-measure), with the same 90 orders. It makes footballs, volleyballs and basketballs, and every order runs through four machines, M1 to M4, which record signals: run times, temperatures, speeds, pressures. Some balls come off the line below standard and are thrown away. That is the scrap.
 
@@ -41,7 +42,7 @@ The test conditions on $Z$ exactly and gives a p-value, but it sees only an aver
 
 ### Feature importance
 
-Three learners predict scrap from all signals and $Z$: a linear model, a random forest and XGBoost. Each gets two attributions, [permutation importance](https://doi.org/10.1023/A:1010933404324) and [SHAP](https://arxiv.org/abs/1705.07874), which gives six rankings of the signals.
+Three learners predict scrap from all signals and $Z$: a linear model, a random forest and gradient boosting. For each, [permutation importance](https://doi.org/10.1023/A:1010933404324) on held-out orders says how much worse the predictions get when a signal is shuffled. Its share of the total is the signal's weight in that learner.
 
 The models see what the test misses: a tree can learn that a signal matters for footballs only, or only when the line runs fast. They miss what the test sees. A signal that stands in for $Z$ scores high, two signals that measure the same thing share the credit and both score low, and nothing says where weight stops meaning anything.
 
@@ -51,7 +52,7 @@ The models see what the test misses: a tree can learn that a signal matters for 
 
 <ScrapFigure name="evidence" />
 
-*Horizontally, the signal's p-value from the GCM (dotted: 5%; dashed: the cut Benjamini–Hochberg sets over the 14 hypotheses). Vertically, the highest weight the signal gets in any of the six rankings.*
+*Horizontally, the signal's p-value from the GCM (dotted: 5%; dashed: the cut Benjamini–Hochberg sets over the 14 hypotheses). Vertically, the highest weight the signal gets in any of the three learners. Signals without any finding are unlabelled.*
 
 The quadrants say what to do next:
 
@@ -63,27 +64,14 @@ The quadrants say what to do next:
 ### The table
 
 <div className="table-scroll">
-
-| Hypothesis | $\rho$ given $Z$ | Orders | $p$ | Model rank | Priority |
-|---|---|---|---|---|---|
-| Temperature at M2 | +0.69 | 90 | < 0.0001 | 3 | A |
-| Wait between M2 and M3 | +0.39 | 89 | 0.0002 | 4 | A |
-| Run time at M3 | +0.33 | 90 | 0.0015 | 1 | A |
-| Batch size | −0.22 | 90 | 0.04 | 5 | B |
-| Temperature at M3 | −0.11 | 69 | 0.60 | 1 | B |
-| Outside temperature | −0.04 | 90 | 0.70 | 4 | B |
-| Hall temperature | −0.17 | 64 | 0.17 | 8 | B |
-| Glue temperature at M2 | −0.38 | 24 | 0.06 | – | B |
-| Which M2 unit | −0.23 | 90 | 0.03 | 13 | B |
-| Rework | −0.12 | 80 | 0.28 | 5 | C |
-| Start hour | −0.25 | 90 | 0.02 | – | C |
-| Spin speed at M3 | +0.04 | 90 | 0.70 | – | – |
-
+  <EvidenceTable />
 </div>
 
-*$\rho$: partial correlation of signal and scrap given the ball type, the effect size. Orders: how many of the 90 have a value. Model rank: the best rank in the six rankings. Two hypotheses without any finding are not shown.*
+*All 14 hypotheses, strongest test first. $\rho$: partial correlation of signal and scrap given the ball type, the effect size. Orders: how many of the 90 have a value. BH: the test passes Benjamini–Hochberg at 5%. Weight: the highest share of the permutation importance in any of the three learners; rank: the best rank among the signals.*
 
-The priority combines the columns. **A**: both measures point, and the test passes Benjamini–Hochberg. **B**: one measure points, or both weakly. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it. The start hour stands for the shift.
+The priority combines the columns. **A**: the test passes Benjamini–Hochberg and the models rely on the signal, with a weight of at least 4%. **B**: one of the two points, or the test is significant before the correction. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it. The start hour stands for the shift.
+
+The wait between M2 and M3 shows what the test adds: it passes the correction, but the models hardly use it, because other signals predict scrap better. The temperature at M3 shows the reverse, and gets a section below.
 
 ## One section per hypothesis
 
@@ -111,7 +99,7 @@ The strongest test of all, and the models rely on it too. It is the example of t
 
 <ScrapFigure name="m3-card" />
 
-The models rank it first, the test finds nothing, and only 69 orders have a value. The residuals show why: footballs scrap more when M3 runs hot, basketballs less, and the two cancel. Worth a test per ball type before anyone acts on it.
+The models rank it first, the test finds nothing, and only 67 orders have a value. The residuals show why: footballs scrap more when M3 runs hot, basketballs less, and the two cancel. Worth a test per ball type before anyone acts on it.
 
 <ScrapFigure name="m3-raw" />
 
@@ -127,4 +115,4 @@ The models rank it first, the test finds nothing, and only 69 orders have a valu
 
 ## What it found
 
-Three hypotheses are priority A: scrap rises with the temperature at M2, with longer waits between M2 and M3, and with longer run times at M3. They are candidates, not levers yet, and could all run through something unrecorded: a difficult raw-material batch runs hotter and slower, is held back longer between machines, and scraps more. No signal recorded the batch, so the most useful next data are not another sensor but a record of which batch went into which order.
+Two hypotheses are priority A: scrap rises with the temperature at M2 and with longer run times at M3. A third, the wait between M2 and M3, passes the test but carries little model weight. They are candidates, not levers yet, and could all run through something unrecorded: a difficult raw-material batch runs hotter and slower, is held back longer between machines, and scraps more. No signal recorded the batch, so the most useful next data are not another sensor but a record of which batch went into which order.

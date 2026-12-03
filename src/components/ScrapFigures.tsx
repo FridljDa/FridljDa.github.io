@@ -20,7 +20,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { color, edgePath, Ball, Gauge, Grade, PALETTE, type BallKind } from '../remotion/shared';
 import { ArrowMarker } from './map-parts';
-import { HYPOTHESES, formatP, hypothesisByType, hypothesisRaw, hypothesisResiduals } from './GcmFigures';
+import { FACTORY, HYPOTHESES, formatP, hypothesisByType, hypothesisRaw, hypothesisResiduals } from './GcmFigures';
 
 /**
  * One color per ball type, the same in every figure and both themes. Checked
@@ -158,7 +158,7 @@ function Axes({ box, x, y }: { box: Box; x: Axis; y: Axis }) {
       <text x={(box.left + box.right) / 2} y={box.bottom + 50} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
         {x.label}
       </text>
-      <text x={4} y={box.top - 18} fontSize={17} fontWeight={600} fill={color('text')}>
+      <text x={4} y={box.top - 36} fontSize={17} fontWeight={600} fill={color('text')}>
         {y.label}
       </text>
     </g>
@@ -177,25 +177,14 @@ const P_TICK: Record<number, string> = { 0: '1', [-2]: '0.01', [-4]: '0.0001', [
  */
 type Priority = 'A' | 'B' | 'C' | 'none';
 const { m2: M2, m3: M3 } = HYPOTHESES;
-const EVIDENCE: { label: string; p: number; weight: number; priority: Priority; side: 'left' | 'right' | 'above' }[] = [
-  { label: 'M2 temperature', p: M2.p, weight: 11, priority: 'A', side: 'left' },
-  { label: 'Wait M2→M3', p: 0.0002, weight: 5.5, priority: 'A', side: 'above' },
-  { label: 'Run time M3', p: 0.0015, weight: 14, priority: 'A', side: 'left' },
-  { label: 'Batch size', p: 0.04, weight: 8.5, priority: 'B', side: 'right' },
-  { label: 'M3 temperature', p: M3.p, weight: 12, priority: 'B', side: 'right' },
-  { label: 'Outside temp.', p: 0.7, weight: 7, priority: 'B', side: 'right' },
-  { label: 'Hall temp.', p: 0.17, weight: 2.8, priority: 'B', side: 'right' },
-  { label: 'Glue temp.', p: 0.06, weight: 0.5, priority: 'B', side: 'right' },
-  { label: 'M2 unit', p: 0.03, weight: 2, priority: 'B', side: 'right' },
-  { label: 'Rework', p: 0.28, weight: 4.5, priority: 'C', side: 'right' },
-  { label: 'Start hour', p: 0.02, weight: 3.5, priority: 'C', side: 'right' },
-  { label: 'Spin speed', p: 0.7, weight: 1.2, priority: 'none', side: 'right' },
-];
-/** 5%, and the Benjamini–Hochberg cut over the 14 hypotheses: three pass, so 3 · 0.05 / 14. */
+/** Where each label sits beside its dot; the signals without a finding stay unlabelled. */
+const SIDE: Record<string, 'left' | 'right' | 'above'> = { m2: 'left', runtime: 'right', rework: 'left', hour: 'above', wait: 'right', m3: 'right', unit: 'right', glue: 'right' };
+const EVIDENCE = FACTORY.signals.map((sig) => ({ key: sig.key, label: sig.short, p: sig.p, weight: sig.weight, priority: sig.priority as Priority, side: SIDE[sig.key] ?? 'right' }));
+/** 5%, and the cut Benjamini–Hochberg sets over the 14 hypotheses. */
 const RAW = 0.05;
-const CORRECTED = (3 * 0.05) / 14;
+const CORRECTED = FACTORY.bhCut;
 /** Weight from which the models count as relying on a signal. */
-const RELIED = 5;
+const RELIED = FACTORY.relied;
 const PRIORITY: Record<Priority, { label: string; fill: string }> = {
   A: { label: 'A', fill: color('ok') },
   B: { label: 'B', fill: PALETTE[2] },
@@ -206,13 +195,13 @@ const PRIORITY: Record<Priority, { label: string; fill: string }> = {
 const EvidenceDescription = `Evidence per hypothesis. Horizontally, the signal's p-value from the GCM on a log scale, from 1 to 10⁻⁸, with a dotted line at 0.05 and a dashed line at the cut Benjamini–Hochberg sets over the 14 hypotheses, ${CORRECTED.toFixed(4)}. Vertically, the highest weight the models give the signal, from 0 to 15%. The top right quadrant, where both point, is shaded. ${EVIDENCE.map((e) => `${e.label}: p ${formatP(e.p)}, ${e.weight}%, priority ${e.priority === 'none' ? 'none' : e.priority}.`).join(' ')}`;
 
 function Evidence() {
-  const box = { left: 64, top: 48, right: 520, bottom: 320 };
+  const box = { left: 64, top: 66, right: 520, bottom: 338 };
   const x: Axis = { min: 0, max: 8, ticks: [0, 2, 4, 6, 8], format: (v) => P_TICK[-v], label: 'p-value from the GCM' };
-  const y: Axis = { min: 0, max: 18, ticks: [0, 5, 10, 15], format: percent, label: 'Highest model weight' };
+  const y: Axis = { min: 0, max: 30, ticks: [0, 10, 20, 30], format: percent, label: 'Highest model weight' };
   const { sx, sy } = scales(box, x, y);
   const place = { left: { dx: -10, dy: 0, anchor: 'end' }, right: { dx: 10, dy: 0, anchor: 'start' }, above: { dx: 0, dy: -16, anchor: 'middle' } } as const;
   return (
-    <Svg viewBox="0 0 560 410" label={EvidenceDescription}>
+    <Svg viewBox="0 0 560 428" label={EvidenceDescription}>
       <rect x={sx(-Math.log10(RAW))} y={box.top} width={box.right - sx(-Math.log10(RAW))} height={sy(RELIED) - box.top} fill={color('edge')} fillOpacity={0.4} />
       <Axes box={box} x={x} y={y} />
       <line x1={sx(-Math.log10(RAW))} x2={sx(-Math.log10(RAW))} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} strokeDasharray="2 4" />
@@ -238,11 +227,13 @@ function Evidence() {
         const p = place[e.side];
         const { fill } = PRIORITY[e.priority];
         return (
-          <g key={e.label}>
+          <g key={e.key}>
             <circle cx={sx(-Math.log10(e.p))} cy={sy(e.weight)} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : color('surface')} strokeWidth={fill === 'none' ? 2 : 1.5} />
-            <text x={sx(-Math.log10(e.p)) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
-              {e.label}
-            </text>
+            {e.priority !== 'none' && (
+              <text x={sx(-Math.log10(e.p)) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
+                {e.label}
+              </text>
+            )}
           </g>
         );
       })}
@@ -252,8 +243,8 @@ function Evidence() {
           const cx = 150 + i * 90;
           return (
             <g key={key}>
-              <circle cx={cx} cy={396} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : 'none'} strokeWidth={2} />
-              <text x={cx + 12} y={396} dy="0.35em">
+              <circle cx={cx} cy={414} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : 'none'} strokeWidth={2} />
+              <text x={cx + 12} y={414} dy="0.35em">
                 {label}
               </text>
             </g>
@@ -289,14 +280,16 @@ interface Card {
 }
 
 const level = (p: number): Level => (p < 0.05 ? 1 : p < 0.2 ? 0.5 : 0);
+const weightLevel = (w: number): Level => (w >= RELIED ? 1 : w >= RELIED / 2 ? 0.5 : 0);
+const ordersLevel = (n: number): Level => (n >= 80 ? 1 : n >= 45 ? 0.5 : 0);
 const CARDS: Card[] = [
   {
     claim: 'Hotter M2, more scrap',
-    priority: 'A',
+    priority: M2.priority as Priority,
     rows: [
       ['Test given Z', level(M2.p), `p ${formatP(M2.p)}`],
-      ['Model weight', 1, 'rank 3'],
-      ['Orders with a value', 1, `${M2.n} of 90`],
+      ['Model weight', weightLevel(M2.weight), `rank ${M2.rank}`],
+      ['Orders with a value', ordersLevel(M2.n), `${M2.n} of ${FACTORY.kinds.length}`],
       ['Without outliers', level(M2.pTrimmed), `p ${formatP(M2.pTrimmed)}`],
     ],
     instead: 'raw-material batch',
@@ -304,11 +297,11 @@ const CARDS: Card[] = [
   },
   {
     claim: 'Hotter M3, more scrap',
-    priority: 'B',
+    priority: M3.priority as Priority,
     rows: [
       ['Test given Z', level(M3.p), `p ${formatP(M3.p)}`],
-      ['Model weight', 1, 'rank 1'],
-      ['Orders with a value', 0.5, `${M3.n} of 90`],
+      ['Model weight', weightLevel(M3.weight), `rank ${M3.rank}`],
+      ['Orders with a value', ordersLevel(M3.n), `${M3.n} of ${FACTORY.kinds.length}`],
       ['Without outliers', level(M3.pTrimmed), `p ${formatP(M3.pTrimmed)}`],
     ],
     instead: 'flips with the ball type',
@@ -358,6 +351,42 @@ function hypothesisCard(card: Card) {
     );
   };
   return { component: Figure, description, width: 340 };
+}
+
+/** The evidence for every hypothesis as a table, strongest test first; prose styles it. */
+export function EvidenceTable() {
+  const rows = [...FACTORY.signals].sort((a, b) => a.p - b.p);
+  const signed = (v: number) => (v < 0 ? `−${Math.abs(v).toFixed(2)}` : `+${v.toFixed(2)}`);
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Hypothesis</th>
+          <th>ρ given Z</th>
+          <th>Orders</th>
+          <th>p</th>
+          <th>BH</th>
+          <th>Weight</th>
+          <th>Rank</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key}>
+            <td>{r.label}</td>
+            <td>{signed(r.rho)}</td>
+            <td>{r.n}</td>
+            <td style={{ whiteSpace: 'nowrap' }}>{formatP(r.p)}</td>
+            <td>{r.bh ? 'yes' : '–'}</td>
+            <td>{r.weight.toFixed(1)}%</td>
+            <td>{r.rank}</td>
+            <td>{r.priority === 'none' ? '–' : r.priority}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 /**

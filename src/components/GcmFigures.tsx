@@ -13,6 +13,8 @@
  *   their product is positive or negative are shaded.
  * - null: the standard normal the test statistic follows under independence,
  *   with the statistic ignoring Z and given Z.
+ * The orders come from src/data/toy-factory.json (scripts/toy-factory/simulate.py).
+ *
  * - u-shape, by-type, by-signal: links the test misses, in residuals, each
  *   with a flat best line: a U, a link that flips with the ball type, and one
  *   that flips with another signal (fast or slow line).
@@ -25,6 +27,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { color, PALETTE, type BallKind } from '../remotion/shared';
 import { ArrowMarker } from './map-parts';
+import factory from '../data/toy-factory.json';
 
 /** One colour per ball type, the same as in the site's other ball figures. */
 const BALLS: Record<BallKind, { label: string; fill: string }> = {
@@ -82,33 +85,41 @@ interface Order {
   y: number;
 }
 
-/** Orders per ball type. */
-const PER_TYPE = 30;
-/** Where each type sits: footballs run hot and scrap little, basketballs the reverse. */
-const SHIFT: Record<BallKind, number> = { football: 1, volleyball: 0, basketball: -1 };
-
 /**
- * Within a type, scrap rises with temperature. Between types it falls, by
- * just enough that the two nearly cancel across all orders. Both variables
- * are then standardised over all orders.
+ * The orders: scrap and the temperature at M2, both standardised, from
+ * scripts/toy-factory/simulate.py. Within a type, scrap rises with
+ * temperature; between types it falls, by just enough that the two nearly
+ * cancel across all orders.
  */
-const ORDERS: Order[] = (() => {
-  const rand = random(17);
-  const raw = KINDS.flatMap((kind) =>
-    Array.from({ length: PER_TYPE }, () => {
-      const ex = 0.75 * normal(rand);
-      return { kind, x: 0.9 * SHIFT[kind] + ex, w: 0.7 * ex + 0.6 * normal(rand) };
-    }),
-  );
-  const xs = raw.map((o) => o.x);
-  const c = raw.map((o) => -SHIFT[o.kind]);
-  // How far apart the types' scrap must sit for the covariance over all orders to (nearly) vanish.
-  const t = (-0.93 * cov(xs, raw.map((o) => o.w))) / cov(xs, c);
-  const ys = raw.map((o, i) => t * c[i] + o.w);
-  const sd = (v: number[]) => Math.sqrt(cov(v, v));
-  const [mx, my, sx, sy] = [mean(xs), mean(ys), sd(xs), sd(ys)];
-  return raw.map((o, i) => ({ kind: o.kind, x: (o.x - mx) / sx, y: (ys[i] - my) / sy }));
-})();
+export const FACTORY = factory as {
+  kinds: BallKind[];
+  scrap: number[];
+  bhCut: number;
+  relied: number;
+  signals: {
+    key: string;
+    label: string;
+    short: string;
+    lever: boolean;
+    values: (number | null)[];
+    n: number;
+    t: number;
+    p: number;
+    rho: number;
+    pTrimmed: number;
+    bh: boolean;
+    weight: number;
+    rank: number;
+    priority: 'A' | 'B' | 'C' | 'none';
+  }[];
+};
+export const signalOf = (key: string) => {
+  const found = FACTORY.signals.find((sig) => sig.key === key);
+  if (!found) throw new Error(`No signal ${key}`);
+  return found;
+};
+
+const ORDERS: Order[] = FACTORY.kinds.map((kind, i) => ({ kind, x: signalOf('m2').values[i] as number, y: FACTORY.scrap[i] }));
 
 const typeMean = (kind: BallKind, f: (o: Order) => number) => mean(ORDERS.filter((o) => o.kind === kind).map(f));
 const MEANS = Object.fromEntries(KINDS.map((k) => [k, { x: typeMean(k, (o) => o.x), y: typeMean(k, (o) => o.y) }])) as Record<
@@ -533,20 +544,6 @@ export function pValue(t: number) {
 
 export const formatP = (p: number) => (p < 0.0001 ? '< 0.0001' : p < 0.001 ? p.toFixed(4) : p < 0.01 ? p.toFixed(3) : p.toFixed(2));
 
-/** Where the link to scrap points, per ball type, for the temperature at M3. */
-const FLIP: Record<BallKind, number> = { football: 1, volleyball: 0, basketball: -1 };
-
-const M3_VALUES: (number | null)[] = (() => {
-  const rand = random(29);
-  const raw = ORDERS.map((o) => {
-    const value = 0.8 * SHIFT[o.kind] + FLIP[o.kind] * 1.3 * (o.y - MEANS[o.kind].y) + 0.55 * normal(rand);
-    return rand() < 0.31 ? null : value;
-  });
-  const present = raw.filter((v): v is number => v !== null);
-  const [m, sd] = [mean(present), Math.sqrt(cov(present, present))];
-  return raw.map((v) => (v === null ? null : (v - m) / sd));
-})();
-
 function analyse(values: (number | null)[]) {
   const points = ORDERS.flatMap((o, i) => (values[i] === null ? [] : [{ kind: o.kind, x: values[i] as number, y: o.y }]));
   const avg = (kind: BallKind, f: (p: Order) => number) => mean(points.filter((p) => p.kind === kind).map(f));
@@ -569,9 +566,10 @@ function analyse(values: (number | null)[]) {
   };
 }
 
+/** The hypotheses the scrap post draws in full: the computed results, and the points behind them. */
 export const HYPOTHESES = {
-  m2: { name: 'Temperature at M2', ...analyse(ORDERS.map((o) => o.x)) },
-  m3: { name: 'Temperature at M3', ...analyse(M3_VALUES) },
+  m2: { ...signalOf('m2'), name: 'Temperature at M2', ...analyse(signalOf('m2').values) },
+  m3: { ...signalOf('m3'), name: 'Temperature at M3', ...analyse(signalOf('m3').values) },
 };
 export type HypothesisKey = keyof typeof HYPOTHESES;
 
