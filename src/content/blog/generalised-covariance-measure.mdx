@@ -11,6 +11,7 @@ description: "Temperature and scrap look unrelated across all orders, yet within
 ---
 
 import GcmFigure from '../../components/GcmFigure.astro';
+import LoopAnimation from '../../components/LoopAnimation.astro';
 
 ## TL;DR
 To test whether $X$ and $Y$ are linked once $Z$ is known, [Shah and Peters](https://arxiv.org/abs/1804.07203) replace both by their residuals given $Z$, $\varepsilon_X$ and $\varepsilon_Y$, multiply them and average the products. Divided by its standard error, that average is close to standard normal if $X$ and $Y$ are independent given $Z$. This is the generalised covariance measure (GCM). In simulated factory data, temperature and scrap look unrelated: the best line through all orders is flat. Replace scrap by $\varepsilon_Y$, then temperature by $\varepsilon_X$, and the same orders show a clear trend.
@@ -59,17 +60,29 @@ Colour the same orders by ball type:
 
 <GcmFigure name="types" />
 
-*The same orders by ball type. The dashed lines mark each type's average scrap, $\hat f(z)$.*
+*The same orders, coloured by ball type.*
 
 The types sit in different places. Footballs run hot and scrap little, basketballs run cool and scrap more, volleyballs lie in between. Across types, hotter means less scrap. Within each colour, the orders rise from left to right: hotter means more scrap. The two cancel, and the flat line of the first picture is what is left.
 
 ## Step 1: replace $Y$ by $\varepsilon_Y$
 
-Move each order down or up by its type's dashed line: its scrap $Y_i$ becomes $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$.
+Mark each type's average scrap, $\hat f(z)$, with a dashed line in its colour:
+
+<GcmFigure name="type-scrap" />
+
+*The dashed lines mark each type's average scrap, $\hat f(z)$.*
+
+Footballs scrap least, basketballs most. That difference is what the ball type alone explains, so take it out: move each type's line to zero, and its orders with it.
+
+<GcmFigure name="shift-y" />
+
+*Each arrow moves a type's line, and all its orders, to zero: footballs up, basketballs down.*
+
+Every order moves by its type's average: its scrap $Y_i$ becomes $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$.
 
 <GcmFigure name="y-adjusted" />
 
-*$X$ against $\varepsilon_Y$. The dashed lines now mark each type's average temperature, $\hat g(z)$.*
+*$X$ against $\varepsilon_Y$, with the best line through all orders.*
 
 The colours now share one height, and the line rises, with slope +0.42. Three reasons why $\varepsilon_Y$ is the right thing to put on the y-axis:
 
@@ -79,7 +92,19 @@ The colours now share one height, and the line rises, with slope +0.42. Three re
 
 ## Step 2: replace $X$ by $\varepsilon_X$
 
-The colours still sit side by side along the temperature axis, around their dashed lines. Move each order left or right by its type's line: its temperature $X_i$ becomes $\varepsilon_{X,i} = X_i - \hat g(Z_i)$.
+The colours now share one height, but still sit side by side along the temperature axis. Mark each type's average temperature, $\hat g(z)$:
+
+<GcmFigure name="type-temperature" />
+
+*The dashed lines mark each type's average temperature, $\hat g(z)$.*
+
+Move each type's line to zero, and its orders with it:
+
+<GcmFigure name="shift-x" />
+
+*Each arrow moves a type's line, and all its orders, to zero: footballs left, basketballs right.*
+
+Every order's temperature $X_i$ becomes $\varepsilon_{X,i} = X_i - \hat g(Z_i)$:
 
 <GcmFigure name="both-adjusted" />
 
@@ -122,6 +147,15 @@ Ignoring the ball type, $T = 0.2$ lies in the middle of the bell. Given the ball
 Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material, the season and the machine settings, some of it continuous, often dozens of columns. There is no average per combination of all of them, so the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest or gradient boosting. The regressions are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small. Everything after the residuals stays as above: their products, $T$ and the decision rule.
 
 This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes from: *The hardness of conditional independence testing*. Shah and Peters prove that once $Z$ is continuous, no test of conditional independence can keep its level against every distribution and still have power against any alternative. Some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply.
+
+## All steps at once
+
+<LoopAnimation
+  name="gcm-shift"
+  description="The 90 orders, temperature against scrap, in one colour, with a flat best line. They take on the colours of their ball types. A dashed line appears at each type's average scrap, and each type's orders move up or down with it to zero; the best line tilts up. Then a dashed line appears at each type's average temperature, and the orders move left or right with it to zero. The three colours merge into one cloud, and the best line ends steep, with slope +0.73."
+/>
+
+*From $X$ against $Y$ to $\varepsilon_X$ against $\varepsilon_Y$: colour by ball type, move each type's scrap to zero, then its temperature. The best line is refitted as the orders move.*
 
 ## Caveats
 

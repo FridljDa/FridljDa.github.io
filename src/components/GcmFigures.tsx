@@ -5,10 +5,13 @@
  * - graph: the ball type Z drives the temperature X and the scrap rate Y; the
  *   question is the dashed arrow from X to Y. An unobserved U can link them too.
  * - raw: all orders, X against Y, ignoring Z: a round cloud, a flat line.
- * - types: the same orders coloured by ball type, with each type's average
- *   scrap f(z) as a dashed line: what step 1 subtracts.
- * - y-adjusted (step 1): X against the scrap residual εY = Y − f(Z), with each
- *   type's average temperature g(z) as a dashed line: what step 2 subtracts.
+ * - types: the same orders coloured by ball type.
+ * - type-scrap, shift-y: each type's average scrap f(z) as a dashed line, then
+ *   arrows moving each line to zero: what step 1 subtracts.
+ * - y-adjusted (step 1): X against the scrap residual εY = Y − f(Z).
+ * - type-temperature, shift-x: each type's average temperature g(z) as a
+ *   dashed line, then arrows moving it to zero: what step 2 subtracts.
+ * One change per figure, so the reader can follow each move.
  * - both-adjusted (step 2): εX = X − g(Z) against εY; the quadrants where
  *   their product is positive or negative are shaded.
  * - null: the standard normal the test statistic follows under independence,
@@ -30,12 +33,12 @@ import { ArrowMarker } from './map-parts';
 import factory from '../data/toy-factory.json';
 
 /** One colour per ball type, the same as in the site's other ball figures. */
-const BALLS: Record<BallKind, { label: string; fill: string }> = {
+export const BALLS: Record<BallKind, { label: string; fill: string }> = {
   football: { label: 'Football', fill: '#2563eb' },
   volleyball: { label: 'Volleyball', fill: '#c06c9b' },
   basketball: { label: 'Basketball', fill: '#b8860b' },
 };
-const KINDS = Object.keys(BALLS) as BallKind[];
+export const KINDS = Object.keys(BALLS) as BallKind[];
 
 function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
   return (
@@ -119,10 +122,10 @@ export const signalOf = (key: string) => {
   return found;
 };
 
-const ORDERS: Order[] = FACTORY.kinds.map((kind, i) => ({ kind, x: signalOf('m2').values[i] as number, y: FACTORY.scrap[i] }));
+export const ORDERS: Order[] = FACTORY.kinds.map((kind, i) => ({ kind, x: signalOf('m2').values[i] as number, y: FACTORY.scrap[i] }));
 
 const typeMean = (kind: BallKind, f: (o: Order) => number) => mean(ORDERS.filter((o) => o.kind === kind).map(f));
-const MEANS = Object.fromEntries(KINDS.map((k) => [k, { x: typeMean(k, (o) => o.x), y: typeMean(k, (o) => o.y) }])) as Record<
+export const MEANS = Object.fromEntries(KINDS.map((k) => [k, { x: typeMean(k, (o) => o.x), y: typeMean(k, (o) => o.y) }])) as Record<
   BallKind,
   { x: number; y: number }
 >;
@@ -130,7 +133,7 @@ const Y_ADJUSTED = ORDERS.map((o) => ({ ...o, y: o.y - MEANS[o.kind].y }));
 const BOTH_ADJUSTED = ORDERS.map((o) => ({ ...o, x: o.x - MEANS[o.kind].x, y: o.y - MEANS[o.kind].y }));
 
 /** Least squares through the points: intercept and slope. */
-function fit(points: { x: number; y: number }[]) {
+export function fit(points: { x: number; y: number }[]) {
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
   const slope = cov(xs, ys) / cov(xs, xs);
@@ -320,12 +323,27 @@ function Raw() {
   );
 }
 
-const TypesDescription = `The same orders, coloured by ball type. A dashed horizontal line in each colour marks that type's average scrap rate. Footballs sit at high temperature and low scrap, basketballs at low temperature and high scrap, volleyballs in between. Within each colour, the orders rise from left to right.`;
+const TypesDescription = `The same orders, coloured by ball type. Footballs sit at high temperature and low scrap, basketballs at low temperature and high scrap, volleyballs in between. Within each colour, the orders rise from left to right.`;
 
 function Types() {
   const { sx, sy } = scales(X_RAW, Y_RAW);
   return (
     <Svg viewBox="0 0 560 392" label={TypesDescription}>
+      <Axes x={X_RAW} y={Y_RAW} />
+      {ORDERS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      <Legend />
+    </Svg>
+  );
+}
+
+const TypeScrapDescription = `The same coloured orders, with a dashed horizontal line in each colour at that type's average scrap rate: lowest for footballs, highest for basketballs.`;
+
+function TypeScrap() {
+  const { sx, sy } = scales(X_RAW, Y_RAW);
+  return (
+    <Svg viewBox="0 0 560 392" label={TypeScrapDescription}>
       <Axes x={X_RAW} y={Y_RAW} />
       <TypeAverages x={X_RAW} y={Y_RAW} along="y" />
       {ORDERS.map((o, i) => (
@@ -336,18 +354,87 @@ function Types() {
   );
 }
 
-const YAdjustedDescription = `Step 1: the scrap residual, scrap rate minus its ball type's average, against the raw temperature, coloured by ball type. The three colours now share one height but still sit at different temperatures; a dashed vertical line in each colour marks that type's average temperature. The best line through all orders rises, with slope ${fmt(STATS.yAdjustedSlope)}.`;
+/** An arrow in a ball type's colour, from one point to another in the plot's pixels. */
+function Move({ from, to, fill }: { from: { x: number; y: number }; to: { x: number; y: number }; fill: string }) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  if (length < 4) return null;
+  const ux = (to.x - from.x) / length;
+  const uy = (to.y - from.y) / length;
+  const head = Math.min(10, length / 2);
+  const base = { x: to.x - ux * head, y: to.y - uy * head };
+  return (
+    <g>
+      <path d={`M${from.x},${from.y} L${base.x},${base.y}`} stroke={fill} strokeWidth={3} />
+      <path d={`M${to.x},${to.y} L${base.x - uy * 6},${base.y + ux * 6} L${base.x + uy * 6},${base.y - ux * 6} Z`} fill={fill} />
+    </g>
+  );
+}
+
+const ShiftYDescription = `The same coloured orders with each type's average scrap rate as a dashed line. An arrow in each colour, at the right edge, runs from that line to zero: every order of the type moves up or down by the same amount. Footballs move up, basketballs down, volleyballs hardly at all.`;
+
+function ShiftY() {
+  const { sx, sy } = scales(X_RAW, Y_RAW);
+  return (
+    <Svg viewBox="0 0 560 392" label={ShiftYDescription}>
+      <Axes x={X_RAW} y={Y_RAW} />
+      <TypeAverages x={X_RAW} y={Y_RAW} along="y" />
+      {ORDERS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      {KINDS.map((kind, i) => (
+        <Move key={kind} from={{ x: sx(2.4 + 0.3 * i), y: sy(MEANS[kind].y) }} to={{ x: sx(2.4 + 0.3 * i), y: sy(0) }} fill={BALLS[kind].fill} />
+      ))}
+      <Legend />
+    </Svg>
+  );
+}
+
+const YAdjustedDescription = `Step 1: the scrap residual, scrap rate minus its ball type's average, against the raw temperature, coloured by ball type. The three colours now share one height but still sit at different temperatures. The best line through all orders rises, with slope ${fmt(STATS.yAdjustedSlope)}.`;
 
 function YAdjusted() {
   const { sx, sy } = scales(X_RAW, Y_ADJ);
   return (
     <Svg viewBox="0 0 560 392" label={YAdjustedDescription}>
       <Axes x={X_RAW} y={Y_ADJ} />
-      <TypeAverages x={X_RAW} y={Y_ADJ} along="x" />
       {Y_ADJUSTED.map((o, i) => (
         <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
       ))}
       <BestLine points={Y_ADJUSTED} x={X_RAW} y={Y_ADJ} />
+      <Legend />
+    </Svg>
+  );
+}
+
+const TypeTemperatureDescription = `The temperature against the scrap residual, as after step 1, with a dashed vertical line in each colour at that type's average temperature: highest for footballs, lowest for basketballs.`;
+
+function TypeTemperature() {
+  const { sx, sy } = scales(X_RAW, Y_ADJ);
+  return (
+    <Svg viewBox="0 0 560 392" label={TypeTemperatureDescription}>
+      <Axes x={X_RAW} y={Y_ADJ} />
+      <TypeAverages x={X_RAW} y={Y_ADJ} along="x" />
+      {Y_ADJUSTED.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      <Legend />
+    </Svg>
+  );
+}
+
+const ShiftXDescription = `The same orders with each type's average temperature as a dashed vertical line. An arrow in each colour, at the top, runs from that line to zero: every order of the type moves left or right by the same amount. Footballs move left, basketballs right, volleyballs hardly at all.`;
+
+function ShiftX() {
+  const { sx, sy } = scales(X_RAW, Y_ADJ);
+  return (
+    <Svg viewBox="0 0 560 392" label={ShiftXDescription}>
+      <Axes x={X_RAW} y={Y_ADJ} />
+      <TypeAverages x={X_RAW} y={Y_ADJ} along="x" />
+      {Y_ADJUSTED.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      {KINDS.map((kind, i) => (
+        <Move key={kind} from={{ x: sx(MEANS[kind].x), y: sy(3 - 0.3 * i) }} to={{ x: sx(0), y: sy(3 - 0.3 * i) }} fill={BALLS[kind].fill} />
+      ))}
       <Legend />
     </Svg>
   );
@@ -668,7 +755,11 @@ export const FIGURES = {
   graph: { component: Graph, description: GraphDescription, width: 560 },
   raw: { component: Raw, description: RawDescription, width: 560 },
   types: { component: Types, description: TypesDescription, width: 560 },
+  'type-scrap': { component: TypeScrap, description: TypeScrapDescription, width: 560 },
+  'shift-y': { component: ShiftY, description: ShiftYDescription, width: 560 },
   'y-adjusted': { component: YAdjusted, description: YAdjustedDescription, width: 560 },
+  'type-temperature': { component: TypeTemperature, description: TypeTemperatureDescription, width: 560 },
+  'shift-x': { component: ShiftX, description: ShiftXDescription, width: 560 },
   'both-adjusted': { component: BothAdjusted, description: BothDescription, width: 560 },
   null: { component: Null, description: NullDescription, width: 600 },
   'u-shape': { component: UShape, description: UShapeDescription, width: 340 },
