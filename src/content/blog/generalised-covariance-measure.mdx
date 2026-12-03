@@ -28,7 +28,7 @@ $$
 
 <GcmFigure name="graph" />
 
-*The ball type drives both temperature and scrap. Is there more between them, directly or through something unobserved, $U$?*
+*The ball type drives both temperature and scrap. Is there more between them?*
 
 ## The answer first
 
@@ -52,9 +52,15 @@ Plot temperature against scrap for all 90 orders:
 
 <GcmFigure name="raw" />
 
-*All orders, both variables standardised. The best straight line is flat.*
+*All orders, both variables standardised.*
 
-A round cloud, the kind two independent normal variables give. The best straight line through it has slope +0.02. The same statistic with the overall averages in place of the type averages is $T = 0.2$. Nothing to see.
+A round cloud, the kind two independent normal variables give. Draw the best straight line through it:
+
+<GcmFigure name="raw-line" />
+
+*The best straight line through all orders.*
+
+It is flat, with slope +0.02. The same statistic with the overall averages in place of the type averages is $T = 0.2$. Nothing to see.
 
 Colour the same orders by ball type:
 
@@ -80,11 +86,17 @@ Footballs scrap least, basketballs most. That difference is what the ball type a
 
 Every order moves by its type's average: its scrap $Y_i$ becomes $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$.
 
+<GcmFigure name="y-moved" />
+
+*$X$ against $\varepsilon_Y$.*
+
+The colours now share one height. Within each colour, the orders still rise from left to right; nothing within a type has moved. Draw the best line through all orders again:
+
 <GcmFigure name="y-adjusted" />
 
 *$X$ against $\varepsilon_Y$, with the best line through all orders.*
 
-The colours now share one height, and the line rises, with slope +0.42. Three reasons why $\varepsilon_Y$ is the right thing to put on the y-axis:
+It rises, with slope +0.42. Three reasons why $\varepsilon_Y$ is the right thing to put on the y-axis:
 
 - **It is what is new.** $\hat f(Z_i)$ is the scrap we expect from the ball type alone, known before anyone looks at the temperature. $\varepsilon_{Y,i}$ is the surprise: how much more or less order $i$ scraps than its type usually does. "Does temperature tell us anything about scrap beyond the ball type?" becomes "Does temperature predict $\varepsilon_Y$?"
 - **Without a link, the cloud is flat.** If $X \perp\!\!\!\perp Y \mid Z$, the temperature adds nothing to what the ball type says about scrap: $\mathbb E[Y \mid X, Z] = \mathbb E[Y \mid Z] = f(Z)$. So $\varepsilon_Y$ averages to zero at every temperature, $\mathbb E[\varepsilon_Y \mid X, Z] = 0$, and the best line is flat up to noise, whatever the ball types do. In $X$ against $Y$ there is no such guarantee: the differences between types alone can tilt the line either way, or, as here, hide a trend. Its slope says nothing either way.
@@ -106,11 +118,17 @@ Move each type's line to zero, and its orders with it:
 
 Every order's temperature $X_i$ becomes $\varepsilon_{X,i} = X_i - \hat g(Z_i)$:
 
-<GcmFigure name="both-adjusted" />
+<GcmFigure name="both-moved" />
 
-*$\varepsilon_X$ against $\varepsilon_Y$. The products $R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}$ are positive in the green quadrants, negative in the red ones.*
+*$\varepsilon_X$ against $\varepsilon_Y$.*
 
-The three colours merge into one cloud, and it rises steeply, with slope +0.73: an order that runs hotter than usual for its ball type scraps more than usual for its ball type. That is the finding, and the first picture hid it.
+The three colours merge into one cloud, centred on zero, that runs from bottom left to top right. The best line through it:
+
+<GcmFigure name="both-line" />
+
+*$\varepsilon_X$ against $\varepsilon_Y$, with the best line.*
+
+It rises steeply, with slope +0.73: an order that runs hotter than usual for its ball type scraps more than usual for its ball type. That is the finding, and the first picture hid it.
 
 Step 1 alone already gives a flat line without a link. Step 2 is still worth taking:
 
@@ -118,7 +136,13 @@ Step 1 alone already gives a flat line without a link. Step 2 is still worth tak
 - **Errors in $\hat f$ stop mattering.** $\hat f$ is estimated, not known. Whatever error it carries is a function of the ball type, and $\varepsilon_X$ is uncorrelated with every function of the ball type. So an error in $\hat f$ alone doesn't bias $\bar R$, nor does one in $\hat g$ alone; only the two errors multiplied do.
 - **It is the familiar regression.** The slope of $\varepsilon_Y$ on $\varepsilon_X$ is the coefficient of temperature in a linear regression of scrap on temperature and ball type ([Frisch–Waugh–Lovell](https://en.wikipedia.org/wiki/Frisch%E2%80%93Waugh%E2%80%93Lovell_theorem)).
 
-The shading shows the sign of $R_i$. An order in the top right is hotter and scrappier than its type's average, one in the bottom left cooler and cleaner: both give a positive product. Orders in the other two quadrants give negative ones. Without a link, the quadrants would balance and $\bar R$ would be near zero. Here most orders sit in the green ones.
+Last, the products $R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}$ that $T$ averages. Their sign depends only on the quadrant an order lies in:
+
+<GcmFigure name="both-adjusted" />
+
+*The products $R_i$ are positive in the green quadrants, negative in the red ones.*
+
+An order in the top right is hotter and scrappier than its type's average, one in the bottom left cooler and cleaner: both give a positive product. Orders in the other two quadrants give negative ones. Without a link, the quadrants would balance and $\bar R$ would be near zero. Here most orders sit in the green ones.
 
 ## From an average to a decision
 
@@ -140,13 +164,33 @@ That gives the decision rule. A standard normal lands beyond $\pm 1.96$ only 5% 
 
 *The distribution of $T$ under independence. The shaded tails beyond ±1.96 hold 5%.*
 
-Ignoring the ball type, $T = 0.2$ lies in the middle of the bell. Given the ball type, $T = 5.5$ lies far out in the tail, where a standard normal lands less than once in ten million draws.
+Ignoring the ball type, the statistic is $T = 0.2$:
+
+<GcmFigure name="null-raw" />
+
+*$T$ ignoring the ball type.*
+
+It lies in the middle of the bell: no reason to doubt independence. Given the ball type, the statistic is $T = 5.5$:
+
+<GcmFigure name="null-both" />
+
+*$T$ given the ball type.*
+
+It lies far out in the tail, where a standard normal lands less than once in ten million draws.
 
 ## When the ball type is not enough
 
 Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material, the season and the machine settings, some of it continuous, often dozens of columns. There is no average per combination of all of them, so the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest or gradient boosting. The regressions are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small. Everything after the residuals stays as above: their products, $T$ and the decision rule.
 
-This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes from: *The hardness of conditional independence testing*. Shah and Peters prove that once $Z$ is continuous, no test of conditional independence can keep its level against every distribution and still have power against any alternative. Some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply.
+### Why it carries Shah and Peters' name
+
+Multiplying residuals is old. With straight lines for $\hat f$ and $\hat g$, $T$ is close to the test of a [partial correlation](https://en.wikipedia.org/wiki/Partial_correlation), and products of two residuals are also at the heart of [double machine learning](https://arxiv.org/abs/1608.00060). What [Shah and Peters](https://arxiv.org/abs/1804.07203) add is the guarantee for any regressions: when $T$ is close to standard normal however $\hat f$ and $\hat g$ were fitted, and why some condition of that kind can't be avoided.
+
+The second part gives the paper its title, *The hardness of conditional independence testing*. A test keeps its level if, without a link, it rejects at most 5% of the time; it has power if, with a link, it rejects more often than that. Shah and Peters prove that once $Z$ is continuous, a test that keeps its level for every distribution without a link has no power against any distribution with one.
+
+The reason is that $Z$ can hide anything. Say $Z$ is the time an order starts, to the second, and temperature and scrap both follow a pattern that flips every few seconds. Given $Z$, they are independent: knowing the second, the pattern is known. But 90 orders never land on the same second twice, so no regression can learn the pattern from them. The residuals keep it, they move together, and $T$ is large, although there is no link given $Z$. A test that is never fooled by such a pattern, however fine, must also ignore every real link, because the data can't tell the two apart.
+
+So some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply. With three ball types and 30 orders each, the type averages are good, and the problem doesn't arise.
 
 ## All steps at once
 
@@ -169,24 +213,50 @@ If orders that run much hotter or much cooler than usual both scrap more, the pr
 
 ### Links that depend on $Z$
 
+Another set of orders, as residuals, with a flat best line:
+
+<GcmFigure name="by-type-flat" />
+
+*Simulated residuals with a flat best line. $T$ finds nothing.*
+
+The points form an X, not a round cloud. Colour them by ball type:
+
 <GcmFigure name="by-type" />
 
-If hotter means more scrap for footballs and less for basketballs, the products cancel across types. If temperature matters for footballs alone, the other types add products without signal, and the link thins out. $\hat f$ and $\hat g$ take the ball type out of each variable on its own; nothing in $T$ lets the link between them change with the ball type.
+*The same residuals by ball type.*
+
+Hotter means more scrap for footballs and less for basketballs, and the products cancel across types. If temperature matters for footballs alone, the other types add products without signal, and the link thins out. $\hat f$ and $\hat g$ take the ball type out of each variable on its own; nothing in $T$ lets the link between them change with the ball type.
 
 ### Links that depend on another signal
 
+This post keeps to one signal and one kind of scrap. A real line records many signals, scrap has several reasons, and a test like this one takes one signal at a time. The same X can hide behind a flat line:
+
+<GcmFigure name="by-signal-flat" />
+
+*Simulated residuals with a flat best line.*
+
+This time the colours that split it are not the ball type but another signal, whether the line runs fast:
+
 <GcmFigure name="by-signal" />
 
-This post keeps to one signal and one kind of scrap. A real line records many signals, scrap has several reasons, and a test like this one takes one signal at a time. If temperature raises scrap when the line runs fast and lowers it when it runs slow, the products cancel, as for the ball types. If it raises scrap only when the line runs fast, slow orders thin the link out. A test of temperature alone sees neither, and neither does a test of speed alone.
+*The same residuals, by line speed.*
+
+If temperature raises scrap when the line runs fast and lowers it when it runs slow, the products cancel, as for the ball types. If it raises scrap only when the line runs fast, slow orders thin the link out. A test of temperature alone sees neither, and neither does a test of speed alone.
 
 ### A link, not a cause
 
-A large $T$ says that temperature and scrap are linked beyond the ball type. The unobserved $U$ from the first picture, such as a raw-material batch that heats the machine and weakens the balls, would give the same picture as a direct effect.
+A large $T$ says that temperature and scrap are linked beyond the ball type, not how. Something unobserved, $U$, such as a raw-material batch that heats the machine and weakens the balls, links them as well:
+
+<GcmFigure name="graph-u" />
+
+*An unobserved $U$ drives both temperature and scrap.*
+
+It gives the same pictures and the same $T$ as a direct effect of temperature on scrap. The test can't tell the two apart; only knowledge of the process, or an experiment, can.
 
 ### Significant is not relevant
 
 $T$ grows with $\sqrt n$, so with enough orders even a tiny link gives a large $T$. A link that raises scrap by 0.1 percentage points can be real and significant, and still too small to act on. How much it matters is a question of size, not of $T$: the slope of $\varepsilon_Y$ on $\varepsilon_X$, in scrap per degree, says how much scrap a degree costs, and belongs next to $T$.
 
-### Independent orders, one test
+### Independent orders
 
-The step to a standard normal assumes that the products of different orders are independent. Orders that follow each other in time, sharing a shift or a batch, are not, and $\hat\sigma$ then understates the noise. And at 5%, one test in twenty rejects without a link, so many signals and scrap reasons need a correction for multiple testing. [Scrap Hypotheses, Evidence at a Glance](/post/scrap-conditional-independence) runs the test on many signals over orders in time, next to feature importance.
+The step to a standard normal assumes that the products of different orders are independent. Orders that follow each other in time, sharing a shift or a batch, are not, and $\hat\sigma$ then understates the noise, so $T$ comes out too large. A standard error computed over whole shifts or batches rather than single orders accounts for that. [Scrap Hypotheses, Evidence at a Glance](/post/scrap-conditional-independence) runs the test on many signals at once, next to feature importance.

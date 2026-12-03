@@ -2,25 +2,30 @@
  * The figures of generalised-covariance-measure, one simulated data set drawn
  * step by step:
  *
- * - graph: the ball type Z drives the temperature X and the scrap rate Y; the
- *   question is the dashed arrow from X to Y. An unobserved U can link them too.
- * - raw: all orders, X against Y, ignoring Z: a round cloud, a flat line.
+ * - graph, graph-u: the ball type Z drives the temperature X and the scrap
+ *   rate Y; the question is the dashed arrow from X to Y. graph-u adds an
+ *   unobserved U that can link them too.
+ * - raw, raw-line: all orders, X against Y, ignoring Z: a round cloud, then
+ *   its flat best line.
  * - types: the same orders coloured by ball type.
  * - type-scrap, shift-y: each type's average scrap f(z) as a dashed line, then
  *   arrows moving each line to zero: what step 1 subtracts.
- * - y-adjusted (step 1): X against the scrap residual εY = Y − f(Z).
+ * - y-moved, y-adjusted (step 1): X against the scrap residual εY = Y − f(Z),
+ *   then with its best line.
  * - type-temperature, shift-x: each type's average temperature g(z) as a
  *   dashed line, then arrows moving it to zero: what step 2 subtracts.
- * One change per figure, so the reader can follow each move.
- * - both-adjusted (step 2): εX = X − g(Z) against εY; the quadrants where
- *   their product is positive or negative are shaded.
- * - null: the standard normal the test statistic follows under independence,
- *   with the statistic ignoring Z and given Z.
+ * - both-moved, both-line, both-adjusted (step 2): εX = X − g(Z) against εY,
+ *   then its best line, then the quadrants where their product is positive
+ *   or negative.
+ * - null, null-raw, null-both: the standard normal the test statistic follows
+ *   under independence, then the statistic ignoring Z, then given Z.
+ * One change per figure, so the reader can follow each one.
  * The orders come from src/data/toy-factory.json (scripts/toy-factory/simulate.py).
  *
  * - u-shape, by-type, by-signal: links the test misses, in residuals, each
  *   with a flat best line: a U, a link that flips with the ball type, and one
- *   that flips with another signal (fast or slow line).
+ *   that flips with another signal (fast or slow line). by-type-flat and
+ *   by-signal-flat show the same points in one colour first.
  *
  * The data are simulated and the same on every render; the post says so.
  * Drawn in the style of the site's other figures (palette, short labels); the
@@ -265,15 +270,19 @@ function BestLine({ points, x, y, dashed }: { points: { x: number; y: number }[]
 }
 
 const GraphDescription =
+  'Three nodes. The ball type Z has arrows to the temperature at M2, X, and to the scrap rate, Y. A dashed arrow with a question mark goes from X to Y: is temperature linked to scrap beyond the ball type?';
+
+const GraphUDescription =
   'Four nodes. The ball type Z has arrows to the temperature at M2, X, and to the scrap rate, Y. A dashed arrow with a question mark goes from X to Y: is temperature linked to scrap beyond the ball type? Below, in grey and dotted, an unobserved U, such as the raw-material batch, has arrows to both X and Y.';
 
-function Graph() {
+function Graph({ withU = false }: { withU?: boolean }) {
   const arrow = 'gcm-graph-arrow';
   const node = { w: 190, h: 58 };
   const z = { x: 260, y: 40 };
   const x = { x: 110, y: 170 };
   const y = { x: 410, y: 170 };
   const u = { x: 260, y: 270 };
+  const height = withU ? 304 : 214;
   const box = (c: { x: number; y: number }, title: ReactNode, sub: string, faded = false, w = node.w) => (
     <g opacity={faded ? 0.55 : 1}>
       <rect x={c.x - w / 2} y={c.y - node.h / 2} width={w} height={node.h} rx={9} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} strokeDasharray={faded ? '4 4' : undefined} />
@@ -286,39 +295,40 @@ function Graph() {
     </g>
   );
   return (
-    <Svg viewBox="0 0 520 304" label={GraphDescription}>
+    <Svg viewBox={`0 0 520 ${height}`} label={withU ? GraphUDescription : GraphDescription}>
       <defs>
         <ArrowMarker id={arrow} />
       </defs>
       <path d={`M${z.x - 40},${z.y + node.h / 2} L${x.x + 20},${x.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
       <path d={`M${z.x + 40},${z.y + node.h / 2} L${y.x - 20},${y.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
       <path d={`M${x.x + node.w / 2},${x.y} L${y.x - node.w / 2 - 3},${y.y}`} stroke={color('text')} strokeWidth={2} strokeDasharray="6 5" markerEnd={`url(#${arrow})`} />
-      <g opacity={0.55}>
+      {withU && <g opacity={0.55}>
         <path d={`M${u.x - 60},${u.y - node.h / 2} L${x.x + 30},${x.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
         <path d={`M${u.x + 60},${u.y - node.h / 2} L${y.x - 30},${y.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
-      </g>
+      </g>}
       <text x={z.x} y={x.y - 14} textAnchor="middle" fontSize={18} fontWeight={700} fill={color('text')}>
         ?
       </text>
       {box(z, <>Ball type <Var name="Z" /></>, 'football, volleyball or basketball', false, 250)}
       {box(x, <>Temperature <Var name="X" /></>, 'at machine M2')}
       {box(y, <>Scrap rate <Var name="Y" /></>, 'share of balls thrown away')}
-      {box(u, <>Unobserved <Var name="U" /></>, 'e.g. raw-material batch', true)}
+      {withU && box(u, <>Unobserved <Var name="U" /></>, 'e.g. raw-material batch', true)}
     </Svg>
   );
 }
 
-const RawDescription = `All ${STATS.n} simulated orders, temperature X at M2 against scrap rate Y, both standardised, in one colour. They form a round cloud. The best straight line through them is flat, with slope ${fmt(STATS.rawSlope)}.`;
+const RawDescription = `All ${STATS.n} simulated orders, temperature X at M2 against scrap rate Y, both standardised, in one colour. They form a round cloud.`;
+const RawLineDescription = `The same orders in one colour, with the best straight line through them. It is flat, with slope ${fmt(STATS.rawSlope)}.`;
 
-function Raw() {
+function Raw({ line = false }: { line?: boolean }) {
   const { sx, sy } = scales(X_RAW, Y_RAW);
   return (
-    <Svg viewBox="0 0 560 392" label={RawDescription}>
+    <Svg viewBox="0 0 560 392" label={line ? RawLineDescription : RawDescription}>
       <Axes x={X_RAW} y={Y_RAW} />
       {ORDERS.map((o, i) => (
         <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
       ))}
-      <BestLine points={ORDERS} x={X_RAW} y={Y_RAW} dashed />
+      {line && <BestLine points={ORDERS} x={X_RAW} y={Y_RAW} dashed />}
     </Svg>
   );
 }
@@ -389,17 +399,18 @@ function ShiftY() {
   );
 }
 
-const YAdjustedDescription = `Step 1: the scrap residual, scrap rate minus its ball type's average, against the raw temperature, coloured by ball type. The three colours now share one height but still sit at different temperatures. The best line through all orders rises, with slope ${fmt(STATS.yAdjustedSlope)}.`;
+const YMovedDescription = `Step 1: the scrap residual, scrap rate minus its ball type's average, against the raw temperature, coloured by ball type. The three colours now share one height but still sit at different temperatures.`;
+const YAdjustedDescription = `The same orders as after step 1, with the best line through all of them. It rises, with slope ${fmt(STATS.yAdjustedSlope)}.`;
 
-function YAdjusted() {
+function YAdjusted({ line = false }: { line?: boolean }) {
   const { sx, sy } = scales(X_RAW, Y_ADJ);
   return (
-    <Svg viewBox="0 0 560 392" label={YAdjustedDescription}>
+    <Svg viewBox="0 0 560 392" label={line ? YAdjustedDescription : YMovedDescription}>
       <Axes x={X_RAW} y={Y_ADJ} />
       {Y_ADJUSTED.map((o, i) => (
         <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
       ))}
-      <BestLine points={Y_ADJUSTED} x={X_RAW} y={Y_ADJ} />
+      {line && <BestLine points={Y_ADJUSTED} x={X_RAW} y={Y_ADJ} />}
       <Legend />
     </Svg>
   );
@@ -440,9 +451,11 @@ function ShiftX() {
   );
 }
 
+const BothMovedDescription = `Step 2: the temperature residual against the scrap residual, both variables minus their ball type's averages, coloured by ball type. The colours now overlap in one cloud that runs from bottom left to top right.`;
+const BothLineDescription = `The same orders as after step 2, with the best line through them. It rises steeply, with slope ${fmt(STATS.bothSlope)}.`;
 const BothDescription = `Step 2: the temperature residual against the scrap residual, both variables minus their ball type's averages, coloured by ball type. The colours now overlap in one cloud that rises from left to right, with slope ${fmt(STATS.bothSlope)}. The top right and bottom left quadrants, where the product of the two differences is positive, are shaded green and marked plus; the other two are shaded red and marked minus. Most orders lie in the plus quadrants.`;
 
-function BothAdjusted() {
+function BothAdjusted({ line = false, quadrants = false }: { line?: boolean; quadrants?: boolean }) {
   const { sx, sy } = scales(X_ADJ, Y_ADJ);
   const quad = (x0: number, y0: number, x1: number, y1: number, plus: boolean) => (
     <g>
@@ -453,24 +466,30 @@ function BothAdjusted() {
     </g>
   );
   return (
-    <Svg viewBox="0 0 560 392" label={BothDescription}>
-      {quad(0, 0, 3.2, 3.2, true)}
-      {quad(-3.2, -3.2, 0, 0, true)}
-      {quad(-3.2, 0, 0, 3.2, false)}
-      {quad(0, -3.2, 3.2, 0, false)}
+    <Svg viewBox="0 0 560 392" label={quadrants ? BothDescription : line ? BothLineDescription : BothMovedDescription}>
+      {quadrants && (
+        <>
+          {quad(0, 0, 3.2, 3.2, true)}
+          {quad(-3.2, -3.2, 0, 0, true)}
+          {quad(-3.2, 0, 0, 3.2, false)}
+          {quad(0, -3.2, 3.2, 0, false)}
+        </>
+      )}
       <Axes x={X_ADJ} y={Y_ADJ} />
       {BOTH_ADJUSTED.map((o, i) => (
         <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
       ))}
-      <BestLine points={BOTH_ADJUSTED} x={X_ADJ} y={Y_ADJ} />
+      {line && <BestLine points={BOTH_ADJUSTED} x={X_ADJ} y={Y_ADJ} />}
       <Legend />
     </Svg>
   );
 }
 
-const NullDescription = `The standard normal density, which the test statistic T follows if temperature and scrap are independent given the ball type. The tails beyond −1.96 and +1.96 are shaded: together they hold 5%. A marker at T = ${STATS.tRaw.toFixed(1)} for the test that ignores the ball type lies in the middle. A marker at T = ${STATS.tBoth.toFixed(1)} for the test given the ball type lies far out in the right tail.`;
+const NullDescription = `The standard normal density, which the test statistic T follows if temperature and scrap are independent given the ball type. The tails beyond −1.96 and +1.96 are shaded: together they hold 5%.`;
+const NullRawDescription = `The same standard normal density with its shaded 5% tails, and a marker at T = ${STATS.tRaw.toFixed(1)} for the test that ignores the ball type: in the middle of the bell.`;
+const NullBothDescription = `The same density and the marker at T = ${STATS.tRaw.toFixed(1)}, and a second marker at T = ${STATS.tBoth.toFixed(1)} for the test given the ball type: far out in the right tail.`;
 
-function Null() {
+function Null({ markers = 0 }: { markers?: number }) {
   const box = { left: 30, top: 40, right: 530, bottom: 230 };
   const min = -4;
   const max = Math.max(5, Math.ceil(STATS.tBoth + 1));
@@ -494,7 +513,7 @@ function Null() {
     </g>
   );
   return (
-    <Svg viewBox="0 0 560 290" label={NullDescription}>
+    <Svg viewBox="0 0 560 290" label={[NullDescription, NullRawDescription, NullBothDescription][markers]}>
       <path d={tail(min, -1.96)} fill={color('bad')} fillOpacity={0.25} />
       <path d={tail(1.96, 4)} fill={color('bad')} fillOpacity={0.25} />
       <path d={curve(min, 4)} fill="none" stroke={color('node-border')} strokeWidth={2.5} />
@@ -512,8 +531,8 @@ function Null() {
           2.5%
         </text>
       </g>
-      {marker(STATS.tRaw, <>Ignoring <Var name="Z" /></>, false)}
-      {marker(STATS.tBoth, <>Given <Var name="Z" /></>, true)}
+      {markers >= 1 && marker(STATS.tRaw, <>Ignoring <Var name="Z" /></>, false)}
+      {markers >= 2 && marker(STATS.tBoth, <>Given <Var name="Z" /></>, true)}
       <text x={(box.left + box.right) / 2} y={box.bottom + 50} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
         Test statistic <tspan fontStyle="italic">T</tspan>
       </text>
@@ -590,6 +609,10 @@ const UShapeDescription =
   'The temperature residual against the scrap residual, with a flat best line. Orders that run much hotter or much cooler than usual both scrap more, so the points form a U.';
 const UShape = () => <CaveatPanel label={UShapeDescription} points={U_SHAPE} colour={() => PALETTE[3]} />;
 
+const ByTypeFlatDescription =
+  'The temperature residual against the scrap residual, in one colour, with a flat best line. The points form an X rather than a round cloud.';
+const ByTypeFlat = () => <CaveatPanel label={ByTypeFlatDescription} points={OPPOSITE} colour={() => PALETTE[3]} />;
+
 const ByTypeDescription =
   'The temperature residual against the scrap residual, with a flat best line. Footballs rise from left to right, basketballs fall, and the two cancel.';
 const ByType = () => (
@@ -603,6 +626,10 @@ const ByType = () => (
 
 /** Fast and slow orders: colours that are not ball types. */
 const SPEED = { fast: { text: 'Fast', fill: PALETTE[1] }, slow: { text: 'Slow', fill: PALETTE[4] } };
+const BySignalFlatDescription =
+  'The temperature residual against the scrap residual, in one colour, with a flat best line. The points form an X rather than a round cloud.';
+const BySignalFlat = () => <CaveatPanel label={BySignalFlatDescription} points={OPPOSITE_SPEED} colour={() => PALETTE[3]} />;
+
 const BySignalDescription =
   'The temperature residual against the scrap residual, with a flat best line. Orders where the line runs fast rise from left to right, slow ones fall, and the two cancel.';
 const BySignal = () => (
@@ -752,18 +779,27 @@ export function hypothesisByType(key: HypothesisKey) {
  * doesn't grow past the post's body text.
  */
 export const FIGURES = {
-  graph: { component: Graph, description: GraphDescription, width: 560 },
-  raw: { component: Raw, description: RawDescription, width: 560 },
+  graph: { component: () => <Graph />, description: GraphDescription, width: 560 },
+  'graph-u': { component: () => <Graph withU />, description: GraphUDescription, width: 560 },
+  raw: { component: () => <Raw />, description: RawDescription, width: 560 },
+  'raw-line': { component: () => <Raw line />, description: RawLineDescription, width: 560 },
   types: { component: Types, description: TypesDescription, width: 560 },
   'type-scrap': { component: TypeScrap, description: TypeScrapDescription, width: 560 },
   'shift-y': { component: ShiftY, description: ShiftYDescription, width: 560 },
-  'y-adjusted': { component: YAdjusted, description: YAdjustedDescription, width: 560 },
+  'y-moved': { component: () => <YAdjusted />, description: YMovedDescription, width: 560 },
+  'y-adjusted': { component: () => <YAdjusted line />, description: YAdjustedDescription, width: 560 },
   'type-temperature': { component: TypeTemperature, description: TypeTemperatureDescription, width: 560 },
   'shift-x': { component: ShiftX, description: ShiftXDescription, width: 560 },
-  'both-adjusted': { component: BothAdjusted, description: BothDescription, width: 560 },
-  null: { component: Null, description: NullDescription, width: 600 },
+  'both-moved': { component: () => <BothAdjusted />, description: BothMovedDescription, width: 560 },
+  'both-line': { component: () => <BothAdjusted line />, description: BothLineDescription, width: 560 },
+  'both-adjusted': { component: () => <BothAdjusted line quadrants />, description: BothDescription, width: 560 },
+  null: { component: () => <Null />, description: NullDescription, width: 600 },
+  'null-raw': { component: () => <Null markers={1} />, description: NullRawDescription, width: 600 },
+  'null-both': { component: () => <Null markers={2} />, description: NullBothDescription, width: 600 },
   'u-shape': { component: UShape, description: UShapeDescription, width: 340 },
+  'by-type-flat': { component: ByTypeFlat, description: ByTypeFlatDescription, width: 340 },
   'by-type': { component: ByType, description: ByTypeDescription, width: 340 },
+  'by-signal-flat': { component: BySignalFlat, description: BySignalFlatDescription, width: 340 },
   'by-signal': { component: BySignal, description: BySignalDescription, width: 340 },
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
