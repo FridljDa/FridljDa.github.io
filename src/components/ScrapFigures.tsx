@@ -188,9 +188,17 @@ const RELIED = FACTORY.relied;
 const PRIORITY: Record<Priority, { label: string; fill: string }> = {
   A: { label: 'A', fill: color('ok') },
   B: { label: 'B', fill: PALETTE[2] },
-  C: { label: 'C', fill: color('muted') },
+  C: { label: 'C: not a lever', fill: color('muted') },
   none: { label: 'No finding', fill: 'none' },
 };
+
+/** A dot per hypothesis, filled in its priority's colour; C, strong evidence but nothing to change, is a square. */
+function Marker({ x, y, priority }: { x: number; y: number; priority: Priority }) {
+  const { fill } = PRIORITY[priority];
+  if (priority === 'none') return <circle cx={x} cy={y} r={7} fill={color('surface')} stroke={color('muted')} strokeWidth={2} />;
+  if (priority === 'C') return <rect x={x - 6.5} y={y - 6.5} width={13} height={13} fill={fill} stroke={color('surface')} strokeWidth={1.5} />;
+  return <circle cx={x} cy={y} r={7} fill={fill} stroke={color('surface')} strokeWidth={1.5} />;
+}
 
 const EvidenceDescription = `Evidence per hypothesis. Horizontally, the signal's p-value from the GCM on a log scale, from 1 to 10⁻⁸, with a dotted line at 0.05 and a dashed line at the cut Benjamini–Hochberg sets over the 14 hypotheses, ${CORRECTED.toFixed(4)}. Vertically, the highest weight the models give the signal, from 0 to 15%. The top right quadrant, where both point, is shaded. ${EVIDENCE.map((e) => `${e.label}: p ${formatP(e.p)}, ${e.weight}%, priority ${e.priority === 'none' ? 'none' : e.priority}.`).join(' ')}`;
 
@@ -225,10 +233,9 @@ function Evidence() {
       </g>
       {EVIDENCE.map((e) => {
         const p = place[e.side];
-        const { fill } = PRIORITY[e.priority];
         return (
           <g key={e.key}>
-            <circle cx={sx(-Math.log10(e.p))} cy={sy(e.weight)} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : color('surface')} strokeWidth={fill === 'none' ? 2 : 1.5} />
+            <Marker x={sx(-Math.log10(e.p))} y={sy(e.weight)} priority={e.priority} />
             {e.priority !== 'none' && (
               <text x={sx(-Math.log10(e.p)) + p.dx} y={sy(e.weight) + p.dy} dy="0.35em" textAnchor={p.anchor} fontSize={15} fill={color('text')}>
                 {e.label}
@@ -239,11 +246,11 @@ function Evidence() {
       })}
       <g fontSize={15} fill={color('text')}>
         {(Object.keys(PRIORITY) as Priority[]).map((key, i) => {
-          const { label, fill } = PRIORITY[key];
-          const cx = 150 + i * 90;
+          const { label } = PRIORITY[key];
+          const cx = [110, 170, 230, 390][i];
           return (
             <g key={key}>
-              <circle cx={cx} cy={414} r={7} fill={fill === 'none' ? color('surface') : fill} stroke={fill === 'none' ? color('muted') : 'none'} strokeWidth={2} />
+              <Marker x={cx} y={414} priority={key} />
               <text x={cx + 12} y={414} dy="0.35em">
                 {label}
               </text>

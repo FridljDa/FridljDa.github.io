@@ -52,7 +52,7 @@ The models see what the test misses: a tree can learn that a signal matters for 
 
 <ScrapFigure name="evidence" />
 
-*Horizontally, the signal's p-value from the GCM (dotted: 5%; dashed: the cut Benjamini–Hochberg sets over the 14 hypotheses). Vertically, the highest weight the signal gets in any of the three learners. Signals without any finding are unlabelled.*
+*Horizontally, the signal's p-value from the GCM (dotted: 5%; dashed: the cut Benjamini–Hochberg sets over the 14 hypotheses). Vertically, the highest weight the signal gets in any of the three learners. Squares are priority C: strong evidence, but nothing to change. Signals without any finding are unlabelled.*
 
 The quadrants say what to do next:
 
@@ -69,7 +69,7 @@ The quadrants say what to do next:
 
 *All 14 hypotheses, strongest test first. $\rho$: partial correlation of signal and scrap given the ball type, the effect size. Orders: how many of the 90 have a value. BH: the test passes Benjamini–Hochberg at 5%. Weight: the highest share of the permutation importance in any of the three learners; rank: the best rank among the signals.*
 
-The priority combines the columns. **A**: the test passes Benjamini–Hochberg and the models rely on the signal, with a weight of at least 4%. **B**: one of the two points, or the test is significant before the correction. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it. The start hour stands for the shift.
+The priority combines the columns, and never falls as the evidence rises, except for C. **A**: the test passes Benjamini–Hochberg and the models rely on the signal, with a weight of at least 4%. **B**: one of the two points, or the test is significant before the correction. **C**: the evidence is there, but the signal can't be a lever. Rework is done when an operator sees a problem, so it follows scrap rather than causing it: it beats the run time at M3 on both axes, and is still no lever. The start hour stands for the shift.
 
 The wait between M2 and M3 shows what the test adds: it passes the correction, but the models hardly use it, because other signals predict scrap better. The temperature at M3 shows the reverse, and gets a section below.
 

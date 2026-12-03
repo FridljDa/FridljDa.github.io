@@ -196,6 +196,17 @@ for key, label, short, values, lever in SIGNALS:
     else:
         r['priority'] = 'none'
 
+# Sanity check: among signals that could be levers, the priority must never
+# fall as the evidence rises. A signal with a smaller p-value and more model
+# weight than another can't get a lower priority. C is the exception by
+# design: strong evidence, but nothing to change.
+RANK = {'A': 3, 'B': 2, 'none': 1}
+levers = [(key, results[key]) for key, _, _, _, lever in SIGNALS if lever]
+for ka, a in levers:
+    for kb, b in levers:
+        if b['p'] < a['p'] and b['weight'] > a['weight'] and RANK[b['priority']] < RANK[a['priority']]:
+            raise SystemExit(f'{kb} ({b["priority"]}) dominates {ka} ({a["priority"]}) on both axes')
+
 out = {
     'kinds': kinds.tolist(),
     'scrap': np.round(scrap, 6).tolist(),
