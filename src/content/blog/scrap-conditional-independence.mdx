@@ -20,7 +20,7 @@ In a factory's data, scrap is predicted best by what no one can change: the ball
 
 The running example is invented to protect the client, but the project behind it is real. The factory and its data are simulated; what carries over is the approach. Each signal is drawn from a stated mechanism: how much the ball type moves it, how it is linked to scrap given the ball type, and on how many orders it is recorded. Every number below is computed from those data by [one script](https://github.com/FridljDa/FridljDa.github.io/blob/master/scripts/toy-factory/simulate.py).
 
-It is the factory of [The Generalised Covariance Measure, in Pictures](/post/generalised-covariance-measure), with the same 90 orders. It makes footballs, volleyballs and basketballs, and every order runs through four machines, M1 to M4, which record signals: run times, temperatures, speeds, pressures. Some balls come off the line below standard and are thrown away. That is the scrap.
+It is the factory of [Conditional Independence Testing, in Pictures](/post/generalised-covariance-measure), with the same 90 orders. It makes footballs, volleyballs and basketballs, and every order runs through four machines, M1 to M4, which record signals: run times, temperatures, speeds, pressures. Some balls come off the line below standard and are thrown away. That is the scrap.
 
 <ScrapFigure name="line" />
 
@@ -36,7 +36,7 @@ The question for each hypothesis is whether the signal says anything about scrap
 
 ### The test
 
-The [generalised covariance measure](/post/generalised-covariance-measure) (GCM) answers that question directly: it takes out of the signal and out of scrap what the ball type explains, and tests whether the residuals $\varepsilon_X$ and $\varepsilon_Y$ move together. With 14 hypotheses there are 14 tests. With the p-values sorted, $p_{(1)} \le \dots \le p_{(14)}$, the hypotheses up to the largest $k$ with $p_{(k)} \le k \cdot 0.05 / 14$ pass. That is [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x): it keeps the expected share of false findings among them at 5%.
+The [generalised covariance measure](/post/generalised-covariance-measure) (GCM), a test of conditional independence, answers that question directly: it takes out of the signal and out of scrap what the ball type explains, and tests whether the residuals $\varepsilon_X$ and $\varepsilon_Y$ move together. With 14 hypotheses there are 14 tests. With the p-values sorted, $p_{(1)} \le \dots \le p_{(14)}$, the hypotheses up to the largest $k$ with $p_{(k)} \le k \cdot 0.05 / 14$ pass. That is [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x): it keeps the expected share of false findings among them at 5%.
 
 The test conditions on $Z$ exactly and gives a p-value, but it sees only an average covariance: a link that flips with the ball type, or that holds only when another signal is high, averages away.
 
@@ -81,7 +81,7 @@ Each hypothesis gets a section with the same structure: its card, a short commen
 
 <ScrapFigure name="m2-card" />
 
-The strongest test of all, and the models rely on it too. It is the example of the [GCM post](/post/generalised-covariance-measure): plotted against scrap, the temperature shows nothing, because the ball type hides the link. Plausible, but a raw-material batch that heats the machine and weakens the balls would look the same.
+The strongest test of all, and the models rely on it too. It is the example of the [post on the test](/post/generalised-covariance-measure): plotted against scrap, the temperature shows nothing, because the ball type hides the link. Plausible, but a raw-material batch that heats the machine and weakens the balls would look the same.
 
 <ScrapFigure name="m2-raw" />
 
