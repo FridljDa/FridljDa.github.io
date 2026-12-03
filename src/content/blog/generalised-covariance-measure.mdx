@@ -1,0 +1,127 @@
+---
+title: "The Generalised Covariance Measure, in Pictures"
+pubDate: 2026-12-03T00:00:00.000Z
+tags:
+  - Statistics
+  - Math
+  - Data
+math: true
+description: "Temperature and scrap look unrelated across all orders, yet within each ball type, hotter orders scrap more. The generalised covariance measure of Shah and Peters finds that: take what the ball type explains out of both, multiply what is left, average, and compare with a standard normal."
+---
+
+import GcmFigure from '../../components/GcmFigure.astro';
+
+## TL;DR
+To test whether $X$ and $Y$ are linked once $Z$ is known, [Shah and Peters](https://arxiv.org/abs/1804.07203) take out of both what $Z$ explains, multiply what is left, and average the products. Divided by its standard error, that average is close to standard normal if $X$ and $Y$ are independent given $Z$. This is the generalised covariance measure (GCM). In simulated factory data, temperature and scrap look unrelated: the best line through all orders is flat. Take the ball type out of both, and the same orders show a clear trend.
+
+## The question
+
+A factory makes footballs, volleyballs and basketballs. Some balls come off the line below standard and are thrown away: the scrap. For each order we know its ball type $Z$, the temperature at one machine, M2, which we call $X$, and the share of balls thrown away, $Y$. The factory and its 90 orders, 30 per ball type, are simulated.
+
+The ball type affects both: each type runs at its own temperature and has its own scrap rate. That alone links temperature and scrap, but it is no news, and no one can change the ball type of an order. The question is whether temperature tells us anything about scrap beyond the ball type:
+
+$$
+X \perp\!\!\!\perp Y \mid Z \;?
+$$
+
+<GcmFigure name="graph" />
+
+*The ball type drives both temperature and scrap. Is there more between them?*
+
+A link beyond the ball type need not be the dashed arrow. Something unobserved, $U$, such as the raw-material batch, could move both. The test tells whether a link is left once $Z$ is known, not which of the two it is.
+
+## The answer first
+
+The test comes down to one number per order:
+
+$$
+R_i = \big(X_i - \hat g(Z_i)\big)\,\big(Y_i - \hat f(Z_i)\big),
+$$
+
+where $\hat g$ predicts temperature and $\hat f$ predicts scrap from the ball type alone. With three ball types, they are simply each type's averages. The test statistic is the mean of the products, divided by its standard error:
+
+$$
+T = \frac{\sqrt{n}\,\bar R}{\hat\sigma}, \qquad \bar R = \frac1n\sum_{i=1}^n R_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n \big(R_i - \bar R\big)^2.
+$$
+
+Up to the denominator, $T$ is the covariance of what is left of temperature and scrap once the ball type is taken out. The rest of this post builds it up in pictures.
+
+## Ignoring the ball type
+
+Plot temperature against scrap for all 90 orders:
+
+<GcmFigure name="raw" />
+
+*All orders, both variables standardised. The best straight line is flat.*
+
+A round cloud, the kind two independent normal variables give. The best straight line through it has slope +0.02. The same statistic without the ball type, with $\hat f$ and $\hat g$ the averages over all orders, is $T = 0.2$. Nothing to see.
+
+## The ball types
+
+Colour the same orders by ball type:
+
+<GcmFigure name="types" />
+
+*The same orders by ball type. The large dots mark each type's average.*
+
+The types sit in different places. Footballs run hot and scrap little, basketballs run cool and scrap more, volleyballs lie in between. Across types, hotter means less scrap. Within each colour, the orders rise from left to right: hotter means more scrap. The two cancel, and the flat line of the first picture is what is left.
+
+## Take the ball type out of scrap
+
+From each order's scrap, subtract the average scrap of its ball type, $Y_i - \hat f(Z_i)$. What is left is the scrap the ball type doesn't explain:
+
+<GcmFigure name="y-adjusted" />
+
+*Scrap minus its type's average. The colours share one height, and the line rises.*
+
+The colours now share one height, and the line rises, with slope +0.42. Taking the ball type out of one variable already removes the pull between the types. The covariance of temperature with the adjusted scrap is the average of the covariances within each type,
+
+$$
+\operatorname{Cov}\big(X,\; Y - \mathbb E[Y \mid Z]\big) = \mathbb E\big[\operatorname{Cov}(X, Y \mid Z)\big],
+$$
+
+which is zero if temperature and scrap are independent given the ball type.
+
+But the colours still sit side by side along the temperature axis. That spread is the ball type again, and it has nothing to do with the scrap that is left. It flattens the line and adds noise.
+
+## Take it out of temperature too
+
+Do the same for temperature: subtract each type's average, $X_i - \hat g(Z_i)$.
+
+<GcmFigure name="both-adjusted" />
+
+*Both minus their type's averages. Products in the green quadrants are positive, in the red ones negative.*
+
+The three colours merge into one cloud, and it rises steeply, with slope +0.73: an order that runs hotter than usual for its ball type scraps more than usual for its ball type. That is the finding, and the first picture hid it.
+
+The shading shows the sign of the products $R_i$. An order in the top right is hotter and scrappier than its type's average, one in the bottom left cooler and cleaner: both give a positive product. Orders in the other two quadrants give negative ones. Without a link, the quadrants would balance and $\bar R$ would be near zero. Here most orders sit in the green ones.
+
+Taking the ball type out of temperature does a second job. The type averages of scrap are estimated, not known. Whatever error $\hat f$ carries is a function of the ball type, and temperature minus its type average is uncorrelated with every function of the ball type. So an error in $\hat f$ alone doesn't bias $\bar R$, nor does one in $\hat g$ alone; only the two errors multiplied do.
+
+## From an average to a decision
+
+If temperature and scrap are independent given the ball type, the products average to zero. Their mean $\bar R$ then scatters around zero, by an amount that shrinks as orders accumulate. The central limit theorem says by how much: $\sqrt n\,\bar R$ is close to normal, with the standard deviation of a single product, $\sigma$. Dividing by its estimate $\hat\sigma$ is the quotient in $T$, and it puts every test on the same scale:
+
+$$
+T \approx \mathcal N(0, 1) \quad \text{if } X \perp\!\!\!\perp Y \mid Z.
+$$
+
+That gives the decision rule. A standard normal lands beyond $\pm 1.96$ only 5% of the time, so we reject independence at the 5% level if $|T| > 1.96$. The p-value is $p = 2\,\big(1 - \Phi(|T|)\big)$, with $\Phi$ the standard normal distribution function.
+
+<GcmFigure name="null" />
+
+*The distribution of $T$ under independence. The shaded tails beyond ±1.96 hold 5%.*
+
+Ignoring the ball type, $T = 0.2$ lies in the middle of the bell. Given the ball type, $T = 5.5$ lies far out in the tail, where a standard normal lands less than once in ten million draws.
+
+## When the ball type is not enough
+
+Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material and the season, some of it continuous, and the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest. They are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small.
+
+This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes from: *The hardness of conditional independence testing*. Shah and Peters prove that once $Z$ is continuous, no test of conditional independence can keep its level against every distribution and still have power against any alternative. Some assumption has to carry the test. For the GCM, it is the regressions: $T$ is close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second job of the last picture, in general: each regression only has to be fairly good, because their errors multiply.
+
+## What the test doesn't see
+
+$T$ averages the products over all orders. A link that runs one way for footballs and the other way for basketballs can cancel in that average, and so can a U-shaped one, where orders that run too hot and too cold both scrap more. The GCM detects a covariance given $Z$; links that average out are invisible to it.
+
+For the same test on many signals at once, with orders that follow each other in time, see [Finding Scrap Sources Beyond the Obvious](/post/scrap-conditional-independence).

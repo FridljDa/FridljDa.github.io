@@ -1,0 +1,413 @@
+/**
+ * The figures of generalised-covariance-measure, one simulated data set drawn
+ * step by step:
+ *
+ * - graph: the ball type Z drives the temperature X and the scrap rate Y; the
+ *   question is the dashed arrow from X to Y. An unobserved U can link them too.
+ * - raw: all orders, X against Y, ignoring Z: a round cloud, a flat line.
+ * - types: the same orders coloured by ball type, with each type's average.
+ * - y-adjusted: scrap minus its type's average, against the raw temperature.
+ * - both-adjusted: both minus their type's averages; the quadrants where the
+ *   product of the two is positive or negative are shaded.
+ * - null: the standard normal the test statistic follows under independence,
+ *   with the statistic ignoring Z and given Z.
+ *
+ * The data are simulated and the same on every render; the post says so.
+ * Drawn in the style of the site's other figures (palette, short labels); the
+ * prose explains them. Static: rendered on the server, no JavaScript.
+ * GcmFigure.astro wraps them.
+ */
+import type { ComponentType, ReactNode } from 'react';
+import { color, PALETTE, type BallKind } from '../remotion/shared';
+import { ArrowMarker } from './map-parts';
+
+/** One colour per ball type, the same as in the site's other ball figures. */
+const BALLS: Record<BallKind, { label: string; fill: string }> = {
+  football: { label: 'Football', fill: '#2563eb' },
+  volleyball: { label: 'Volleyball', fill: '#c06c9b' },
+  basketball: { label: 'Basketball', fill: '#b8860b' },
+};
+const KINDS = Object.keys(BALLS) as BallKind[];
+
+function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
+  return (
+    <svg viewBox={viewBox} role="img" aria-label={label} style={{ display: 'block', width: '100%', height: 'auto', fontFamily: 'inherit' }}>
+      {children}
+    </svg>
+  );
+}
+
+/** A variable as the post writes it: italic, with an optional subscript. */
+const Var = ({ name, sub }: { name: string; sub?: string }) => (
+  <>
+    <tspan fontStyle="italic">{name}</tspan>
+    {sub && (
+      <tspan dy="0.3em" fontSize="0.7em" fontStyle="italic">
+        {sub}
+      </tspan>
+    )}
+  </>
+);
+
+/* The data: simulated orders, the same on every render. */
+
+/** mulberry32: a small seeded generator, so the simulated data never change. */
+function random(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A standard normal draw (Box–Muller). */
+const normal = (rand: () => number) => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+
+const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+const cov = (a: number[], b: number[]) => {
+  const ma = mean(a);
+  const mb = mean(b);
+  return mean(a.map((x, i) => (x - ma) * (b[i] - mb)));
+};
+
+interface Order {
+  kind: BallKind;
+  x: number;
+  y: number;
+}
+
+/** Orders per ball type. */
+const PER_TYPE = 30;
+/** Where each type sits: footballs run hot and scrap little, basketballs the reverse. */
+const SHIFT: Record<BallKind, number> = { football: 1, volleyball: 0, basketball: -1 };
+
+/**
+ * Within a type, scrap rises with temperature. Between types it falls, by
+ * just enough that the two nearly cancel across all orders. Both variables
+ * are then standardised over all orders.
+ */
+const ORDERS: Order[] = (() => {
+  const rand = random(17);
+  const raw = KINDS.flatMap((kind) =>
+    Array.from({ length: PER_TYPE }, () => {
+      const ex = 0.75 * normal(rand);
+      return { kind, x: 0.9 * SHIFT[kind] + ex, w: 0.7 * ex + 0.6 * normal(rand) };
+    }),
+  );
+  const xs = raw.map((o) => o.x);
+  const c = raw.map((o) => -SHIFT[o.kind]);
+  // How far apart the types' scrap must sit for the covariance over all orders to (nearly) vanish.
+  const t = (-0.93 * cov(xs, raw.map((o) => o.w))) / cov(xs, c);
+  const ys = raw.map((o, i) => t * c[i] + o.w);
+  const sd = (v: number[]) => Math.sqrt(cov(v, v));
+  const [mx, my, sx, sy] = [mean(xs), mean(ys), sd(xs), sd(ys)];
+  return raw.map((o, i) => ({ kind: o.kind, x: (o.x - mx) / sx, y: (ys[i] - my) / sy }));
+})();
+
+const typeMean = (kind: BallKind, f: (o: Order) => number) => mean(ORDERS.filter((o) => o.kind === kind).map(f));
+const MEANS = Object.fromEntries(KINDS.map((k) => [k, { x: typeMean(k, (o) => o.x), y: typeMean(k, (o) => o.y) }])) as Record<
+  BallKind,
+  { x: number; y: number }
+>;
+const Y_ADJUSTED = ORDERS.map((o) => ({ ...o, y: o.y - MEANS[o.kind].y }));
+const BOTH_ADJUSTED = ORDERS.map((o) => ({ ...o, x: o.x - MEANS[o.kind].x, y: o.y - MEANS[o.kind].y }));
+
+/** Least squares through the points: intercept and slope. */
+function fit(points: { x: number; y: number }[]) {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const slope = cov(xs, ys) / cov(xs, xs);
+  return { slope, at: (x: number) => mean(ys) + slope * (x - mean(xs)) };
+}
+
+/** The test statistic: the mean product of the two (centred) residuals over its standard error. */
+function statistic(points: { x: number; y: number }[]) {
+  const mx = mean(points.map((p) => p.x));
+  const my = mean(points.map((p) => p.y));
+  const r = points.map((p) => (p.x - mx) * (p.y - my));
+  const sd = Math.sqrt(cov(r, r));
+  return (Math.sqrt(r.length) * mean(r)) / sd;
+}
+
+export const STATS = {
+  n: ORDERS.length,
+  rawSlope: fit(ORDERS).slope,
+  yAdjustedSlope: fit(Y_ADJUSTED).slope,
+  bothSlope: fit(BOTH_ADJUSTED).slope,
+  tRaw: statistic(ORDERS),
+  tY: statistic(Y_ADJUSTED),
+  tBoth: statistic(BOTH_ADJUSTED),
+};
+
+const fmt = (v: number, digits = 2) => (v < 0 ? `−${Math.abs(v).toFixed(digits)}` : `+${v.toFixed(digits)}`);
+
+/* The charts */
+
+interface Axis {
+  min: number;
+  max: number;
+  ticks: number[];
+  label: string;
+}
+
+const BOX = { left: 64, top: 40, right: 420, bottom: 330 };
+
+function scales(x: Axis, y: Axis) {
+  return {
+    sx: (v: number) => BOX.left + ((v - x.min) / (x.max - x.min)) * (BOX.right - BOX.left),
+    sy: (v: number) => BOX.bottom - ((v - y.min) / (y.max - y.min)) * (BOX.bottom - BOX.top),
+  };
+}
+
+const tick = (v: number) => (v < 0 ? `−${-v}` : `${v}`);
+
+/** Hairline gridlines at the ticks, tick labels, and both axis titles. */
+function Axes({ x, y }: { x: Axis; y: Axis }) {
+  const { sx, sy } = scales(x, y);
+  return (
+    <g fontSize={16} fill={color('muted')}>
+      {y.ticks.map((t) => (
+        <g key={`y${t}`}>
+          <line x1={BOX.left} x2={BOX.right} y1={sy(t)} y2={sy(t)} stroke={color(t === 0 ? 'node-border' : 'edge')} strokeWidth={t === 0 ? 1.5 : 1} />
+          <text x={BOX.left - 8} y={sy(t)} dy="0.35em" textAnchor="end">
+            {tick(t)}
+          </text>
+        </g>
+      ))}
+      {x.ticks.map((t) => (
+        <g key={`x${t}`}>
+          <line x1={sx(t)} x2={sx(t)} y1={BOX.top} y2={BOX.bottom} stroke={color(t === 0 ? 'node-border' : 'edge')} strokeWidth={t === 0 ? 1.5 : 1} />
+          <text x={sx(t)} y={BOX.bottom + 22} textAnchor="middle">
+            {tick(t)}
+          </text>
+        </g>
+      ))}
+      <text x={(BOX.left + BOX.right) / 2} y={BOX.bottom + 50} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+        {x.label}
+      </text>
+      <text x={4} y={BOX.top - 18} fontSize={17} fontWeight={600} fill={color('text')}>
+        {y.label}
+      </text>
+    </g>
+  );
+}
+
+const Dot = ({ x, y, fill }: { x: number; y: number; fill: string }) => (
+  <circle cx={x} cy={y} r={4.5} fill={fill} stroke={color('surface')} strokeWidth={1.5} />
+);
+
+const TICKS = [-3, -2, -1, 0, 1, 2, 3];
+const axis = (label: string): Axis => ({ min: -3.2, max: 3.2, ticks: TICKS, label });
+const X_RAW = axis('Temperature at M2');
+const Y_RAW = axis('Scrap rate');
+const X_ADJ = axis('Temperature − its type average');
+const Y_ADJ = axis('Scrap rate − its type average');
+
+/** A best line through the points, drawn across their range, with its slope as a label. */
+function BestLine({ points, x, y, dashed }: { points: { x: number; y: number }[]; x: Axis; y: Axis; dashed?: boolean }) {
+  const { sx, sy } = scales(x, y);
+  const line = fit(points);
+  const lo = Math.min(...points.map((p) => p.x));
+  const hi = Math.max(...points.map((p) => p.x));
+  return (
+    <g>
+      <path d={`M${sx(lo)},${sy(line.at(lo))} L${sx(hi)},${sy(line.at(hi))}`} stroke={color('text')} strokeWidth={2.5} strokeDasharray={dashed ? '7 5' : undefined} />
+      <text x={sx(hi) + 10} y={sy(line.at(hi))} dy="0.35em" fontSize={16} fill={color('text')}>
+        Slope {fmt(line.slope)}
+      </text>
+    </g>
+  );
+}
+
+const GraphDescription =
+  'Four nodes. The ball type Z has arrows to the temperature at M2, X, and to the scrap rate, Y. A dashed arrow with a question mark goes from X to Y: is temperature linked to scrap beyond the ball type? Below, in grey and dotted, an unobserved U, such as the raw-material batch, has arrows to both X and Y.';
+
+function Graph() {
+  const arrow = 'gcm-graph-arrow';
+  const node = { w: 190, h: 58 };
+  const z = { x: 260, y: 40 };
+  const x = { x: 110, y: 170 };
+  const y = { x: 410, y: 170 };
+  const u = { x: 260, y: 270 };
+  const box = (c: { x: number; y: number }, title: ReactNode, sub: string, faded = false, w = node.w) => (
+    <g opacity={faded ? 0.55 : 1}>
+      <rect x={c.x - w / 2} y={c.y - node.h / 2} width={w} height={node.h} rx={9} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} strokeDasharray={faded ? '4 4' : undefined} />
+      <text x={c.x} y={c.y - 9} dy="0.35em" textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+        {title}
+      </text>
+      <text x={c.x} y={c.y + 13} dy="0.35em" textAnchor="middle" fontSize={14} fill={color('muted')}>
+        {sub}
+      </text>
+    </g>
+  );
+  return (
+    <Svg viewBox="0 0 520 304" label={GraphDescription}>
+      <defs>
+        <ArrowMarker id={arrow} />
+      </defs>
+      <path d={`M${z.x - 40},${z.y + node.h / 2} L${x.x + 20},${x.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
+      <path d={`M${z.x + 40},${z.y + node.h / 2} L${y.x - 20},${y.y - node.h / 2 - 3}`} stroke={color('node-border')} strokeWidth={2} markerEnd={`url(#${arrow})`} />
+      <path d={`M${x.x + node.w / 2},${x.y} L${y.x - node.w / 2 - 3},${y.y}`} stroke={color('text')} strokeWidth={2} strokeDasharray="6 5" markerEnd={`url(#${arrow})`} />
+      <g opacity={0.55}>
+        <path d={`M${u.x - 60},${u.y - node.h / 2} L${x.x + 30},${x.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
+        <path d={`M${u.x + 60},${u.y - node.h / 2} L${y.x - 30},${y.y + node.h / 2 + 3}`} stroke={color('node-border')} strokeWidth={2} strokeDasharray="2 4" markerEnd={`url(#${arrow})`} />
+      </g>
+      <text x={z.x} y={x.y - 14} textAnchor="middle" fontSize={18} fontWeight={700} fill={color('text')}>
+        ?
+      </text>
+      {box(z, <>Ball type <Var name="Z" /></>, 'football, volleyball or basketball', false, 250)}
+      {box(x, <>Temperature <Var name="X" /></>, 'at machine M2')}
+      {box(y, <>Scrap rate <Var name="Y" /></>, 'share of balls thrown away')}
+      {box(u, <>Unobserved <Var name="U" /></>, 'e.g. raw-material batch', true)}
+    </Svg>
+  );
+}
+
+const RawDescription = `All ${STATS.n} simulated orders, temperature at M2 against scrap rate, both standardised, in one colour. They form a round cloud. The best straight line through them is flat, with slope ${fmt(STATS.rawSlope)}.`;
+
+function Raw() {
+  const { sx, sy } = scales(X_RAW, Y_RAW);
+  return (
+    <Svg viewBox="0 0 560 392" label={RawDescription}>
+      <Axes x={X_RAW} y={Y_RAW} />
+      {ORDERS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
+      ))}
+      <BestLine points={ORDERS} x={X_RAW} y={Y_RAW} dashed />
+    </Svg>
+  );
+}
+
+const TypesDescription = `The same orders, coloured by ball type, with each type's average as a large ringed dot. Footballs sit at high temperature and low scrap, basketballs at low temperature and high scrap, volleyballs in between. Within each colour, the orders rise from left to right.`;
+
+function Types() {
+  const { sx, sy } = scales(X_RAW, Y_RAW);
+  return (
+    <Svg viewBox="0 0 560 392" label={TypesDescription}>
+      <Axes x={X_RAW} y={Y_RAW} />
+      {ORDERS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      {KINDS.map((kind) => {
+        const m = MEANS[kind];
+        return <circle key={kind} cx={sx(m.x)} cy={sy(m.y)} r={10} fill={BALLS[kind].fill} stroke={color('text')} strokeWidth={2.5} />;
+      })}
+      {KINDS.map((kind, i) => (
+        <text key={kind} x={BOX.right + 12} y={BOX.top + 20 + i * 24} dy="0.35em" fontSize={16} fontWeight={700} fill={BALLS[kind].fill}>
+          {BALLS[kind].label}
+        </text>
+      ))}
+    </Svg>
+  );
+}
+
+const YAdjustedDescription = `Scrap rate minus its ball type's average, against the raw temperature, coloured by ball type. The three colours now share one height but still sit at different temperatures. The best line through all orders rises, with slope ${fmt(STATS.yAdjustedSlope)}.`;
+
+function YAdjusted() {
+  const { sx, sy } = scales(X_RAW, Y_ADJ);
+  return (
+    <Svg viewBox="0 0 560 392" label={YAdjustedDescription}>
+      <Axes x={X_RAW} y={Y_ADJ} />
+      {Y_ADJUSTED.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      <BestLine points={Y_ADJUSTED} x={X_RAW} y={Y_ADJ} />
+    </Svg>
+  );
+}
+
+const BothDescription = `Both variables minus their ball type's averages, coloured by ball type. The colours now overlap in one cloud that rises from left to right, with slope ${fmt(STATS.bothSlope)}. The top right and bottom left quadrants, where the product of the two differences is positive, are shaded green and marked plus; the other two are shaded red and marked minus. Most orders lie in the plus quadrants.`;
+
+function BothAdjusted() {
+  const { sx, sy } = scales(X_ADJ, Y_ADJ);
+  const quad = (x0: number, y0: number, x1: number, y1: number, plus: boolean) => (
+    <g>
+      <rect x={sx(x0)} y={sy(y1)} width={sx(x1) - sx(x0)} height={sy(y0) - sy(y1)} fill={color(plus ? 'ok' : 'bad')} fillOpacity={0.09} />
+      <text x={(sx(x0) + sx(x1)) / 2} y={(sy(y0) + sy(y1)) / 2} dy="0.35em" textAnchor="middle" fontSize={64} fontWeight={300} fill={color(plus ? 'ok' : 'bad')} fillOpacity={0.45}>
+        {plus ? '+' : '−'}
+      </text>
+    </g>
+  );
+  return (
+    <Svg viewBox="0 0 560 392" label={BothDescription}>
+      {quad(0, 0, 3.2, 3.2, true)}
+      {quad(-3.2, -3.2, 0, 0, true)}
+      {quad(-3.2, 0, 0, 3.2, false)}
+      {quad(0, -3.2, 3.2, 0, false)}
+      <Axes x={X_ADJ} y={Y_ADJ} />
+      {BOTH_ADJUSTED.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={BALLS[o.kind].fill} />
+      ))}
+      <BestLine points={BOTH_ADJUSTED} x={X_ADJ} y={Y_ADJ} />
+    </Svg>
+  );
+}
+
+const NullDescription = `The standard normal density, which the test statistic T follows if temperature and scrap are independent given the ball type. The tails beyond −1.96 and +1.96 are shaded: together they hold 5%. A marker at T = ${STATS.tRaw.toFixed(1)} for the test that ignores the ball type lies in the middle. A marker at T = ${STATS.tBoth.toFixed(1)} for the test given the ball type lies far out in the right tail.`;
+
+function Null() {
+  const box = { left: 30, top: 40, right: 530, bottom: 230 };
+  const min = -4;
+  const max = Math.max(5, Math.ceil(STATS.tBoth + 1));
+  const sx = (v: number) => box.left + ((v - min) / (max - min)) * (box.right - box.left);
+  const density = (v: number) => Math.exp((-v * v) / 2) / Math.sqrt(2 * Math.PI);
+  const sy = (d: number) => box.bottom - (d / 0.42) * (box.bottom - box.top);
+  const curve = (a: number, b: number) =>
+    Array.from({ length: 81 }, (_, i) => a + ((b - a) * i) / 80)
+      .map((v, i) => `${i ? 'L' : 'M'}${sx(v)},${sy(density(v))}`)
+      .join(' ');
+  const tail = (a: number, b: number) => `${curve(a, b)} L${sx(b)},${sy(0)} L${sx(a)},${sy(0)} Z`;
+  const marker = (t: number, label: ReactNode, emphasis: boolean) => (
+    <g>
+      <line x1={sx(t)} x2={sx(t)} y1={box.top + 10} y2={box.bottom} stroke={emphasis ? color('ok') : color('text')} strokeWidth={2.5} />
+      <text x={sx(t)} y={box.top - 4} textAnchor="middle" fontSize={16} fontWeight={600} fill={emphasis ? color('ok') : color('text')}>
+        {label}
+      </text>
+      <text x={sx(t)} y={box.top + 14} textAnchor="middle" fontSize={15} fill={color('text')} dy="0.35em" dx={emphasis ? -34 : 34}>
+        <Var name="T" /> = {t.toFixed(1)}
+      </text>
+    </g>
+  );
+  return (
+    <Svg viewBox="0 0 560 290" label={NullDescription}>
+      <path d={tail(min, -1.96)} fill={color('bad')} fillOpacity={0.25} />
+      <path d={tail(1.96, 4)} fill={color('bad')} fillOpacity={0.25} />
+      <path d={curve(min, 4)} fill="none" stroke={color('node-border')} strokeWidth={2.5} />
+      <line x1={box.left} x2={box.right} y1={box.bottom} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} />
+      <g fontSize={16} fill={color('muted')}>
+        {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((t) => (
+          <text key={t} x={sx(t)} y={box.bottom + 22} textAnchor="middle">
+            {tick(t)}
+          </text>
+        ))}
+        <text x={sx(-1.96)} y={sy(density(1.96)) - 10} textAnchor="end">
+          2.5%
+        </text>
+        <text x={sx(1.96)} y={sy(density(1.96)) - 10}>
+          2.5%
+        </text>
+      </g>
+      {marker(STATS.tRaw, <>Ignoring <Var name="Z" /></>, false)}
+      {marker(STATS.tBoth, <>Given <Var name="Z" /></>, true)}
+      <text x={(box.left + box.right) / 2} y={box.bottom + 50} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
+        Test statistic <tspan fontStyle="italic">T</tspan>
+      </text>
+    </Svg>
+  );
+}
+
+/**
+ * `width` caps the figure on wide screens, about its own size, so its type
+ * doesn't grow past the post's body text.
+ */
+export const FIGURES = {
+  graph: { component: Graph, description: GraphDescription, width: 560 },
+  raw: { component: Raw, description: RawDescription, width: 560 },
+  types: { component: Types, description: TypesDescription, width: 560 },
+  'y-adjusted': { component: YAdjusted, description: YAdjustedDescription, width: 560 },
+  'both-adjusted': { component: BothAdjusted, description: BothDescription, width: 560 },
+  null: { component: Null, description: NullDescription, width: 600 },
+} satisfies Record<string, { component: ComponentType; description: string; width: number }>;
+
+export type FigureName = keyof typeof FIGURES;
