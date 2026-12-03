@@ -124,18 +124,34 @@ This is where the title of [the paper](https://arxiv.org/abs/1804.07203) comes f
 
 ## Caveats
 
-$T$ measures one thing: the covariance of $\varepsilon_X$ and $\varepsilon_Y$, averaged over all orders. A link whose products cancel or thin out in that average goes unseen. That comes from the covariance, not from conditioning on $Z$: any test built on a covariance or a straight line shares it, the plain correlation test of the first picture included.
+$T$ measures one thing: the covariance of $\varepsilon_X$ and $\varepsilon_Y$, averaged over all orders. A link whose products cancel or thin out in that average goes unseen. That comes from the covariance, not from conditioning on $Z$: any test built on a covariance or a straight line shares it, the plain correlation test of the first picture included. The first three caveats are links of that kind, each drawn with a flat best line.
 
-<GcmFigure name="caveats" />
+### U-shapes
 
-*Two links the test misses. In both, the best line through the residuals is flat.*
+<GcmFigure name="u-shape" />
 
-- **U-shapes.** If orders that run much hotter or much cooler than usual both scrap more, the products in the four quadrants cancel. $T$ sees only the straight-line part of a link.
-- **Links that depend on $Z$.** If hotter means more scrap for footballs and less for basketballs, the products cancel across types, as on the right. If temperature matters for footballs alone, the other types add products without signal, and the link thins out. $\hat f$ and $\hat g$ take the ball type out of each variable on its own; nothing in $T$ lets the link between them change with the ball type.
-- **Links that depend on another signal.** This post keeps to one signal and one kind of scrap. A real line records many signals, scrap has several reasons, and a test like this one takes one signal at a time. If temperature raises scrap only when the line runs fast, slow orders thin the link out. If it lowers scrap when the line runs slow, the right panel shows what happens, with fast and slow orders in place of the two ball types. A test of temperature alone sees neither, and neither does a test of speed alone.
+If orders that run much hotter or much cooler than usual both scrap more, the products in the four quadrants cancel. $T$ sees only the straight-line part of a link.
 
-Three more concern what a large $T$ means:
+### Links that depend on $Z$
 
-- **A link, not a cause.** A large $T$ says that temperature and scrap are linked beyond the ball type. The unobserved $U$ from the first picture, such as a raw-material batch that heats the machine and weakens the balls, would give the same picture as a direct effect.
-- **Significant is not relevant.** $T$ grows with $\sqrt n$, so with enough orders even a tiny link gives a large $T$. A link that raises scrap by 0.1 percentage points can be real and significant, and still too small to act on. How much it matters is a question of size, not of $T$: the slope of $\varepsilon_Y$ on $\varepsilon_X$, in scrap per degree, says how much scrap a degree costs, and belongs next to $T$.
-- **Independent orders, one test.** The step to a standard normal assumes that the products of different orders are independent. Orders that follow each other in time, sharing a shift or a batch, are not, and $\hat\sigma$ then understates the noise. And at 5%, one test in twenty rejects without a link, so many signals and scrap reasons need a correction for multiple testing. [Finding Scrap Sources Beyond the Obvious](/post/scrap-conditional-independence) runs the test on many signals over orders in time.
+<GcmFigure name="by-type" />
+
+If hotter means more scrap for footballs and less for basketballs, the products cancel across types. If temperature matters for footballs alone, the other types add products without signal, and the link thins out. $\hat f$ and $\hat g$ take the ball type out of each variable on its own; nothing in $T$ lets the link between them change with the ball type.
+
+### Links that depend on another signal
+
+<GcmFigure name="by-signal" />
+
+This post keeps to one signal and one kind of scrap. A real line records many signals, scrap has several reasons, and a test like this one takes one signal at a time. If temperature raises scrap when the line runs fast and lowers it when it runs slow, the products cancel, as for the ball types. If it raises scrap only when the line runs fast, slow orders thin the link out. A test of temperature alone sees neither, and neither does a test of speed alone.
+
+### A link, not a cause
+
+A large $T$ says that temperature and scrap are linked beyond the ball type. The unobserved $U$ from the first picture, such as a raw-material batch that heats the machine and weakens the balls, would give the same picture as a direct effect.
+
+### Significant is not relevant
+
+$T$ grows with $\sqrt n$, so with enough orders even a tiny link gives a large $T$. A link that raises scrap by 0.1 percentage points can be real and significant, and still too small to act on. How much it matters is a question of size, not of $T$: the slope of $\varepsilon_Y$ on $\varepsilon_X$, in scrap per degree, says how much scrap a degree costs, and belongs next to $T$.
+
+### Independent orders, one test
+
+The step to a standard normal assumes that the products of different orders are independent. Orders that follow each other in time, sharing a shift or a batch, are not, and $\hat\sigma$ then understates the noise. And at 5%, one test in twenty rejects without a link, so many signals and scrap reasons need a correction for multiple testing. [Finding Scrap Sources Beyond the Obvious](/post/scrap-conditional-independence) runs the test on many signals over orders in time.

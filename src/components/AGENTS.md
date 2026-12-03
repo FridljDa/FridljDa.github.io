@@ -5,7 +5,9 @@
 All figures within a blog post share one visual style: the palette in
 `loop-animation.css`, the icons in `src/remotion/shared.tsx`, and short labels
 instead of explanatory text inside figures. Explanations go in the post's prose
-or a caption. A figure takes the palette by putting the `lv-theme` class on its
+or a caption. Keep each figure next to the prose about it: one figure per
+point, with its text right after it, not a block of figures or panels
+followed by a list that the reader has to match up with them. A figure takes the palette by putting the `lv-theme` class on its
 root element (`<figure class="quote-map lv-theme not-prose my-8">`); don't add
 its own class to `loop-animation.css`.
 

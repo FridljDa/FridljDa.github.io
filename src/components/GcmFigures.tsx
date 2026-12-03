@@ -13,8 +13,9 @@
  *   their product is positive or negative are shaded.
  * - null: the standard normal the test statistic follows under independence,
  *   with the statistic ignoring Z and given Z.
- * - caveats: two links the test misses, in residuals: a U-shape, and a link
- *   that rises for one ball type and falls for another. Both lines are flat.
+ * - u-shape, by-type, by-signal: links the test misses, in residuals, each
+ *   with a flat best line: a U, a link that flips with the ball type, and one
+ *   that flips with another signal (fast or slow line).
  *
  * The data are simulated and the same on every render; the post says so.
  * Drawn in the style of the site's other figures (palette, short labels); the
@@ -442,8 +443,9 @@ const U_SHAPE = (() => {
   );
 })();
 
-const OPPOSITE = (() => {
-  const rand = random(11);
+/** Two groups of 45, one rising and one falling; the kinds only tell the groups apart. */
+const opposite = (seed: number) => {
+  const rand = random(seed);
   return flatten(
     (['football', 'basketball'] as BallKind[]).flatMap((kind) =>
       Array.from({ length: 45 }, () => {
@@ -452,50 +454,67 @@ const OPPOSITE = (() => {
       }),
     ),
   );
-})();
+};
+const OPPOSITE = opposite(11);
+const OPPOSITE_SPEED = opposite(23);
 
-const CaveatsDescription =
-  'Two scatter plots of the temperature residual against the scrap residual, each with a flat best line. Left, U-shape: orders that run much hotter or much cooler than usual both scrap more, so the points form a U. Right, opposite by type: footballs rise from left to right, basketballs fall, and the two cancel.';
-
-function Caveats() {
-  const panel = (left: number, title: string, points: Order[], colour: (o: Order) => string) => {
-    const box = { left, top: 50, right: left + 240, bottom: 270 };
-    const lim = 2.6;
-    const sx = (v: number) => box.left + ((v + lim) / (2 * lim)) * (box.right - box.left);
-    const sy = (v: number) => box.bottom - ((v + lim) / (2 * lim)) * (box.bottom - box.top);
-    return (
-      <g>
-        <text x={(box.left + box.right) / 2} y={22} textAnchor="middle" fontSize={17} fontWeight={600} fill={color('text')}>
-          {title}
-        </text>
-        <rect x={box.left} y={box.top} width={box.right - box.left} height={box.bottom - box.top} fill="none" stroke={color('edge')} />
-        <line x1={box.left} x2={box.right} y1={sy(0)} y2={sy(0)} stroke={color('node-border')} strokeWidth={1.5} />
-        <line x1={sx(0)} x2={sx(0)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} />
-        {points.map((o, i) => (
-          <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={colour(o)} />
-        ))}
-        <path d={`M${sx(-lim + 0.2)},${sy(0)} H${sx(lim - 0.2)}`} stroke={color('text')} strokeWidth={2.5} strokeDasharray="7 5" />
-        <text x={(box.left + box.right) / 2} y={box.bottom + 28} textAnchor="middle" fontSize={16} fill={color('text')}>
-          <Var name="ε" sub="X" />
-        </text>
-        <text x={box.left - 10} y={sy(0)} dy="0.35em" textAnchor="end" fontSize={16} fill={color('text')}>
-          <Var name="ε" sub="Y" />
-        </text>
-      </g>
-    );
-  };
+/** One caveat: the residuals with their flat best line, and a legend below if the points fall into groups. */
+function CaveatPanel({ label, points, colour, legend = [] }: { label: string; points: Order[]; colour: (o: Order) => string; legend?: { text: string; fill: string }[] }) {
+  const box = { left: 50, top: 10, right: 290, bottom: 230 };
+  const lim = 2.6;
+  const sx = (v: number) => box.left + ((v + lim) / (2 * lim)) * (box.right - box.left);
+  const sy = (v: number) => box.bottom - ((v + lim) / (2 * lim)) * (box.bottom - box.top);
   return (
-    <Svg viewBox="0 0 640 340" label={CaveatsDescription}>
-      {panel(40, 'U-shape', U_SHAPE, () => PALETTE[3])}
-      {panel(360, 'Opposite by type', OPPOSITE, (o) => BALLS[o.kind].fill)}
-      {(['football', 'basketball'] as BallKind[]).map((kind, i) => (
-        <text key={kind} x={360 + 120 + (i ? 60 : -60)} y={330} textAnchor="middle" fontSize={16} fontWeight={700} fill={BALLS[kind].fill}>
-          {BALLS[kind].label}
+    <Svg viewBox={`0 0 320 ${legend.length ? 300 : 270}`} label={label}>
+      <rect x={box.left} y={box.top} width={box.right - box.left} height={box.bottom - box.top} fill="none" stroke={color('edge')} />
+      <line x1={box.left} x2={box.right} y1={sy(0)} y2={sy(0)} stroke={color('node-border')} strokeWidth={1.5} />
+      <line x1={sx(0)} x2={sx(0)} y1={box.top} y2={box.bottom} stroke={color('node-border')} strokeWidth={1.5} />
+      {points.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={colour(o)} />
+      ))}
+      <path d={`M${sx(-lim + 0.2)},${sy(0)} H${sx(lim - 0.2)}`} stroke={color('text')} strokeWidth={2.5} strokeDasharray="7 5" />
+      <text x={(box.left + box.right) / 2} y={box.bottom + 28} textAnchor="middle" fontSize={16} fill={color('text')}>
+        <Var name="ε" sub="X" />
+      </text>
+      <text x={box.left - 10} y={sy(0)} dy="0.35em" textAnchor="end" fontSize={16} fill={color('text')}>
+        <Var name="ε" sub="Y" />
+      </text>
+      {legend.map((l, i) => (
+        <text key={l.text} x={(box.left + box.right) / 2 + (i ? 60 : -60)} y={box.bottom + 62} textAnchor="middle" fontSize={16} fontWeight={700} fill={l.fill}>
+          {l.text}
         </text>
       ))}
     </Svg>
   );
 }
+
+const UShapeDescription =
+  'The temperature residual against the scrap residual, with a flat best line. Orders that run much hotter or much cooler than usual both scrap more, so the points form a U.';
+const UShape = () => <CaveatPanel label={UShapeDescription} points={U_SHAPE} colour={() => PALETTE[3]} />;
+
+const ByTypeDescription =
+  'The temperature residual against the scrap residual, with a flat best line. Footballs rise from left to right, basketballs fall, and the two cancel.';
+const ByType = () => (
+  <CaveatPanel
+    label={ByTypeDescription}
+    points={OPPOSITE}
+    colour={(o) => BALLS[o.kind].fill}
+    legend={(['football', 'basketball'] as BallKind[]).map((k) => ({ text: BALLS[k].label, fill: BALLS[k].fill }))}
+  />
+);
+
+/** Fast and slow orders: colours that are not ball types. */
+const SPEED = { fast: { text: 'Fast', fill: PALETTE[1] }, slow: { text: 'Slow', fill: PALETTE[4] } };
+const BySignalDescription =
+  'The temperature residual against the scrap residual, with a flat best line. Orders where the line runs fast rise from left to right, slow ones fall, and the two cancel.';
+const BySignal = () => (
+  <CaveatPanel
+    label={BySignalDescription}
+    points={OPPOSITE_SPEED}
+    colour={(o) => (o.kind === 'football' ? SPEED.fast.fill : SPEED.slow.fill)}
+    legend={[SPEED.fast, SPEED.slow]}
+  />
+);
 
 /**
  * `width` caps the figure on wide screens, about its own size, so its type
@@ -508,7 +527,9 @@ export const FIGURES = {
   'y-adjusted': { component: YAdjusted, description: YAdjustedDescription, width: 560 },
   'both-adjusted': { component: BothAdjusted, description: BothDescription, width: 560 },
   null: { component: Null, description: NullDescription, width: 600 },
-  caveats: { component: Caveats, description: CaveatsDescription, width: 640 },
+  'u-shape': { component: UShape, description: UShapeDescription, width: 340 },
+  'by-type': { component: ByType, description: ByTypeDescription, width: 340 },
+  'by-signal': { component: BySignal, description: BySignalDescription, width: 340 },
 } satisfies Record<string, { component: ComponentType; description: string; width: number }>;
 
 export type FigureName = keyof typeof FIGURES;
