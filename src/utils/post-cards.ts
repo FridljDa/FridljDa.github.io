@@ -4,7 +4,7 @@ import { calculateReadingTime } from './reading-time';
 import { readBlogPostFile, extractMarkdownContent } from './content-reader';
 
 /** How many of the newest posts the home page shows. */
-export const RECENT_POSTS = 5;
+export const RECENT_POSTS = 6;
 /** How many posts one page of /posts shows. */
 export const POSTS_PER_PAGE = 50;
 
