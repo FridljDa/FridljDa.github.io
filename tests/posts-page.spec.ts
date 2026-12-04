@@ -5,11 +5,11 @@ const POSTS = readdirSync('src/content/blog').filter((f) => /\.mdx?$/.test(f)).l
 const card = 'a[href^="/post/"] h3';
 
 test.describe('Recent posts and the page of all posts', () => {
-  test('the home page shows the five newest posts and links to all of them', async ({ page }) => {
+  test('the home page shows the six newest posts and links to all of them', async ({ page }) => {
     await page.goto('/');
     const recent = page.locator('#posts');
     await expect(recent.getByRole('heading', { name: 'Recent posts' })).toBeVisible();
-    await expect(recent.locator(card)).toHaveCount(Math.min(5, POSTS));
+    await expect(recent.locator(card)).toHaveCount(Math.min(6, POSTS));
     await recent.getByTestId('all-posts').click();
     await expect(page).toHaveURL(/\/posts$/);
   });

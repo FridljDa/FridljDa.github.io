@@ -38,7 +38,7 @@ $$
 \varepsilon_Y = Y - f(Z), \qquad \varepsilon_X = X - g(Z).
 $$
 
-In the data, $f$ and $g$ are estimated, here by the averages of each type, $\hat f$ and $\hat g$. Type averages are the simplest regression on $Z$; any regression that predicts $X$ and $Y$ from $Z$ will do, which matters once $Z$ holds many columns (more [at the end](#when-the-ball-type-is-not-enough)). For order $i$, that gives $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$ and $\varepsilon_{X,i} = X_i - \hat g(Z_i)$. The test multiplies the two residuals, and divides the mean of the products by its standard error:
+In the data, $f$ and $g$ are estimated, here by the averages of each type, $\hat f$ and $\hat g$. Type averages are the simplest regression on $Z$; any regression that predicts $X$ and $Y$ from $Z$ will do, which matters once $Z$ holds many columns (more [below](#when-the-ball-type-is-not-enough)). For order $i$, that gives $\varepsilon_{Y,i} = Y_i - \hat f(Z_i)$ and $\varepsilon_{X,i} = X_i - \hat g(Z_i)$. The test multiplies the two residuals, and divides the mean of the products by its standard error:
 
 $$
 R_i = \varepsilon_{X,i}\,\varepsilon_{Y,i}, \qquad T = \frac{\sqrt{n}\,\bar R}{\hat\sigma}, \qquad \bar R = \frac1n\sum_{i=1}^n R_i, \qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n \big(R_i - \bar R\big)^2.
@@ -178,18 +178,6 @@ It lies in the middle of the bell: no reason to doubt independence. Given the ba
 
 It lies far out in the tail, where a standard normal lands less than once in ten million draws.
 
-## When the ball type is not enough
-
-Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material, the season and the machine settings, some of it continuous, often dozens of columns. There is no average per combination of all of them, so the averages become regressions: any model that predicts $X$ or $Y$ from $Z$, such as a random forest or gradient boosting. The regressions are fitted on one part of the data and give residuals on another, so that a model that memorises its training orders doesn't leave residuals that are too small. Everything after the residuals stays as above: their products, $T$ and the decision rule.
-
-With any regression in place of the averages, the test is known as the generalised covariance measure. [Shah and Peters](https://arxiv.org/abs/1804.07203) work out when $T$ stays close to standard normal: as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. That is the second reason for step 2, in general: each regression only has to be fairly good, because their errors multiply. With three ball types and 30 orders each, the type averages are good enough.
-
-### Some assumption is needed
-
-The same paper shows that a condition of this kind can't be avoided. A test keeps its level if, without a link, it rejects at most 5% of the time; it has power if, with a link, it rejects more often than that. Once $Z$ is continuous, a test that keeps its level for every distribution without a link has no power against any distribution with one.
-
-The reason is that $Z$ can hide anything. Say $Z$ is the time an order starts, to the second, and temperature and scrap both follow a pattern that flips every few seconds. Given $Z$, they are independent: knowing the second, the pattern is known. But 90 orders never land on the same second twice, so no regression can learn the pattern from them. The residuals keep it, they move together, and $T$ is large, although there is no link given $Z$. A test that is never fooled by such a pattern, however fine, must also ignore every real link, because the data can't tell the two apart. So every test rests on an assumption about $Z$; here, that the regressions can learn $f$ and $g$.
-
 ## All steps at once
 
 <LoopAnimation
@@ -198,6 +186,42 @@ The reason is that $Z$ can hide anything. Say $Z$ is the time an order starts, t
 />
 
 *From $X$ against $Y$ to $\varepsilon_X$ against $\varepsilon_Y$: colour by ball type, move each type's scrap to zero, then its temperature. The best line is refitted as the orders move.*
+
+## When the ball type is not enough
+
+Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practice $Z$ holds more, such as the material, the season and the machine settings, some of it continuous, often dozens of columns. There is no average per combination of all of them, so the averages become regressions: any model that predicts $X$ or $Y$ from $Z$. With a continuous $Z$, such as the time an order starts, the dashed lines become a curve:
+
+<GcmFigure name="regression-curve" />
+
+*Simulated orders over a day. The dashed curve, $\hat g(z)$, is the average temperature of orders that start around time $z$.*
+
+Everything after the residuals stays as above: their products, $T$ and the decision rule. With any regression in place of the averages, the test is known as the generalised covariance measure. [Shah and Peters](https://arxiv.org/abs/1804.07203) show that $T$ stays close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. Each error alone may shrink much more slowly, like $n^{-1/4}$, so flexible models such as random forests or gradient boosting qualify. That is the reason from step 2 again: an error in one regression alone doesn't bias $\bar R$.
+
+A flexible model can memorise its orders, noise included, and its residuals on those orders then come out too small. So the orders are split into parts, each regression is fitted on all parts but one and gives residuals on the one left out, in turn. Every order gets its residuals from models that never saw it. This is called cross-fitting.
+
+### Some assumption is needed
+
+A test keeps its level if, without a link, it rejects at most 5% of the time. It has power if, with a link, it rejects more often than that. Shah and Peters prove that once $Z$ is continuous, a test that keeps its level for every distribution without a link has no power against any distribution with one.
+
+The reason is what a regression misses. Whatever part of $Z$ it can't see stays in both residuals, as the ball type did in the first picture. There it hid a link; it can just as well create one. Say temperature and scrap both follow a pattern in the start time that flips every eight minutes, while orders start about every ten:
+
+<GcmFigure name="hidden-pattern" />
+
+*Simulated orders. The thin line is the pattern; scrap follows the same one.*
+
+Given the start time, temperature and scrap are independent: knowing the time, the pattern is known, and what is left is noise. But 90 orders are too few to see the pattern, and the regression averages across it:
+
+<GcmFigure name="hidden-fit" />
+
+*The regression on start time, dashed, stays near zero.*
+
+So both residuals keep the pattern, and move together:
+
+<GcmFigure name="hidden-residuals" />
+
+*$\varepsilon_X$ against $\varepsilon_Y$ after the regressions on start time.*
+
+The test rejects, with $T = 8.4$, although there is no link given $Z$. A pattern fine enough can mimic any link, so a test that is never fooled by one must ignore every real link too. Every test rests on an assumption about $Z$; for this one, that the regressions can learn $f$ and $g$.
 
 ## Caveats
 
