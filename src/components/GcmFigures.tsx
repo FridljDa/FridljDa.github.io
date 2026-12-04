@@ -19,6 +19,10 @@
  *   or negative.
  * - null, null-raw, null-both: the standard normal the test statistic follows
  *   under independence, then the statistic ignoring Z, then given Z.
+ * - regression-curve: a continuous Z (start time), where the averages become
+ *   a regression curve.
+ * - hidden-pattern, hidden-fit, hidden-residuals: a pattern in Z too fine for
+ *   the regression, which leaves it in both residuals and fakes a link.
  * One change per figure, so the reader can follow each one.
  * The orders come from src/data/toy-factory.json (scripts/toy-factory/simulate.py).
  *
@@ -540,6 +544,123 @@ function Null({ markers = 0 }: { markers?: number }) {
   );
 }
 
+/*
+ * A continuous Z: the start time of an order, in hours. The averages per type
+ * become a regression on it, here a kernel smoother (a moving average with
+ * Gaussian weights). Two simulated sets of 90 orders:
+ * - SMOOTH: the temperature drifts slowly over the day, and the smoother
+ *   follows it.
+ * - HIDDEN: temperature and scrap both follow a pattern that flips every few
+ *   minutes, finer than the gaps between orders, and are otherwise
+ *   independent. The smoother can't follow the pattern, so its residuals
+ *   keep it in both variables.
+ */
+const START = 6;
+const END = 22;
+const BANDWIDTH = 1;
+
+/** The kernel smoother through (z, v), evaluated at z0. */
+function smoother(points: { z: number; v: number }[]) {
+  return (z0: number) => {
+    let total = 0;
+    let weight = 0;
+    for (const p of points) {
+      const w = Math.exp(-0.5 * ((p.z - z0) / BANDWIDTH) ** 2);
+      total += w * p.v;
+      weight += w;
+    }
+    return total / weight;
+  };
+}
+
+const SMOOTH = (() => {
+  const rand = random(31);
+  return Array.from({ length: 90 }, () => {
+    const z = START + (END - START) * rand();
+    return { z, v: 1.3 * Math.sin(((z - START) / (END - START)) * 1.6 * Math.PI) - 0.4 + 0.5 * normal(rand) };
+  });
+})();
+
+/** Flips sign every few minutes: 0.13 hours, about 8 minutes. */
+const pattern = (z: number) => (Math.sin((2 * Math.PI * z) / 0.26) >= 0 ? 1 : -1);
+const HIDDEN = (() => {
+  const rand = random(41);
+  return Array.from({ length: 90 }, () => {
+    const z = START + (END - START) * rand();
+    return { z, x: 0.9 * pattern(z) + 0.55 * normal(rand), y: 0.9 * pattern(z) + 0.55 * normal(rand) };
+  });
+})();
+const HIDDEN_FIT_X = smoother(HIDDEN.map((o) => ({ z: o.z, v: o.x })));
+const HIDDEN_FIT_Y = smoother(HIDDEN.map((o) => ({ z: o.z, v: o.y })));
+const HIDDEN_RESIDUALS = HIDDEN.map((o) => ({ x: o.x - HIDDEN_FIT_X(o.z), y: o.y - HIDDEN_FIT_Y(o.z) }));
+export const HIDDEN_STATS = { slope: fit(HIDDEN_RESIDUALS).slope, t: statistic(HIDDEN_RESIDUALS) };
+
+const Z_TIME: Axis = { min: START, max: END, ticks: [6, 10, 14, 18, 22], label: <>Start time <Var name="Z" />, hour</> };
+const X_TIME: Axis = { min: -3.2, max: 3.2, ticks: TICKS, label: <>Temperature <Var name="X" /></> };
+
+/** A function of the start time as a line across the plot. */
+function Curve({ at, steps = 400, stroke, width = 2.5, dashed }: { at: (z: number) => number; steps?: number; stroke: string; width?: number; dashed?: boolean }) {
+  const { sx, sy } = scales(Z_TIME, X_TIME);
+  const d = Array.from({ length: steps + 1 }, (_, i) => {
+    const z = START + ((END - START) * i) / steps;
+    return `${i ? 'L' : 'M'}${sx(z).toFixed(1)},${sy(at(z)).toFixed(1)}`;
+  }).join(' ');
+  return <path d={d} fill="none" stroke={stroke} strokeWidth={width} strokeDasharray={dashed ? '8 6' : undefined} />;
+}
+
+const RegressionCurveDescription =
+  'Ninety simulated orders, temperature against the start time of the order, from 6 to 22 hours. The temperature drifts over the day, up in the morning and down in the evening. A dashed curve, the regression of temperature on start time, follows the drift.';
+
+function RegressionCurve() {
+  const { sx, sy } = scales(Z_TIME, X_TIME);
+  return (
+    <Svg viewBox="0 0 560 392" label={RegressionCurveDescription}>
+      <Axes x={Z_TIME} y={X_TIME} />
+      {SMOOTH.map((o, i) => (
+        <Dot key={i} x={sx(o.z)} y={sy(o.v)} fill={PALETTE[3]} />
+      ))}
+      <Curve at={smoother(SMOOTH)} stroke={color('text')} dashed />
+    </Svg>
+  );
+}
+
+const HiddenPatternDescription =
+  'Ninety simulated orders, temperature against start time. A thin line flips between high and low every few minutes, far more often than orders start; the orders follow it, so they sit in two bands, one high and one low, mixed across the whole day.';
+
+function HiddenPattern({ withFit = false }: { withFit?: boolean }) {
+  const { sx, sy } = scales(Z_TIME, X_TIME);
+  return (
+    <Svg viewBox="0 0 560 392" label={withFit ? HiddenFitDescription : HiddenPatternDescription}>
+      <Axes x={Z_TIME} y={X_TIME} />
+      <g opacity={0.35}>
+        <Curve at={(z) => 0.9 * pattern(z)} steps={3200} stroke={PALETTE[3]} width={1} />
+      </g>
+      {HIDDEN.map((o, i) => (
+        <Dot key={i} x={sx(o.z)} y={sy(o.x)} fill={PALETTE[3]} />
+      ))}
+      {withFit && <Curve at={HIDDEN_FIT_X} stroke={color('text')} dashed />}
+    </Svg>
+  );
+}
+
+const HiddenFitDescription =
+  'The same orders and pattern, with the regression of temperature on start time as a dashed curve. It stays close to zero all day: the pattern flips too often for it to follow.';
+
+const HiddenResidualsDescription = `The residuals of temperature and of scrap from the regressions on start time, against each other. Both keep the pattern, so they rise together: the best line has slope ${fmt(HIDDEN_STATS.slope)} and T = ${HIDDEN_STATS.t.toFixed(1)}, although temperature and scrap are independent given the start time.`;
+
+function HiddenResiduals() {
+  const { sx, sy } = scales(X_ADJ, Y_ADJ);
+  return (
+    <Svg viewBox="0 0 560 392" label={HiddenResidualsDescription}>
+      <Axes x={X_ADJ} y={Y_ADJ} />
+      {HIDDEN_RESIDUALS.map((o, i) => (
+        <Dot key={i} x={sx(o.x)} y={sy(o.y)} fill={PALETTE[3]} />
+      ))}
+      <BestLine points={HIDDEN_RESIDUALS} x={X_ADJ} y={Y_ADJ} />
+    </Svg>
+  );
+}
+
 /* The caveats: two more simulated sets, each forced to a flat best line. */
 
 /** Takes out the straight-line part, so that the best line is exactly flat. */
@@ -796,6 +917,10 @@ export const FIGURES = {
   null: { component: () => <Null />, description: NullDescription, width: 600 },
   'null-raw': { component: () => <Null markers={1} />, description: NullRawDescription, width: 600 },
   'null-both': { component: () => <Null markers={2} />, description: NullBothDescription, width: 600 },
+  'regression-curve': { component: RegressionCurve, description: RegressionCurveDescription, width: 560 },
+  'hidden-pattern': { component: () => <HiddenPattern />, description: HiddenPatternDescription, width: 560 },
+  'hidden-fit': { component: () => <HiddenPattern withFit />, description: HiddenFitDescription, width: 560 },
+  'hidden-residuals': { component: HiddenResiduals, description: HiddenResidualsDescription, width: 560 },
   'u-shape': { component: UShape, description: UShapeDescription, width: 340 },
   'by-type-flat': { component: ByTypeFlat, description: ByTypeFlatDescription, width: 340 },
   'by-type': { component: ByType, description: ByTypeDescription, width: 340 },
