@@ -237,7 +237,7 @@ MCP creates a setting ordinary OAuth apps rarely face: one client connected to m
 
 <AuthSteps figures="mcp" name="mix-up" caption="The honest server's iss on the callback doesn't match the server the client started with. The client stops before it sends anything.">
 
-The advisor adds a malicious MCP server, whose authorization server is Evil AS. The client starts a login and records "this login is with Evil AS" (1).
+The advisor adds a second MCP server to the assistant, say a free currency converter at `https://mcp.fx-tools.example.net/mcp`. Its metadata names its own authorization server, here Evil AS at `https://login.fx-tools.example.net`. When the advisor connects it, the client starts a login and records "this login is with Evil AS" (1).
 
 It sends the browser to Evil AS (2), which shows no login page and passes the same request on to the **honest** authorization server (3). The advisor is signed in there and approves (4), and the honest server sends a code for the advisor's real account to the client (5).
 
