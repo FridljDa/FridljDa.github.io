@@ -429,7 +429,7 @@ The code travels through the browser, which our app doesn't control. Each of the
 
 <AuthSteps name="swapped-code" caption="The attacker's code in the advisor's session. The state check in step 5 rejects it.">
 
-The attacker logs in at the calendar provider with their own account and consents to access to *their own* calendar (1). They keep the code it sends back (2) rather than let their browser redeem it.
+The attacker logs in at the calendar provider with their own account and consents to access to *their own* calendar (1). They stop their browser before it reaches our callback and keep the code (2), so our app never trades it.
 
 They get the advisor, who is logged in to our app, to open a link to our callback with that code (3), in an email or on a web page. The advisor's browser follows it (4).
 
@@ -443,7 +443,7 @@ PKCE stops this one too: the attacker's code was issued against the attacker's c
 
 <AuthSteps name="stolen-code" caption="The advisor's code in the attacker's session. The state check passes; the verifier check in step 7 rejects it.">
 
-The advisor connects their calendar as usual, but the code leaks to the attacker (1), from a log or a malicious browser extension, before our app redeems it. Codes are single-use, so the attacker has to be quicker.
+The advisor connects their calendar as usual, but the code leaks to the attacker (1), from a log or a malicious browser extension, before our app trades it. Codes are single-use, so the attacker has to be quicker.
 
 The attacker, who has an account in our app, clicks "Connect calendar" themselves (2). Our app makes a state and a verifier for *the attacker's* session and answers with the redirect (3).
 
