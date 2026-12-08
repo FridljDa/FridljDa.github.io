@@ -17,11 +17,11 @@ import CodeMarks from '../../components/CodeMarks.astro';
 import Mark from '../../components/Mark.astro';
 
 ## TL;DR
-In [my post on API credentials](/post/api-keys-oauth-jwt), my app was the caller. Here my code is the API: an MCP server, called by an AI app I didn't build. The app starts with only the server's URL, and a `401` leads it to the login page. It identifies itself with a **client ID that is a URL**, so nobody registers it in advance. The token comes from the authorization code flow with PKCE, plus a `resource` parameter that binds it to one server and an `iss` check that stops a mix-up attack. The server checks the token's audience and never forwards it. As of the MCP spec revision `2026-07-28`, November 2026.
+An MCP server is called by AI apps its owner didn't build. The app starts with only the server's URL, and a `401` leads it to the login page. It identifies itself with a **client ID that is a URL**, so nobody registers it in advance. The token comes from the [authorization code flow](/post/api-keys-oauth-jwt#authorization-code-our-app-on-someones-behalf) with PKCE, plus a `resource` parameter that binds it to one server and an `iss` check that stops a mix-up attack. The server checks the token's audience and never forwards it. As of the MCP spec revision `2026-07-28`, November 2026.
 
 ## The running example
 
-The running example is still the invented Northstar Bank from my posts on support automation. In the earlier post, each API handed our app a credential. Now Northstar wants its employees to look up accounts from the company's AI assistant, Claude or ChatGPT, so it puts an MCP server in front of its data: `https://mcp.northstar.example.com/mcp`, with tools like `lookup_account` and `open_case`. The [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (MCP) is the standard way for an AI app to discover and call such tools.
+The running example is the invented Northstar Bank from my posts on support automation. Northstar wants its employees to look up accounts from the company's AI assistant, Claude or ChatGPT, so it puts an MCP server in front of its data: `https://mcp.northstar.example.com/mcp`, with tools like `lookup_account` and `open_case`. The [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (MCP) is the standard way for an AI app to discover and call such tools.
 
 An advisor asks the assistant about Alex Carter's locked account, and the assistant calls Northstar's MCP server. The server doesn't know which app is calling or which user it acts for, and the app doesn't know where to log in: it only has the URL someone pasted into its settings.
 
@@ -35,7 +35,7 @@ Local MCP servers, started over standard input and output, **should not** use an
 
 <McpAuthMap preset="roles" />
 
-MCP authorization is OAuth 2.1, with the [same three roles](/post/api-keys-oauth-jwt#oauth-20-trade-a-secret-for-a-short-lived-token) as in the earlier post:
+MCP authorization is OAuth 2.1, with the usual [three roles](/post/api-keys-oauth-jwt#oauth-20-trade-a-secret-for-a-short-lived-token):
 
 - **Resource server:** the MCP server. It checks access tokens.
 - **Client:** the MCP client inside the AI app, acting for the user.
@@ -108,7 +108,7 @@ Before using the document, the client checks that the <Mark c="amber">issuer</Ma
 
 <McpAuthMap preset="client-id" />
 
-In the earlier post, the calendar provider's admin registered our app and handed over a `client_id`. Nobody does that here: Northstar can't register every AI app in the world, and the app can't register by hand at every server it meets.
+Usually an admin registers each client with the authorization server and hands over a `client_id`. Nobody can do that here: Northstar can't register every AI app in the world, and the app can't register by hand at every server it meets.
 
 The answer is a **Client ID Metadata Document** (CIMD, an [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/)): the <Mark c="orange">client_id</Mark> *is* an HTTPS URL, and the authorization server reads the client's description from it. For the walkthrough, an invented client:
 
@@ -146,11 +146,11 @@ The older way, **Dynamic Client Registration** (DCR, [RFC 7591](https://datatrac
 
 <McpAuthMap preset="consent" />
 
-From here on it is the [authorization code flow](/post/api-keys-oauth-jwt#authorization-code-our-app-on-someones-behalf) of the earlier post, with <Mark c="teal">state</Mark> and PKCE doing [the same jobs](/post/api-keys-oauth-jwt#what-state-and-pkce-stop). Two things are new: the <Mark c="purple">resource</Mark> parameter, and the issuer the client records and later checks.
+From here on it is the standard [authorization code flow](/post/api-keys-oauth-jwt#authorization-code-our-app-on-someones-behalf), with <Mark c="teal">state</Mark> and PKCE doing [their usual jobs](/post/api-keys-oauth-jwt#what-state-and-pkce-stop). MCP adds two things: the <Mark c="purple">resource</Mark> parameter, and the issuer the client records and later checks.
 
 <AuthSteps figures="mcp" name="authorization-code" caption="The advisor is in the loop for steps 2 and 3. The client checks two things on the callback, the auth server one, and the MCP server the token on every call.">
 
-The client makes a <Mark c="teal">state</Mark> and a PKCE <Mark c="blue">code_verifier</Mark> with its <Mark c="blue">code_challenge</Mark>, as before (1). New: it **must** also record the <Mark c="amber">issuer</Mark> of the authorization server it is about to send the advisor to.
+The client makes a <Mark c="teal">state</Mark> and a PKCE <Mark c="blue">code_verifier</Mark> with its <Mark c="blue">code_challenge</Mark> (1). It **must** also record the <Mark c="amber">issuer</Mark> of the authorization server it is about to send the advisor to.
 
 Then it opens the advisor's browser at the authorization endpoint (2), here one parameter per line, unencoded:
 
@@ -233,7 +233,7 @@ The client sends the token on every call (9), and the server checks it (10) befo
 
 <McpAuthMap preset="mix-up" />
 
-MCP adds a setting the earlier post's attacks didn't have: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700).
+MCP has a setting that ordinary OAuth apps rarely do: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700).
 
 {/* TODO(verify): RFC 9700 section number for the mix-up attack (brief suggests 4.4). Link the section once checked. */}
 
@@ -255,7 +255,7 @@ The comparison is an exact string match, with no normalizing. As of `2026-07-28`
 
 <McpAuthMap preset="token-check" />
 
-Every request carries the token in the `Authorization` header, never in the URL, and the server **must** check that the token was issued for it. The verification is the one from [the earlier post](/post/api-keys-oauth-jwt#if-you-run-the-api-checking-one); what changed is the <Mark c="purple">audience</Mark>:
+Every request carries the token in the `Authorization` header, never in the URL, and the server **must** check that the token was issued for it. The verification is the [usual JWT check](/post/api-keys-oauth-jwt#if-you-run-the-api-checking-one), with the MCP server's canonical URI as the <Mark c="purple">audience</Mark>:
 
 <CodeMarks marks={{ 'audience=RESOURCE': 'purple', 'RESOURCE = "https://mcp.northstar.example.com/mcp"': 'purple', 'issuer=ISSUER': 'amber', 'ISSUER = "https://login.northstar.example.com"': 'amber' }}>
 
@@ -288,7 +288,7 @@ def missing_scopes(claims: dict, needed: set[str]) -> set[str]:
 
 A token Northstar's identity provider minted for another API fails the <Mark c="purple">audience</Mark> check, even with a valid signature. In the official Python SDK, the audience check sits behind `AuthSettings(validate_token_resource=True)`. In version 2.3.0, which I checked, leaving it unset only logs a warning and skips the check.
 
-A `401` means no token, or an invalid or expired one. A `403` means the token is valid but lacks a scope. In the earlier post, retrying a `403` was pointless, since the auth server grants only what the client is registered for. Here the advisor can consent to more, and the header says what to ask for.
+A `401` means no token, or an invalid or expired one. A `403` means the token is valid but lacks a scope. For a client acting as itself, [retrying a `403` is pointless](/post/api-keys-oauth-jwt#when-a-call-fails-401-or-403): the auth server grants only what the client is registered for. Here the advisor can consent to more, and the header says what to ask for.
 
 <AuthSteps figures="mcp" name="step-up" caption="A missing scope, fixed: the client asks the advisor for more and keeps what it had.">
 
@@ -319,7 +319,7 @@ The token says which employee asks (`sub`) and what they agreed to (the scopes).
 
 `lookup_account` needs the CRM, and it is tempting to forward the token that just arrived. The spec forbids this **token passthrough**: MCP servers **must not** accept or pass on tokens that weren't issued for them. The [MCP security best practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) give the reasons: the downstream API's rate limits and monitoring are bypassed, the audit trail is lost, and a token several services accept lets an attacker who compromises one reach the others.
 
-So Northstar's MCP server calls the CRM as our app did in the earlier post, with its own [client credentials](/post/api-keys-oauth-jwt#client-credentials-our-app-as-itself) token.
+So Northstar's MCP server calls the CRM as itself, with its own [client credentials](/post/api-keys-oauth-jwt#client-credentials-our-app-as-itself) token.
 
 <AuthSteps figures="mcp" name="two-audiences" caption="The advisor's token stops at the MCP server. The CRM sees only the MCP server's own token.">
 
