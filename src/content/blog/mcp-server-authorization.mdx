@@ -233,9 +233,7 @@ The client sends the token on every call (9), and the server checks it (10) befo
 
 <McpAuthMap preset="mix-up" />
 
-MCP has a setting that ordinary OAuth apps rarely do: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700).
-
-{/* TODO(verify): RFC 9700 section number for the mix-up attack (brief suggests 4.4). Link the section once checked. */}
+MCP has a setting that ordinary OAuth apps rarely do: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700#section-4.4).
 
 <AuthSteps figures="mcp" name="mix-up" caption="The honest server's iss on the callback doesn't match the server the client started with. The client stops before it sends anything.">
 
@@ -249,7 +247,7 @@ With [RFC 9207](https://datatracker.ietf.org/doc/html/rfc9207), the honest serve
 
 </AuthSteps>
 
-The comparison is an exact string match, with no normalizing. As of `2026-07-28`, authorization servers **should** send `iss`, and the spec expects a later revision to make it a **must**. Since a CIMD client ID is the same URL at every server, the attacker doesn't have to learn one per server, which makes the check more important.
+The comparison is an exact string match, with no normalizing. As of `2026-07-28`, authorization servers **should** send `iss`, and the spec expects a later revision to make it a **must**. In [the RFC's version](https://datatracker.ietf.org/doc/html/rfc9700#section-4.4.1) of the attack, Evil AS swaps in the client's ID at the honest server. A CIMD client ID is the same URL at every server, so there is nothing to swap, which makes the check more important.
 
 ## Checking the token on every request
 
