@@ -18,7 +18,7 @@ import Mark from '../../components/Mark.astro';
 import ThemedImage from '../../components/ThemedImage.astro';
 
 ## TL;DR
-API keys, OAuth and JWT come up together whenever an API needs authentication, but they sit on three different layers. An **API key** is a credential: a long-lived secret sent with every request. **OAuth 2.0** is a protocol for *getting* a credential: you trade a secret you hold for a short-lived access token with limited scopes, either as yourself (client credentials) or for a person who consented to it (authorization code). A **JWT** is a *format* a token can take: signed JSON the API can check without asking anyone. OAuth access tokens are often JWTs, which is why the three get mixed up. Signing people in is one more layer on top: OpenID Connect, run by an identity provider such as Keycloak, which is where single sign-on comes from. As the one calling an API, I need to know which credential it wants, how to get and renew it, and where to keep it.
+API keys, OAuth and JWT come up together whenever an API needs authentication, but they sit on three different layers. An **API key** is a credential: a long-lived secret sent with every request. **OAuth 2.0** is a protocol for *getting* a credential: you trade a secret you hold for a short-lived access token with limited scopes, either as yourself (client credentials) or for a person who consented to it (authorization code). A **JWT** is a *format* a token can take: signed JSON the API can check without asking anyone. OAuth access tokens are often JWTs, which is why the three get mixed up. Signing people in is one more layer on top: OpenID Connect, run by an identity provider such as Keycloak, which is where single sign-on comes from. As the one calling an API, I need to know which credential it wants, how to get and renew it, and where to keep it. The server side, an MCP server that AI apps call, is in [When the Agent Calls You](/post/mcp-server-authorization).
 
 ## One app, three systems
 
@@ -505,13 +505,3 @@ Keycloak finds the session from the morning (11) and tells the calendar's auth s
 That is **single sign-on** (SSO): not a protocol, but what you get when many apps hand their login to one IdP. Older enterprise apps often do the same over [SAML](https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf), an XML-based predecessor of OIDC; Keycloak speaks both.
 
 </AuthSteps>
-
-## Three systems, three credentials
-
-- **Ticketing:** an API key, sent with every call. Our app acts as itself, and the key lives until someone rotates it.
-- **CRM:** client credentials. Our app trades its secret for an hour-long token, a JWT the API checks on its own.
-- **Calendar:** authorization code. The advisor consents once, and our app keeps a refresh token per advisor to get short-lived, opaque tokens for their calendar.
-
-So the question for a new API is not which of the three to use. It is whose data the call touches, which decides the grant, and which secret our app has to keep, which decides where it is stored.
-
-This post looks at it from the caller's side. For the server side, see [When the Agent Calls You](/post/mcp-server-authorization): an MCP server that AI apps call, starting from nothing but its URL.
