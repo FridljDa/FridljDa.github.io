@@ -21,7 +21,7 @@ An MCP server is called by AI apps its owner didn't build. The app starts with o
 
 ## The running example
 
-The running example is the invented Northstar Bank from my posts on support automation. Northstar wants its employees to look up accounts from the company's AI assistant, Claude or ChatGPT, so it puts an MCP server in front of its data: `https://mcp.northstar.example.com/mcp`, with tools like `lookup_account` and `open_case`. The [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (MCP) is the standard way for an AI app to discover and call such tools.
+The example is the invented Northstar Bank from my posts on support automation. Northstar wants its employees to look up accounts from the company's AI assistant, Claude or ChatGPT, so it puts an MCP server in front of its data: `https://mcp.northstar.example.com/mcp`, with tools like `lookup_account` and `open_case`. The [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (MCP) is the standard way for an AI app to discover and call such tools.
 
 An advisor asks the assistant about Alex Carter's locked account, and the assistant calls Northstar's MCP server. The server doesn't know which app is calling or which user it acts for, and the app doesn't know where to log in: it only has the URL someone pasted into its settings.
 
