@@ -17,7 +17,7 @@ import CodeMarks from '../../components/CodeMarks.astro';
 import Mark from '../../components/Mark.astro';
 
 ## TL;DR
-An MCP server is called by AI apps its owner didn't build. The app starts with only the server's URL, and a `401` leads it to the login page. It identifies itself with a **client ID that is a URL**, so nobody registers it in advance. The token comes from the [authorization code flow](/post/api-keys-oauth-jwt#authorization-code-our-app-on-someones-behalf) with PKCE, plus a `resource` parameter that binds it to one server and an `iss` check that stops a mix-up attack. The server checks the token's audience and never forwards it. As of the MCP spec revision `2026-07-28`, November 2026.
+An MCP server is called by AI apps its owner didn't build. The app starts with only the server's URL, and a `401` leads it to the login page. It identifies itself with a **client ID that is a URL**, so nobody registers it in advance. The token comes from the [authorization code flow](/post/api-keys-oauth-jwt#authorization-code-our-app-on-someones-behalf) with PKCE, plus a `resource` parameter that binds it to one server and an `iss` check that stops a mix-up attack. The server checks the token's audience and never forwards it. Current as of MCP spec revision `2026-07-28` (November 2026).
 
 ## The running example
 
@@ -41,7 +41,7 @@ MCP authorization is OAuth 2.1, with the usual [three roles](/post/api-keys-oaut
 - **Client:** the MCP client inside the AI app, acting for the user.
 - **Authorization server:** issues the tokens after the user logs in and agrees. Here, Northstar's [identity provider](/post/api-keys-oauth-jwt#logging-in-openid-connect-and-sso), issuer `https://login.northstar.example.com`.
 
-The MCP server never logs anyone in and never issues a token. The authorization server can be an existing system like Okta, Entra ID or Keycloak, and [OpenAI's docs](https://developers.openai.com/plugins/build/auth) strongly recommend that over writing your own. Northstar's employees already log in there.
+The MCP server never logs anyone in and never issues a token. The authorization server can be an existing identity provider like Okta, Entra ID or Keycloak, where employees already log in, and [OpenAI's docs](https://developers.openai.com/plugins/build/auth) strongly recommend that over writing your own.
 
 ## From a 401 to the login page
 
@@ -140,7 +140,7 @@ It **should** cache the document (6).
 
 The older way, **Dynamic Client Registration** (DCR, [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591)), has the client `POST` itself to a `/register` endpoint for a new ID. [Anthropic's docs](https://claude.com/docs/connectors/building/authentication) say it makes Claude register a new client on every fresh connection. A CIMD ID is one stable identity per app, which an authorization server can allowlist or revoke. DCR is deprecated as of `2026-07-28`.
 
-> **In practice** (November 2026): Claude uses CIMD only if the metadata has both `client_id_metadata_document_supported: true` and `"none"` in `token_endpoint_auth_methods_supported`, otherwise it falls back to DCR. ChatGPT prefers CIMD, with the stable client ID `https://chatgpt.com/oauth/client.json` only if the authorization server meets the `iss` requirements of the [mix-up section](#what-iss-stops-the-mix-up-attack).
+> **In practice** (November 2026): Claude uses CIMD only if the metadata has both `client_id_metadata_document_supported: true` and `"none"` in `token_endpoint_auth_methods_supported`, otherwise it falls back to DCR. ChatGPT prefers CIMD, but uses its stable client ID `https://chatgpt.com/oauth/client.json` only if the authorization server meets the `iss` requirements of the [mix-up section](#what-iss-stops-the-mix-up-attack).
 
 ## The authorization code flow, with two additions
 
@@ -233,7 +233,7 @@ The client sends the token on every call (9), and the server checks it (10) befo
 
 <McpAuthMap preset="mix-up" />
 
-MCP has a setting that ordinary OAuth apps rarely do: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700#section-4.4).
+MCP creates a setting ordinary OAuth apps rarely face: one client connected to many servers, each with its own authorization server, and one of them malicious. That enables the **mix-up attack**, described in the [OAuth security best current practice](https://datatracker.ietf.org/doc/html/rfc9700#section-4.4).
 
 <AuthSteps figures="mcp" name="mix-up" caption="The honest server's iss on the callback doesn't match the server the client started with. The client stops before it sends anything.">
 
@@ -243,7 +243,7 @@ It sends the browser to Evil AS (2), which shows no login page and passes the sa
 
 Without an `iss` check, the client looks up the login by `state`, finds Evil AS, and sends it the code *and the PKCE verifier*. The attacker trades both at the honest server's token endpoint. `state` matched, because it is the client's own value, and PKCE didn't help, because the client handed over the verifier itself.
 
-With [RFC 9207](https://datatracker.ietf.org/doc/html/rfc9207), the honest server put its own issuer in the callback. The client sees it isn't Evil AS and stops (6), before the code goes anywhere.
+With [RFC 9207](https://datatracker.ietf.org/doc/html/rfc9207), the honest server puts its own issuer in the callback. The client sees it isn't Evil AS and stops (6), before the code goes anywhere.
 
 </AuthSteps>
 
@@ -253,7 +253,7 @@ The comparison is an exact string match, with no normalizing. As of `2026-07-28`
 
 <McpAuthMap preset="token-check" />
 
-Every request carries the token in the `Authorization` header, never in the URL, and the server **must** check that the token was issued for it. The verification is the [usual JWT check](/post/api-keys-oauth-jwt#if-you-run-the-api-checking-one), with the MCP server's canonical URI as the <Mark c="purple">audience</Mark>:
+Every request carries the token in the `Authorization` header, never in the URL, and the server **must** check that the token was issued for it. The verification is the [usual JWT check](/post/api-keys-oauth-jwt#if-you-run-the-api-step-6-in-code), with the MCP server's canonical URI as the <Mark c="purple">audience</Mark>:
 
 <CodeMarks marks={{ 'audience=RESOURCE': 'purple', 'RESOURCE = "https://mcp.northstar.example.com/mcp"': 'purple', 'issuer=ISSUER': 'amber', 'ISSUER = "https://login.northstar.example.com"': 'amber' }}>
 
@@ -341,7 +341,7 @@ Everything so far asks each employee, for each MCP server, on a consent screen. 
 
 *The company's IdP checks its policy and issues an ID-JAG (Identity Assertion JWT Authorization Grant). The MCP server's own authorization server still issues the access token.*
 
-Claude supports it on Team and Enterprise plans; I couldn't confirm ChatGPT support. A follow-up post goes through it in detail.
+Claude supports it on Team and Enterprise plans; I couldn't confirm ChatGPT support.
 
 ## Checklist
 
@@ -355,5 +355,5 @@ For an MCP server and its authorization server, before pointing Claude or ChatGP
 - **`iss` on every authorization response,** success and error, and `authorization_response_iss_parameter_supported: true`. ChatGPT needs both for its stable client ID.
 - **`resource` copied into `aud`,** and `aud` checked on every request.
 - **Scopes checked per tool,** with `403 insufficient_scope` naming all needed scopes in one challenge.
-- **Refresh tokens rotated** for public clients, with `invalid_grant` once they are dead.
+- **Refresh tokens rotated** for public clients, answering `invalid_grant` to a reused or expired one.
 - **The incoming token never forwarded** downstream.
