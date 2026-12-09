@@ -55,7 +55,7 @@ $\mathsf{KeyGen}$ is randomized, written $(sk, pk) \leftarrow \mathsf{KeyGen}()$
   $$
   For every efficient attacker, winning is infeasible.
 
-(S2) is existential unforgeability under chosen-message attack ([Goldwasser, Micali and Rivest, 1988](https://doi.org/10.1137/0217017)). Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
+(S2) is existential unforgeability under *adaptive* chosen-message attack: each $m_j$ may depend on the signatures already seen ([Goldwasser, Micali and Rivest, 1988](https://doi.org/10.1137/0217017)). Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
 
 ## The chain
 
@@ -93,7 +93,7 @@ minisign -Sm file.tar.gz                  # Sign: writes file.tar.gz.minisig
 minisign -Vm file.tar.gz -p minisign.pub  # Verify
 ```
 
-[minisign](https://jedisct1.github.io/minisign/) uses [Ed25519](https://datatracker.ietf.org/doc/html/rfc8032) as the signature scheme and [BLAKE2b-512](https://datatracker.ietf.org/doc/html/rfc7693) as $H$. The chain only needs (H1), (H2), (S1), (S2). The `.minisig` file also holds a signed *trusted comment*, by default a timestamp and the file name: that covers the second gap above.
+Current [minisign](https://jedisct1.github.io/minisign/) signs with plain [Ed25519](https://datatracker.ietf.org/doc/html/rfc8032) over a [BLAKE2b-512](https://datatracker.ietf.org/doc/html/rfc7693) digest of the file, so BLAKE2b-512 is $H$. That is not Ed25519ph, the prehashed variant in the same RFC, which hashes with SHA-512. The chain only needs (H1), (H2), (S1), (S2). The `.minisig` file also holds a signed *trusted comment*, by default a timestamp and the file name: that covers the second gap above.
 
 ## Why the hash function has (H1) and (H2)
 
@@ -105,7 +105,7 @@ SHA-256 cuts the padded file into 512-bit blocks $x_1, \dots, x_L$ and folds the
 - **(H2), the limit:** $q$ random $n$-bit outputs give $\approx q^2/2$ pairs, each colliding with probability $2^{-n}$, so a collision appears after $q \approx 2^{n/2}$ tries: the birthday bound. That is why $n$ is twice the security level; for SHA-256, $2^{128}$ evaluations.
 - **(H2), the design:** the rounds make the output look random (flip one input bit, and each output bit flips with probability $\approx 1/2$), so nothing beats random search. And a collision in $H$ yields one in $f$, so it suffices that $f$, with fixed-size input, resists collisions.
 
-It has failed before. MD5 and SHA-1 follow the same plan, and both broke: [MD5 in 2004](https://doi.org/10.1007/11426639_2), [SHA-1 in 2017](https://shattered.io/). Don't use either for integrity.
+It has failed before. MD5 and SHA-1 follow the same plan, and both broke: [MD5 in 2004](https://eprint.iacr.org/2004/199), [SHA-1 in 2017](https://shattered.io/). Don't use either for integrity.
 
 ## Why sk ↦ pk is hard to invert
 
