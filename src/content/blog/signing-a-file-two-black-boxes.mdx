@@ -10,7 +10,7 @@ image: /images/blog/signing-a-file-two-black-boxes/featured.png
 ---
 
 ## TL;DR
-A hash function $H$ is **collision resistant**: $H(\tilde X) = H(X)$ means $\tilde X = X$. A signature scheme is **unforgeable**: a signature that verifies under $pk$ was made by whoever holds $sk$. The publisher signs $H(X)$; the user checks $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma)$. If it passes, $\tilde X$ is a file the publisher signed. The one thing taken on trust is $pk$.
+A hash function $H$ is **collision resistant**: $H(\tilde X) = H(X)$ means $\tilde X = X$. A signature scheme is **unforgeable**: the publisher keeps a **secret key** $sk$ and publishes a **public key** $pk$, and a signature that verifies under $pk$ was made by whoever holds $sk$. The publisher signs $H(X)$; the user checks $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma)$. If it passes, $\tilde X$ is a file the publisher signed. The one thing taken on trust is $pk$.
 
 ## Setting
 
@@ -27,7 +27,7 @@ Collisions exist, since the domain is infinite; nobody can find one. So in pract
 
 ## Black box 2: the signature scheme
 
-Three sets, $\mathcal{SK}$ of private keys, $\mathcal{PK}$ of public keys and $\Sigma$ of signatures, and three algorithms:
+Three sets, $\mathcal{SK}$ of secret keys, $\mathcal{PK}$ of public keys and $\Sigma$ of signatures, and three algorithms. The secret key $sk$ signs and never leaves its holder; the public key $pk$ only verifies and can be given to anyone.
 
 $$
 \begin{aligned}
