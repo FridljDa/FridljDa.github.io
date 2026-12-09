@@ -18,7 +18,7 @@ export const BIOGRAPHY = {
     name: 'TNG Technology Consulting',
     url: 'https://www.tngtech.com/en/',
   },
-  bio: 'I build AI systems that make it to production, including an LLM-based customer-support automation I took from discovery to live rollout as sole AI engineer. My mathematics background shapes how I measure: at a manufacturer, simple comparisons blamed extra scrap on a production line, but once I compared runs of the same recipe, the difference disappeared.',
+  bio: 'I work with companies, from SaaS to manufacturing, that face a bottleneck they have to overcome to stay competitive. My job is to find where AI actually helps, build a proof of concept in a fixed budget, typically two months, and often take it to production. My proudest work so far: a customer-support automation I built as sole AI engineer, live since April 2026, with 86.6% of in-scope drafts approved by reviewers.',
   interests: [
     'Applied AI',
     'Machine Learning',
