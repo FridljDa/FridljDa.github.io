@@ -5,108 +5,110 @@ tags:
   - Security
   - Math
 math: true
-description: "Why a valid signature proves a download is the file its publisher released, derived from two black boxes: a collision-resistant hash function and an unforgeable signature scheme. How they work is left out; only their properties are used."
+description: "Why a valid signature proves a download is the file its publisher released, from two black boxes: a collision-resistant hash and an unforgeable signature scheme. Then, briefly, why SHA-256 and Ed25519 are believed to have those properties."
+image: /images/blog/signing-a-file-two-black-boxes/featured.png
 ---
 
 ## TL;DR
-To check that a downloaded file $\tilde X$ is a file the publisher released, two functions are enough, taken as black boxes with stated properties. A hash function $H$ is **collision resistant**, so $H(\tilde X) = H(X)$ means $\tilde X = X$. A signature scheme $(\mathsf{KeyGen}, \mathsf{Sign}, \mathsf{Verify})$ is **unforgeable**, so a valid signature on $h$ under the public key $pk$ means the holder of the private key $sk$ signed $h$. The publisher signs $H(X)$; the user checks $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma)$. If the check passes, $\tilde X$ is a file the publisher signed. The one thing taken on trust is $pk$.
+A hash function $H$ is **collision resistant**: $H(\tilde X) = H(X)$ means $\tilde X = X$. A signature scheme is **unforgeable**: a signature that verifies under $pk$ was made by whoever holds $sk$. The publisher signs $H(X)$; the user checks $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma)$. If it passes, $\tilde X$ is a file the publisher signed. The one thing taken on trust is $pk$.
 
-## The setting
+## Setting
 
-Files are bit strings, $X \in \{0,1\}^*$. A publisher $P$ releases files $X_1, \dots, X_k$. A user $U$ downloads one. Between them sits an attacker $A$ who controls the download: anything $U$ receives may have been replaced. We write $\tilde X$ for what $U$ receives, to keep in mind that it need not be what $P$ sent.
-
-One thing reaches $U$ untouched: $P$'s public key $pk$, obtained once, through a channel $A$ cannot change.
-
-"Infeasible" below means: no efficient algorithm (one running in time polynomial in the key or output length) succeeds except with negligible probability.
+A publisher $P$ releases files $X_1, \dots, X_k \in \{0,1\}^*$. An attacker controls the download, so the user $U$ receives some $\tilde X$ that need not be what $P$ sent. Only $P$'s public key $pk$ reaches $U$ untouched, through another channel. *Infeasible* means: no efficient algorithm succeeds except with negligible probability.
 
 ## Black box 1: the hash function
 
-$$
-H : \{0,1\}^* \to \{0,1\}^n,
-$$
+$H : \{0,1\}^* \to \{0,1\}^n$, for example [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) with $n = 256$.
 
-for example [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) with $n = 256$.
+- **(H1) Easy to evaluate,** in time linear in $|X|$.
+- **(H2) Collision resistant:** finding $X \neq X'$ with $H(X) = H(X')$ is infeasible.
 
-- **(H1) Easy to evaluate.** $H(X)$ is computed in time linear in the length of $X$.
-- **(H2) Collision resistant.** Finding $X \neq X'$ with $H(X) = H(X')$ is infeasible.
-
-$H$ is not injective, and cannot be: its domain is infinite and its range has $2^n$ elements, so collisions exist. (H2) says only that nobody can find one. For every pair of files anyone will ever compute,
-
-$$
-H(X) = H(X') \;\Longrightarrow\; X = X'.
-$$
-
-So for practical purposes $H$ is injective, and the $n$ bits $H(X)$ stand in for the file $X$ itself.
+Collisions exist, since the domain is infinite; nobody can find one. So in practice $H(X) = H(X') \Rightarrow X = X'$, and the $n$ bits $H(X)$ stand in for $X$.
 
 ## Black box 2: the signature scheme
 
-Three algorithms:
-
 $$
-\begin{aligned}
-\mathsf{KeyGen}() &\to (sk, pk) && \text{private key and public key, drawn at random},\\
-\mathsf{Sign}(sk, m) &\to \sigma && \text{signature on a message } m,\\
-\mathsf{Verify}(pk, m, \sigma) &\to \{\text{true}, \text{false}\}.
-\end{aligned}
+\mathsf{KeyGen}() \to (sk, pk), \qquad \mathsf{Sign}(sk, m) \to \sigma, \qquad \mathsf{Verify}(pk, m, \sigma) \to \{\text{true}, \text{false}\}.
 $$
 
-- **(S1) Correctness.** For every key pair $(sk, pk)$ from $\mathsf{KeyGen}$ and every message $m$:
-  $$
-  \mathsf{Verify}\big(pk, m, \mathsf{Sign}(sk, m)\big) = \text{true}.
-  $$
-- **(S2) Unforgeability.** Draw $(sk, pk) \leftarrow \mathsf{KeyGen}()$ and give $pk$ to an attacker $A$. $A$ may ask for signatures on messages $m_1, \dots, m_q$ of its choice, and then outputs a pair $(m^*, \sigma^*)$. $A$ wins if
-  $$
-  \mathsf{Verify}(pk, m^*, \sigma^*) = \text{true} \quad\text{and}\quad m^* \notin \{m_1, \dots, m_q\}.
-  $$
-  For every efficient $A$, winning is infeasible.
+- **(S1) Correctness:** $\mathsf{Verify}\big(pk, m, \mathsf{Sign}(sk, m)\big) = \text{true}$ for every key pair and every $m$.
+- **(S2) Unforgeability:** an attacker gets $pk$ and signatures on messages $m_1, \dots, m_q$ of its choice. Producing $(m^*, \sigma^*)$ with $\mathsf{Verify}(pk, m^*, \sigma^*) = \text{true}$ and $m^* \notin \{m_1, \dots, m_q\}$ is infeasible.
 
-This is existential unforgeability under chosen-message attack, defined by [Goldwasser, Micali and Rivest (1988)](https://doi.org/10.1137/0217017). In words: knowing $pk$, and even seeing signatures on messages of its own choosing, nobody without $sk$ produces a signature that verifies for a message the key holder never signed. Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
-
-Intuitively, $sk \mapsto pk$ is easy to compute and hard to invert, and $\mathsf{Sign}$ uses $sk$ in a way that $\mathsf{Verify}$ can check using only $pk$.
+(S2) is existential unforgeability under chosen-message attack ([Goldwasser, Micali and Rivest, 1988](https://doi.org/10.1137/0217017)). Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
 
 ## The chain
 
-**Publisher, once.** $(sk, pk) \leftarrow \mathsf{KeyGen}()$. Keep $sk$, publish $pk$.
+**Publisher.** $(sk, pk) \leftarrow \mathsf{KeyGen}()$ once; publish $pk$. Per release: $\sigma_i = \mathsf{Sign}(sk, H(X_i))$; publish $X_i$ and $\sigma_i$.
 
-**Publisher, per release $X_i$.** Compute $h_i = H(X_i)$ and $\sigma_i = \mathsf{Sign}(sk, h_i)$. Publish $X_i$ and $\sigma_i$.
-
-**User.** Receive $(\tilde X, \tilde\sigma)$, compute $\tilde h = H(\tilde X)$, and accept if and only if $\mathsf{Verify}(pk, \tilde h, \tilde\sigma) = \text{true}$.
+**User.** Receive $(\tilde X, \tilde\sigma)$; accept iff $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma) = \text{true}$.
 
 **Claim.** If $U$ accepts, then $\tilde X \in \{X_1, \dots, X_k\}$.
 
 **Proof.**
+1. $P$ signed only $H(X_1), \dots, H(X_k)$. Any other hash with a valid signature would be a forgery, ruled out by (S2). So $H(\tilde X) = H(X_i)$ for some $i$.
+2. $\tilde X \neq X_i$ would be a collision, ruled out by (H2). So $\tilde X = X_i$. $\blacksquare$
 
-1. $\mathsf{Verify}(pk, \tilde h, \tilde\sigma) = \text{true}$. The only messages $P$ signed are $h_1, \dots, h_k$. If $\tilde h \notin \{h_1, \dots, h_k\}$, then $(\tilde h, \tilde\sigma)$ would be a forgery, which (S2) rules out. So $\tilde h = h_i$ for some $i$.
-2. Then $H(\tilde X) = h_i = H(X_i)$. If $\tilde X \neq X_i$, the pair $(\tilde X, X_i)$ would be a collision, which (H2) rules out. So $\tilde X = X_i$. $\blacksquare$
+(S1) gives the converse: an untampered download is accepted. (H1) makes it cheap. Signing $H(X)$ rather than $X$ is what joins the two boxes: $\mathsf{Sign}$ sees a short string, and (H2) carries the guarantee back to the file.
 
-Conversely, if nothing was tampered with, $\tilde X = X_i$ and $\tilde\sigma = \sigma_i$, and (S1) says $U$ accepts. Each property has one job:
+## What it does not give
 
-| Property | Used for |
-| --- | --- |
-| (H1) | $P$ and $U$ can hash large files cheaply |
-| (H2) | equal hashes mean equal files (step 2) |
-| (S1) | an untampered download is accepted |
-| (S2) | a valid signature means $P$ signed that hash (step 1) |
-
-Signing $H(X)$ instead of $X$ is what lets the two boxes combine: $\mathsf{Sign}$ only ever sees a short string, and (H2) carries the guarantee from the hash back to the file.
-
-## What the chain does not give
-
-The claim is exactly as strong as its assumptions, and no stronger.
-
-- **The right $pk$.** Everything rests on $U$ holding $P$'s real public key. If $A$ can replace $pk$, it signs its own file with its own key and $U$ accepts. So $pk$ must come through a different channel than $X$. A checksum file next to the download, such as `SHA256SUMS`, uses $H$ alone and fails at exactly this point: $A$ replaces the file and the checksum together.
-- **The right file.** The claim says $\tilde X$ is *one of* $P$'s files, not the one $U$ wanted. An older release with a known vulnerability passes too. Binding the file name or version into what is signed closes that gap.
-- **A secret $sk$.** If $sk$ leaks, (S2) no longer applies, and anyone can sign.
-- **An honest $P$.** A signature says who released a file, not that the file is safe.
+- **The right $pk$.** An attacker who swaps $pk$ signs their own file with their own key. Get $pk$ from a different channel than the file. A `SHA256SUMS` file next to the download fails exactly here: the attacker replaces both.
+- **The right version.** $\tilde X$ is *some* file $P$ signed; an old vulnerable release passes too. Sign the name and version along with the hash.
+- **A secret $sk$.** If it leaks, anyone can sign.
+- **A safe file.** A signature says who released it, not that it is harmless.
 
 ## In minisign
 
-[minisign](https://jedisct1.github.io/minisign/) runs the three algorithms as three commands. `-G` writes `minisign.pub` and a password-protected secret key, `-Sm` writes the signature to `release.tar.gz.minisig`:
-
 ```sh
-minisign -G                                  # KeyGen
-minisign -Sm release.tar.gz                  # Sign
+minisign -G                                  # KeyGen: minisign.pub + encrypted secret key
+minisign -Sm release.tar.gz                  # Sign: writes release.tar.gz.minisig
 minisign -Vm release.tar.gz -p minisign.pub  # Verify
 ```
 
-The signature scheme is [Ed25519](https://datatracker.ietf.org/doc/html/rfc8032), and the hash is [BLAKE2b-512](https://datatracker.ietf.org/doc/html/rfc7693) rather than SHA-256. Nothing in the chain depends on which: it uses only (H1), (H2), (S1) and (S2). Next to the signature, a `.minisig` file holds a trusted comment, by default with a timestamp and the file name, and that comment is signed as well. It is the binding of the file name that the second gap above asks for.
+[minisign](https://jedisct1.github.io/minisign/) uses [Ed25519](https://datatracker.ietf.org/doc/html/rfc8032) as the signature scheme and [BLAKE2b-512](https://datatracker.ietf.org/doc/html/rfc7693) as $H$. The chain only needs (H1), (H2), (S1), (S2). The `.minisig` file also holds a signed *trusted comment*, by default a timestamp and the file name: that covers the version gap above.
+
+## Why the hash function has (H1) and (H2)
+
+None of the four properties is proved for SHA-256 or Ed25519. They are believed because of how the functions are built and because attacks have failed for decades. Here is the intuition.
+
+SHA-256 cuts the padded file into 512-bit blocks $x_1, \dots, x_L$ and folds them into a 256-bit state with a compression function $f$: $s_j = f(s_{j-1}, x_j)$, $H(X) = s_L$. $f$ is 64 rounds of additions mod $2^{32}$, rotations, XORs and nonlinear bit functions.
+
+- **(H1):** one pass, fixed work per block.
+- **(H2), the limit:** $q$ random $n$-bit outputs give $\approx q^2/2$ pairs, each colliding with probability $2^{-n}$, so a collision appears after $q \approx 2^{n/2}$ tries: the birthday bound. That is why $n$ is twice the security level; for SHA-256, $2^{128}$ evaluations.
+- **(H2), the design:** the rounds make the output look random (flip one input bit, and each output bit flips with probability $\approx 1/2$), so nothing beats random search. And a collision in $H$ yields one in $f$, so it suffices that $f$, with fixed-size input, resists collisions.
+
+It has failed before. MD5 and SHA-1 follow the same plan, and both broke: [MD5 in 2004](https://doi.org/10.1007/11426639_2), [SHA-1 in 2017](https://shattered.io/). Don't use either for integrity.
+
+## Why sk ↦ pk is hard to invert
+
+Ed25519 works in the group of points on an elliptic curve, with a base point $B$ of prime order $\ell \approx 2^{252}$. $\mathsf{KeyGen}$ hashes a random 32-byte $sk$ to a scalar $a$ and sets $pk = A = aB$.
+
+- **Easy:** double-and-add. $2B, 4B, 8B, \dots$ in ~252 doublings, then add those matching the 1-bits of $a$.
+- **Hard:** recovering $a$ from $aB$ is the *discrete logarithm problem*. The multiples of $B$ jump around the curve with no order to bisect. The best known attack, [Pollard's rho](https://doi.org/10.1090/S0025-5718-1978-0491431-9), needs $\approx \sqrt{\ell} \approx 2^{126}$ steps, again a birthday search.
+
+The curve itself plays no part in the argument: everything here and below works in any group where $aB$ is easy and the discrete logarithm is hard. Curves are used because on them no attack is known that beats this generic $\sqrt{\ell}$ search. In the multiplicative group modulo a prime, smarter attacks exist, so the same security needs 3072-bit keys instead of 32 bytes.
+
+## Why Sign can be checked but not forged
+
+Ed25519 is a Schnorr signature. With $G$ a hash (SHA-512) read modulo $\ell$:
+
+$$
+\begin{aligned}
+\mathsf{Sign}:&\quad R = rB \text{ for a secret nonce } r,\quad c = G(R, A, m),\quad s = r + c\,a \bmod \ell,\quad \sigma = (R, s).\\
+\mathsf{Verify}:&\quad c = G(R, A, m),\quad \text{accept iff } sB = R + cA.
+\end{aligned}
+$$
+
+- **(S1):** multiply the signer's equation by $B$: $sB = rB + c\,(aB) = R + cA$. The verifier checks it on points, where only $A$ is needed.
+- **No leak:** $r$ is uniform and secret, so $s = r + c\,a$ is uniform too: it masks $a$ like a one-time pad.
+- **(S2):** a forger needs $sB = R + G(R, A, m)\,A$. Fix $R$ first, and $s$ requires $a$. Fix $s$ first and solve for $R$, and $c$ depends on $R$ through the hash: circular. The hash acts as a verifier who asks a random question $c$ after $R$ is committed.
+
+Two answers to different questions for the same $R$ give the key away:
+
+$$
+s_1 - s_2 = (c_1 - c_2)\,a \;\Longrightarrow\; a = \frac{s_1 - s_2}{c_1 - c_2} \bmod \ell.
+$$
+
+That is the core of the security proof (the [forking lemma](https://doi.org/10.1007/s001450010003)): rerun a forger with the same $R$ and a new $c$, and its two forgeries yield $a$. So forging is as hard as the discrete logarithm.
+
+It is also the practical warning: **never reuse a nonce.** Two signatures with the same $r$ on different messages reveal $sk$. Ed25519 avoids this by deriving $r$ as a hash of a secret and the message instead of drawing it at random.
