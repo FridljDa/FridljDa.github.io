@@ -14,7 +14,7 @@ A hash function $H$ is **collision resistant**: $H(\tilde X) = H(X)$ means $\til
 
 ## Setting
 
-A signer $P$ signs files $X_1, \dots, X_k \in \{0,1\}^*$. An attacker controls the channel, so the receiver $U$ gets some $\tilde X$ that need not be what $P$ sent. Only $P$'s public key $pk$ reaches $U$ untouched, through another channel. *Infeasible* means: no efficient algorithm succeeds except with negligible probability.
+A signer $P$ sends files, which are bit strings in $\{0,1\}^*$, to a receiver $U$. An attacker controls the channel, so $U$ gets some $\tilde X$ that need not be what $P$ sent. Only $P$'s public key $pk$ reaches $U$ untouched, through another channel. *Infeasible* means: no efficient algorithm succeeds except with negligible probability.
 
 ## Black box 1: the hash function
 
@@ -59,14 +59,21 @@ $\mathsf{KeyGen}$ is randomized, written $(sk, pk) \leftarrow \mathsf{KeyGen}()$
 
 ## The chain
 
-**Signer.** $(sk, pk) \leftarrow \mathsf{KeyGen}()$ once; publish $pk$. For each file: $\sigma_i = \mathsf{Sign}(sk, H(X_i))$; publish $X_i$ and $\sigma_i$.
+**Signer.** $(sk, pk) \leftarrow \mathsf{KeyGen}()$ once; publish $pk$. Call the files $P$ signs with this key $X_1, \dots, X_k$. For each, compute $\sigma_i = \mathsf{Sign}(sk, H(X_i))$ and send $X_i$ with $\sigma_i$.
 
 **Receiver.** Receive $(\tilde X, \tilde\sigma)$; accept iff $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma) = \text{true}$.
 
-**Claim.** If $U$ accepts, then $\tilde X \in \{X_1, \dots, X_k\}$.
+**What a passing check tells the receiver.** $\tilde X$ is one of the files $P$ signed:
+
+$$
+\begin{gathered}
+\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma) = \text{true}\\
+\Longrightarrow\; \tilde X \in \{X_1, \dots, X_k\}.
+\end{gathered}
+$$
 
 **Proof.**
-1. $P$ signed only $H(X_1), \dots, H(X_k)$. Any other hash with a valid signature would be a forgery, ruled out by (S2). So $H(\tilde X) = H(X_i)$ for some $i$.
+1. Under $sk$, $P$ signed only $H(X_1), \dots, H(X_k)$. Any other hash with a valid signature would be a forgery, ruled out by (S2). So $H(\tilde X) = H(X_i)$ for some $i$.
 2. $\tilde X \neq X_i$ would be a collision, ruled out by (H2). So $\tilde X = X_i$. $\blacksquare$
 
 (S1) gives the converse: an untampered file is accepted. (H1) makes it cheap. Signing $H(X)$ rather than $X$ is what joins the two boxes: $\mathsf{Sign}$ sees a short string, and (H2) carries the guarantee back to the file.
