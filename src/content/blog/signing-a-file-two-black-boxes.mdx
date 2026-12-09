@@ -40,7 +40,15 @@ $$
 Messages are bit strings; in the chain below, $m = H(X) \in \{0,1\}^n$. In Ed25519, all three sets are fixed-length byte strings: $sk$ and $pk$ are 32 bytes, $\sigma$ is 64. What those bytes mean comes at the end.
 
 - **(S1) Correctness:** $\mathsf{Verify}\big(pk, m, \mathsf{Sign}(sk, m)\big) = \text{true}$ for every key pair and every $m$.
-- **(S2) Unforgeability:** an attacker gets $pk$ and signatures on messages $m_1, \dots, m_q$ of its choice. Producing $(m^*, \sigma^*)$ with $\mathsf{Verify}(pk, m^*, \sigma^*) = \text{true}$ and $m^* \notin \{m_1, \dots, m_q\}$ is infeasible.
+- **(S2) Unforgeability:** draw $(sk, pk) \leftarrow \mathsf{KeyGen}()$ and give the attacker $pk$. The attacker picks messages $m_1, \dots, m_q \in \{0,1\}^*$ one at a time, each possibly depending on the answers so far, and receives $\sigma_j = \mathsf{Sign}(sk, m_j)$ for each. It now holds $pk$ and the pairs
+  $$
+  (m_1, \sigma_1), \dots, (m_q, \sigma_q) \in \{0,1\}^* \times \Sigma.
+  $$
+  It wins if it outputs a new pair $(m^*, \sigma^*) \in \{0,1\}^* \times \Sigma$ with
+  $$
+  \mathsf{Verify}(pk, m^*, \sigma^*) = \text{true} \quad\text{and}\quad m^* \notin \{m_1, \dots, m_q\}.
+  $$
+  For every efficient attacker, winning is infeasible.
 
 (S2) is existential unforgeability under chosen-message attack ([Goldwasser, Micali and Rivest, 1988](https://doi.org/10.1137/0217017)). Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
 
