@@ -1,0 +1,112 @@
+---
+title: "Signing a File, From Two Black Boxes"
+pubDate: 2026-12-09T00:00:00.000Z
+tags:
+  - Security
+  - Math
+math: true
+description: "Why a valid signature proves a download is the file its publisher released, derived from two black boxes: a collision-resistant hash function and an unforgeable signature scheme. How they work is left out; only their properties are used."
+---
+
+## TL;DR
+To check that a downloaded file $\tilde X$ is a file the publisher released, two functions are enough, taken as black boxes with stated properties. A hash function $H$ is **collision resistant**, so $H(\tilde X) = H(X)$ means $\tilde X = X$. A signature scheme $(\mathsf{KeyGen}, \mathsf{Sign}, \mathsf{Verify})$ is **unforgeable**, so a valid signature on $h$ under the public key $pk$ means the holder of the private key $sk$ signed $h$. The publisher signs $H(X)$; the user checks $\mathsf{Verify}(pk, H(\tilde X), \tilde\sigma)$. If the check passes, $\tilde X$ is a file the publisher signed. The one thing taken on trust is $pk$.
+
+## The setting
+
+Files are bit strings, $X \in \{0,1\}^*$. A publisher $P$ releases files $X_1, \dots, X_k$. A user $U$ downloads one. Between them sits an attacker $A$ who controls the download: anything $U$ receives may have been replaced. We write $\tilde X$ for what $U$ receives, to keep in mind that it need not be what $P$ sent.
+
+One thing reaches $U$ untouched: $P$'s public key $pk$, obtained once, through a channel $A$ cannot change.
+
+"Infeasible" below means: no efficient algorithm (one running in time polynomial in the key or output length) succeeds except with negligible probability.
+
+## Black box 1: the hash function
+
+$$
+H : \{0,1\}^* \to \{0,1\}^n,
+$$
+
+for example [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) with $n = 256$.
+
+- **(H1) Easy to evaluate.** $H(X)$ is computed in time linear in the length of $X$.
+- **(H2) Collision resistant.** Finding $X \neq X'$ with $H(X) = H(X')$ is infeasible.
+
+$H$ is not injective, and cannot be: its domain is infinite and its range has $2^n$ elements, so collisions exist. (H2) says only that nobody can find one. For every pair of files anyone will ever compute,
+
+$$
+H(X) = H(X') \;\Longrightarrow\; X = X'.
+$$
+
+So for practical purposes $H$ is injective, and the $n$ bits $H(X)$ stand in for the file $X$ itself.
+
+## Black box 2: the signature scheme
+
+Three algorithms:
+
+$$
+\begin{aligned}
+\mathsf{KeyGen}() &\to (sk, pk) && \text{private key and public key, drawn at random},\\
+\mathsf{Sign}(sk, m) &\to \sigma && \text{signature on a message } m,\\
+\mathsf{Verify}(pk, m, \sigma) &\to \{\text{true}, \text{false}\}.
+\end{aligned}
+$$
+
+- **(S1) Correctness.** For every key pair $(sk, pk)$ from $\mathsf{KeyGen}$ and every message $m$:
+  $$
+  \mathsf{Verify}\big(pk, m, \mathsf{Sign}(sk, m)\big) = \text{true}.
+  $$
+- **(S2) Unforgeability.** Draw $(sk, pk) \leftarrow \mathsf{KeyGen}()$ and give $pk$ to an attacker $A$. $A$ may ask for signatures on messages $m_1, \dots, m_q$ of its choice, and then outputs a pair $(m^*, \sigma^*)$. $A$ wins if
+  $$
+  \mathsf{Verify}(pk, m^*, \sigma^*) = \text{true} \quad\text{and}\quad m^* \notin \{m_1, \dots, m_q\}.
+  $$
+  For every efficient $A$, winning is infeasible.
+
+This is existential unforgeability under chosen-message attack, defined by [Goldwasser, Micali and Rivest (1988)](https://doi.org/10.1137/0217017). In words: knowing $pk$, and even seeing signatures on messages of its own choosing, nobody without $sk$ produces a signature that verifies for a message the key holder never signed. Valid signatures under $pk$ exist only for messages the holder of $sk$ chose to sign.
+
+Intuitively, $sk \mapsto pk$ is easy to compute and hard to invert, and $\mathsf{Sign}$ uses $sk$ in a way that $\mathsf{Verify}$ can check using only $pk$.
+
+## The chain
+
+**Publisher, once.** $(sk, pk) \leftarrow \mathsf{KeyGen}()$. Keep $sk$, publish $pk$.
+
+**Publisher, per release $X_i$.** Compute $h_i = H(X_i)$ and $\sigma_i = \mathsf{Sign}(sk, h_i)$. Publish $X_i$ and $\sigma_i$.
+
+**User.** Receive $(\tilde X, \tilde\sigma)$, compute $\tilde h = H(\tilde X)$, and accept if and only if $\mathsf{Verify}(pk, \tilde h, \tilde\sigma) = \text{true}$.
+
+**Claim.** If $U$ accepts, then $\tilde X \in \{X_1, \dots, X_k\}$.
+
+**Proof.**
+
+1. $\mathsf{Verify}(pk, \tilde h, \tilde\sigma) = \text{true}$. The only messages $P$ signed are $h_1, \dots, h_k$. If $\tilde h \notin \{h_1, \dots, h_k\}$, then $(\tilde h, \tilde\sigma)$ would be a forgery, which (S2) rules out. So $\tilde h = h_i$ for some $i$.
+2. Then $H(\tilde X) = h_i = H(X_i)$. If $\tilde X \neq X_i$, the pair $(\tilde X, X_i)$ would be a collision, which (H2) rules out. So $\tilde X = X_i$. $\blacksquare$
+
+Conversely, if nothing was tampered with, $\tilde X = X_i$ and $\tilde\sigma = \sigma_i$, and (S1) says $U$ accepts. Each property has one job:
+
+| Property | Used for |
+| --- | --- |
+| (H1) | $P$ and $U$ can hash large files cheaply |
+| (H2) | equal hashes mean equal files (step 2) |
+| (S1) | an untampered download is accepted |
+| (S2) | a valid signature means $P$ signed that hash (step 1) |
+
+Signing $H(X)$ instead of $X$ is what lets the two boxes combine: $\mathsf{Sign}$ only ever sees a short string, and (H2) carries the guarantee from the hash back to the file.
+
+## What the chain does not give
+
+The claim is exactly as strong as its assumptions, and no stronger.
+
+- **The right $pk$.** Everything rests on $U$ holding $P$'s real public key. If $A$ can replace $pk$, it signs its own file with its own key and $U$ accepts. So $pk$ must come through a different channel than $X$. A checksum file next to the download, such as `SHA256SUMS`, uses $H$ alone and fails at exactly this point: $A$ replaces the file and the checksum together.
+- **The right file.** The claim says $\tilde X$ is *one of* $P$'s files, not the one $U$ wanted. An older release with a known vulnerability passes too. Binding the file name or version into what is signed closes that gap.
+- **A secret $sk$.** If $sk$ leaks, (S2) no longer applies, and anyone can sign.
+- **An honest $P$.** A signature says who released a file, not that the file is safe.
+
+## In minisign
+
+[minisign](https://jedisct1.github.io/minisign/) runs the three algorithms as three commands. `-G` writes `minisign.pub` and a password-protected secret key, `-Sm` writes the signature to `release.tar.gz.minisig`:
+
+```sh
+minisign -G                                  # KeyGen
+minisign -Sm release.tar.gz                  # Sign
+minisign -Vm release.tar.gz -p minisign.pub  # Verify
+```
+
+The signature scheme is [Ed25519](https://datatracker.ietf.org/doc/html/rfc8032), and the hash is [BLAKE2b-512](https://datatracker.ietf.org/doc/html/rfc7693) rather than SHA-256. Nothing in the chain depends on which: it uses only (H1), (H2), (S1) and (S2). Next to the signature, a `.minisig` file holds a trusted comment, by default with a timestamp and the file name, and that comment is signed as well. It is the binding of the file name that the second gap above asks for.
