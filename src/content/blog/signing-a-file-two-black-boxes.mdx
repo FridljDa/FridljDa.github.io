@@ -76,7 +76,7 @@ $$
 1. Under $sk$, $P$ signed only $H(X_1), \dots, H(X_k)$. Any other hash with a valid signature would be a forgery, ruled out by (S2). So $H(\tilde X) = H(X_i)$ for some $i$.
 2. $\tilde X \neq X_i$ would be a collision, ruled out by (H2). So $\tilde X = X_i$. $\blacksquare$
 
-(S1) gives the converse: an untampered file is accepted. (H1) makes it cheap. Signing $H(X)$ rather than $X$ is what joins the two boxes: $\mathsf{Sign}$ sees a short string, and (H2) carries the guarantee back to the file.
+(S1) gives the converse: an untampered file is accepted. (H1) makes it cheap. Signing $X$ directly would work too, without needing (H2). Hashing first means one streaming pass over the file and a short input for $\mathsf{Sign}$, at the price that a collision in $H$ breaks the whole chain.
 
 ## What it does not give
 
