@@ -31,22 +31,27 @@ Three sets, $\mathcal{SK}$ of secret keys, $\mathcal{PK}$ of public keys and $\S
 
 $$
 \begin{aligned}
-\mathsf{KeyGen} &: \;\to \mathcal{SK} \times \mathcal{PK} && \text{randomized: } (sk, pk) \leftarrow \mathsf{KeyGen}(),\\
-\mathsf{Sign} &: \mathcal{SK} \times \{0,1\}^* \to \Sigma, && (sk, m) \mapsto \sigma,\\
-\mathsf{Verify} &: \mathcal{PK} \times \{0,1\}^* \times \Sigma \to \{\text{true}, \text{false}\}.
+\mathsf{KeyGen} &: \;\to \mathcal{SK} \times \mathcal{PK},\\
+\mathsf{Sign} &: \mathcal{SK} \times \{0,1\}^* \to \Sigma,\\
+\mathsf{Verify} &: \mathcal{PK} \times \{0,1\}^* \times \Sigma\\
+&\quad\; \to \{\text{true}, \text{false}\}.
 \end{aligned}
 $$
 
-Messages are bit strings; in the chain below, $m = H(X) \in \{0,1\}^n$. In Ed25519, all three sets are fixed-length byte strings: $sk$ and $pk$ are 32 bytes, $\sigma$ is 64. What those bytes mean comes at the end.
+$\mathsf{KeyGen}$ is randomized, written $(sk, pk) \leftarrow \mathsf{KeyGen}()$. Messages are bit strings; in the chain below, $m = H(X) \in \{0,1\}^n$. In Ed25519, all three sets are fixed-length byte strings: $sk$ and $pk$ are 32 bytes, $\sigma$ is 64. What those bytes mean comes at the end.
 
 - **(S1) Correctness:** $\mathsf{Verify}\big(pk, m, \mathsf{Sign}(sk, m)\big) = \text{true}$ for every key pair and every $m$.
 - **(S2) Unforgeability:** draw $(sk, pk) \leftarrow \mathsf{KeyGen}()$ and give the attacker $pk$. The attacker picks messages $m_1, \dots, m_q \in \{0,1\}^*$ one at a time, each possibly depending on the answers so far, and receives $\sigma_j = \mathsf{Sign}(sk, m_j)$ for each. It now holds $pk$ and the pairs
   $$
-  (m_1, \sigma_1), \dots, (m_q, \sigma_q) \in \{0,1\}^* \times \Sigma.
+  (m_1, \sigma_1), \dots, (m_q, \sigma_q),
   $$
-  It wins if it outputs a new pair $(m^*, \sigma^*) \in \{0,1\}^* \times \Sigma$ with
+  each in $\{0,1\}^* \times \Sigma$.
+  It wins if it outputs a new pair $(m^*, \sigma^*) \in \{0,1\}^* \times \Sigma$ with both
   $$
-  \mathsf{Verify}(pk, m^*, \sigma^*) = \text{true} \quad\text{and}\quad m^* \notin \{m_1, \dots, m_q\}.
+  \begin{gathered}
+  \mathsf{Verify}(pk, m^*, \sigma^*) = \text{true},\\
+  m^* \notin \{m_1, \dots, m_q\}.
+  \end{gathered}
   $$
   For every efficient attacker, winning is infeasible.
 
@@ -115,8 +120,15 @@ Ed25519 is a Schnorr signature. Let $G : \{0,1\}^* \to \mathbb{Z}_\ell$ be a has
 
 $$
 \begin{aligned}
-\mathsf{Sign}:&\quad R = rB \text{ for a secret nonce } r,\quad c = G(R, A, m),\quad s = r + c\,a \bmod \ell,\quad \sigma = (R, s) \in \langle B \rangle \times \mathbb{Z}_\ell.\\
-\mathsf{Verify}:&\quad c = G(R, A, m),\quad \text{accept iff } sB = R + cA.
+&\mathsf{Sign}(sk, m):\\
+&\qquad r \in \mathbb{Z}_\ell \text{ a secret nonce},\\
+&\qquad R = rB,\\
+&\qquad c = G(R, A, m),\\
+&\qquad s = r + c\,a \bmod \ell,\\
+&\qquad \sigma = (R, s) \in \langle B \rangle \times \mathbb{Z}_\ell.\\[4pt]
+&\mathsf{Verify}(pk, m, \sigma):\\
+&\qquad c = G(R, A, m),\\
+&\qquad \text{accept iff } sB = R + cA.
 \end{aligned}
 $$
 
@@ -129,7 +141,10 @@ The check $sB = R + cA$ is an equation between points. Encoded, $R$ and $s$ take
 Two answers to different questions for the same $R$ give the key away:
 
 $$
-s_1 - s_2 = (c_1 - c_2)\,a \;\Longrightarrow\; a = \frac{s_1 - s_2}{c_1 - c_2} \bmod \ell.
+\begin{gathered}
+s_1 - s_2 = (c_1 - c_2)\,a\\
+\Longrightarrow\; a = \frac{s_1 - s_2}{c_1 - c_2} \bmod \ell.
+\end{gathered}
 $$
 
 That is the core of the security proof (the [forking lemma](https://doi.org/10.1007/s001450010003)): rerun a forger with the same $R$ and a new $c$, and its two forgeries yield $a$. So forging is as hard as the discrete logarithm.
