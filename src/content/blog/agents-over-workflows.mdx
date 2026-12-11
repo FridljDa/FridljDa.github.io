@@ -1,0 +1,37 @@
+---
+title: "Agents Over Workflows: The Sources"
+pubDate: 2026-12-11T00:00:00.000Z
+tags:
+  - AI
+  - Agents
+  - Architecture
+description: "The best write-ups on why an LLM system should give the model the decisions and keep the scaffolding thin, from Anthropic, Cognition, Microsoft Research, Shopify and others, sorted by the question each one answers."
+---
+
+## TL;DR
+Two questions get argued as one. Should code or the model decide the order of the steps? And should one agent do the work, or several? On both, the write-ups below point the same way: give the model the decisions and keep the scaffolding thin. Keep code in charge only where an action can't be undone, or where a request type is common and the model keeps getting it wrong.
+
+## Code or the model: who decides the order
+
+- **Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)** (Dec 2024) draws the line: a workflow runs the model through code paths fixed in advance, while an agent directs its own steps and tool use. It is the most cautious source here. It recommends the simplest thing that works and a workflow for well-defined tasks, and an agent where the task needs flexibility.
+- **Will Larson, [Building an internal agent](https://lethain.com/agents-coordinators/)** starts every workflow with the LLM in charge, and moves a path into code only once it has to.
+- **Microsoft Research, [Freehand](https://microsoft.github.io/FreeHand/)** gives a coding agent one bash tool, a prompt of about 200 words and no preset workflows, and reports that it beats harnesses with more scaffolding.
+
+## One agent or several
+
+| Who | Runtime design | What they report |
+| --- | --- | --- |
+| [Anthropic](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) (Oct 2026) | One loop, skills and tools loaded as needed | Agents split by team copy the org chart; a single loop often matched or beat them on quality, cost and latency |
+| [Cognition](https://cognition.com/blog/dont-build-multi-agents) (Jun 2025) | One agent | With subagents, decisions get dispersed and context isn't shared well enough |
+| [Shopify Sidekick](https://shopify.engineering/building-production-ready-agentic-systems) (Aug 2025) | One loop | The system prompt grew into conflicting special cases; they moved instructions into the tools |
+| [Sierra's MCP gateway](https://sierra.ai/blog/building-sierras-mcp-gateway-an-engineering-iceberg) | One gateway, many owners | A central team configuring every integration became the bottleneck; service owners took over |
+| [monday.com Sidekick](https://langchain.com/blog/building-monday-com-sidekick-why-capable-agents-need-more-than-just-tools) (Aug 2026) | One loop, then an orchestrator with subagents | Adding one tool broke unrelated workflows and testing became combinatorial; subagents gave clearer ownership |
+
+Almost all of these come from vendors or vendor-hosted blogs, and monday.com's disagrees with the rest. Tool selection depends heavily on the model, so your own evals on your model are better evidence than any of them.
+
+## Where code should stay in charge
+
+- **The action can't be undone.** Unlocking a flagged account is not something to leave to the model's choice of order. [Workflow or Agent](/post/workflow-vs-agent#next-time-make-the-agent-the-default) puts the line there, and at request types that are common and that the agent keeps getting wrong.
+- **Nothing checks the output.** Freehand's evidence comes from coding, where tests grade every attempt. A business process usually has no such test suite, so experts have to grade the replies instead: [The Missing Test Suite](/post/the-missing-test-suite).
+
+How this played out on a customer support automation is in [Workflow or Agent](/post/workflow-vs-agent). How several teams can build one agent without splitting it along the org chart is in [One Agent, Many Teams](/post/one-agent-many-teams).
