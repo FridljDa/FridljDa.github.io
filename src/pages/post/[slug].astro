@@ -29,7 +29,7 @@ if (!post) {
 }
 
 const { Content } = await render(post);
-// Slides from a talk on the post, if there was one: the header links their PDF.
+// Slides from a talk on the post, if there was one: the header links them.
 const deck = await getEntry('presentation', post.id);
 const postMarkdown = await getBlogPostRawMarkdown(post);
 
@@ -122,8 +122,8 @@ const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.rep
             {deck && (
               <>
                 <span class="mx-2">{METADATA_SEPARATOR}</span>
-                <a href={`/post/${slug}/presentation.pdf`} class="underline hover:text-heading">
-                  Slides from a talk on this post (PDF)
+                <a href={`/post/${slug}/presentation`} class="underline hover:text-heading">
+                  Slides from a talk on this post
                 </a>
               </>
             )}

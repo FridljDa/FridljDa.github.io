@@ -1,13 +1,11 @@
 # Slides for a talk on a blog post
 
 `<slug>.mdx` in this directory, where `<slug>` is the blog post's filename
-without extension. How to run and print a deck is in `README.md` here:
+without extension. How to run a deck is in `README.md` here:
 `/post/<slug>/presentation` is the live deck (reveal.js, S for the speaker
-view), `?print` shows every slide complete and `?print&notes` each with its
-speaker notes. `npm run presentation:pdf` (dev server running) prints both to
-`<slug>.pdf` (one 1280×720 page per slide) and `<slug>-notes.pdf` (A4, slide
-and notes) next to the source. Commit the PDFs with the change that made them:
-the post's header links `<slug>.pdf`, served at `/post/<slug>/presentation.pdf`.
+view), and the post's header links it. `?print` shows every slide complete,
+`?print&notes` each with its speaker notes. There are no PDFs: the live deck
+is what the post links.
 
 ```mdx
 ---
@@ -34,7 +32,7 @@ line or two, no title) and `title` (the opening slide). See
 
 A slide builds up one step per click: `<Slide build>` shows its list items one
 at a time, and any other element waits for its click with `class="fragment"`.
-The print view and the PDFs show every slide complete. Build where the
+The print view shows every slide complete. Build where the
 argument has steps (a list of points, one screenshot after another), not on
 every slide.
 
@@ -56,16 +54,33 @@ decided early, is a talk of its own, and is taken as fixed.
 
 ## Slides
 
-- **The post's figures, not new ones.** Import the drawn figures (`SystemMap`,
-  `PipelineFigure`, ...) so they print as vectors; use the mockups' light PNGs
-  as plain Markdown images. An animation shows its last frame, the PNG under
-  `/images/blog/animations/`.
-- **Short lines on the slide, the argument in the notes.** A slide title says
-  the point, not the topic: "Every question mark is a decision only the
-  experts can make", not "The grid".
+A slide is read by people who look up for a few seconds and then look away.
+Each one makes one point, in its title, and shows the evidence for it, as a
+figure where one can carry it (the assertion–evidence structure). Some text
+stays, so whoever looked away can catch up: the title, and at most two or
+three short lines.
+
+- **Title: the point, as a sentence.** "Every question mark is a decision only
+  the experts can make", not "The grid".
+- **Lean text.** Review every line for words to drop without losing what it
+  means: "Every real ticket gets a draft. None is sent." Lines say what the
+  figure doesn't; the argument goes in the notes.
+- **A visual wherever one carries the point.** Use the post's drawn figures
+  first (`SystemMap`, `PipelineFigure`, ...), imported so they stay vectors,
+  and the mockups' light PNGs as plain Markdown images. An animation shows
+  its last frame, the PNG under `/images/blog/animations/`. Where a slide
+  needs a visual the post lacks (a list of conditions, a concept), draw it
+  for the deck in the post's style, with the icons and palette of
+  `src/remotion/shared.tsx`: The Missing Test Suite's are in
+  `src/components/TestSuiteSlideFigures.tsx`. A slide of bullets alone is a
+  slide still waiting for its visual.
+- **Other people's work as screenshots of it**, not of your own posts: a
+  `.collage` of tilted, overlapping screenshots, one per click, shows a
+  growing body of sources. Take them in the browser and keep the page's top:
+  site, title, author or date. Link each to its source.
 - **The running example is said to be invented**, on the slide where it first
   appears (see the root `AGENTS.md`). The notes describe the project in
   generic terms, like the post.
 - **No occasion.** Like posts, a deck never names who it is for or why it was
   given, in the slides, the notes or the file name.
-- **Links on the words**, as in posts; they stay clickable in the PDF.
+- **Links on the words**, as in posts.

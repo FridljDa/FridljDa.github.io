@@ -7,8 +7,8 @@
  *
  * - No query: the live deck, run by reveal.js. Arrow keys to move, S for the
  *   speaker view with notes and a timer, F for fullscreen.
- * - ?print: every slide on one page, for printing; with &notes, each slide
- *   with its speaker notes on an A4 page. `npm run presentation:pdf` prints both.
+ * - ?print: every slide complete, one after another, for reading or
+ *   printing; with &notes, each slide with its speaker notes (A4 when printed).
  *
  * Unlisted and noindex, like the LinkedIn copy.
  */
@@ -28,7 +28,6 @@ const { Content } = await render(deck);
 const postUrl = `${SITE.url}/post/${post.id}`;
 const print = Astro.url.searchParams.has('print');
 const notes = print && Astro.url.searchParams.has('notes');
-const pdfUrl = `/post/${post.id}/presentation.pdf`;
 ---
 
 <!doctype html>
@@ -48,7 +47,6 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
             Slides for <a href={postUrl}>{post.data.title}</a>, about {deck.data.minutes} minutes without questions.
             {notes ? <a href="?print">Hide speaker notes</a> : <a href="?print&notes">Show speaker notes</a>}
             <a href="?">Present</a>
-            <a href={pdfUrl}>PDF</a>
           </div>
           <main>
             <Content />
@@ -210,7 +208,7 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
       }
       /* The drawn figures size their SVG to the column's width; on a slide the
          height is what runs out, so they size to that instead. */
-      .slide figure svg:not(svg svg) {
+      .slide figure:not(.slide-figure) svg:not(svg svg) {
         width: auto !important;
         max-width: 100%;
         max-height: 100%;
@@ -236,30 +234,47 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
         min-height: 0;
       }
 
-      /* A row of screenshots, each with a label below; a line under the row. */
-      .slide .shots {
+      /* Screenshots of other people's posts, tilted and overlapping: a pile of
+         evidence that grows by one per click. Each .shot gets its place inline. */
+      .slide .collage {
+        position: relative;
         flex: 1;
         min-height: 0;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 32px;
-        align-content: center;
-        align-items: start;
       }
-      .slide .shots a {
-        display: block;
+      .slide .collage .shot {
+        position: absolute;
+        width: 430px;
+        overflow: hidden;
+        border: 1px solid var(--lv-edge);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 14px 36px rgb(15 23 42 / 0.22);
+      }
+      .slide .collage .bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 12px;
+        background: #f1f5f9;
+        border-bottom: 1px solid var(--lv-edge);
+        font-size: 14px;
         color: var(--lv-muted);
-        text-decoration: none;
-        font-size: 20px;
-        text-align: center;
       }
-      .slide .shots img {
+      .slide .collage .bar i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--lv-edge);
+      }
+      .slide .collage .bar span {
+        margin-left: 8px;
+      }
+      .slide .collage img {
+        display: block;
         width: 100%;
         max-height: none;
-        margin-bottom: 12px;
-        border: 1px solid var(--lv-edge);
-        border-radius: 8px;
-        box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+        margin: 0;
       }
       .slide .line {
         margin: 0;
@@ -268,9 +283,61 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
         text-align: center;
       }
 
-      .split .body {
+      /* Figures drawn for the slides only (TestSuiteSlideFigures.tsx). */
+      .slide .slide-figure {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .slide .slide-figure > svg {
+        max-width: 960px;
+      }
+      .slide ul.tiles {
+        list-style: none;
+        margin: 0;
+        padding: 12px 0 28px;
+        width: 100%;
+        height: 100%;
         display: grid;
         grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 28px 32px;
+      }
+      .slide ul.tiles li {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin: 0;
+        padding: 22px 26px;
+        border: 1px solid var(--lv-edge);
+        border-radius: 16px;
+        background: var(--lv-node-bg);
+      }
+      .slide ul.tiles svg {
+        flex: none;
+        width: 210px;
+        height: auto;
+      }
+      .slide ul.tiles strong {
+        display: block;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+      .slide ul.tiles span {
+        display: block;
+        margin-top: 8px;
+        font-size: 22px;
+        line-height: 1.35;
+        color: var(--lv-muted);
+      }
+      .slide ul.tiles.elsewhere li {
+        background: var(--lv-surface);
+      }
+
+      /* Two short lines beside a figure: the figure gets the room. */
+      .split .body {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
         gap: 56px;
         align-items: center;
       }
@@ -368,7 +435,7 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
         transition: opacity 0.25s ease;
       }
 
-      /* Speaker notes under each slide, on screen and in the notes PDF. */
+      /* Speaker notes under each slide, on screen and when printed. */
       .with-notes .page {
         background: #fff;
         padding: 24px;
@@ -401,7 +468,7 @@ const pdfUrl = `/post/${post.id}/presentation.pdf`;
         }
       }
 
-      /* The notes PDF: A4 portrait, the slide shrunk to the page's width and its notes below. */
+      /* Printed with notes: A4 portrait, the slide shrunk to the page's width and its notes below. */
       @page notes {
         size: A4 portrait;
         margin: 14mm;

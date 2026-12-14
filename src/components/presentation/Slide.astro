@@ -3,7 +3,7 @@
  * One slide of a presentation (src/content/reposts/presentation/), 1280×720.
  *
  * The slot is the slide; a <Notes> element inside it holds what I say over
- * it, which the slides PDF leaves out and the notes PDF prints below the slide.
+ * it, shown in the speaker view and, with ?print&notes, below the slide.
  *
  * Layouts:
  * - `figure` (default): the title, then one figure filling the rest.
@@ -13,7 +13,7 @@
  *
  * `build`: in the live deck, the slide's list items come up one at a time.
  * Anything else that should wait for a click takes `class="fragment"`. The
- * print view and the PDFs show every slide complete.
+ * print view shows every slide complete.
  */
 interface Props {
   title?: string;

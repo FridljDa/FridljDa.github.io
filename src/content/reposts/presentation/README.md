@@ -1,8 +1,8 @@
 # Presenting the slides
 
 Each `<slug>.mdx` here is the deck for a talk on the blog post `<slug>`. The
-site serves it as a live slide deck (run by [reveal.js](https://revealjs.com/)),
-as a printable page, and as a PDF that the post links in its header.
+site serves it as a live slide deck, run by [reveal.js](https://revealjs.com/),
+and the post links it in its header.
 
 ## Start the slides on your laptop
 
@@ -39,15 +39,12 @@ frontmatter) over the slides.
 The URL keeps the slide you're on (`…/presentation#/5`), so a reload stays
 there.
 
-## Print view and PDFs
+## Reading or printing the notes
 
 - `/post/<slug>/presentation?print`: every slide complete, one after another.
-- `/post/<slug>/presentation?print&notes`: each slide with its speaker notes.
-
-With the dev server running, `npm run presentation:pdf` prints both to
-`<slug>.pdf` and `<slug>-notes.pdf` in this directory. Commit them: the post
-links `<slug>.pdf` at `/post/<slug>/presentation.pdf`. If Playwright can't find
-its browser, point `CHROMIUM_PATH` at a Chromium or Chrome binary.
+- `/post/<slug>/presentation?print&notes`: each slide with its speaker notes,
+  for rehearsing. Print it from the browser for a paper copy (A4, a slide and
+  its notes per page).
 
 ## Writing a deck
 
