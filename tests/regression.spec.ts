@@ -359,6 +359,25 @@ test.describe('Regression Tests', () => {
     expect(headers['cache-control']).toContain('must-revalidate');
   });
 
+  test('slides may be framed by the site only, for the speaker view, and their PDF is served', async ({ request }) => {
+    const projectName = test.info().project.name;
+    test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');
+
+    const slides = await request.get('/post/the-missing-test-suite/presentation');
+    expect(slides.status()).toBe(200);
+    expect(slides.headers()['content-security-policy']).toBe("frame-ancestors 'self'");
+
+    const post = await request.get('/post/the-missing-test-suite');
+    expect(post.headers()['content-security-policy']).toBe("frame-ancestors 'none'");
+
+    const pdf = await request.get('/post/the-missing-test-suite/presentation.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toBe('application/pdf');
+
+    const noDeck = await request.get('/post/workflow-vs-agent/presentation.pdf');
+    expect(noDeck.status()).toBe(404);
+  });
+
   test('should preserve immutable cache headers on fingerprinted assets', async ({ request }) => {
     const projectName = test.info().project.name;
     test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');

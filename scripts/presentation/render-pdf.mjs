@@ -1,5 +1,5 @@
 /**
- * Prints the slides of a talk (/post/<slug>/presentation) to PDF: the slides,
+ * Prints the slides of a talk (/post/<slug>/presentation?print) to PDF: the slides,
  * one 1280×720 page each, and a notes version with each slide and its speaker
  * notes on an A4 page.
  *
@@ -37,8 +37,8 @@ async function main() {
     });
     for (const slug of slugs) {
       for (const [query, suffix] of [
-        ['', ''],
-        ['?notes', '-notes'],
+        ['?print', ''],
+        ['?print&notes', '-notes'],
       ]) {
         const url = new URL(`/post/${slug}/presentation${query}`, base).href;
         const response = await page.goto(url, { waitUntil: 'networkidle' });

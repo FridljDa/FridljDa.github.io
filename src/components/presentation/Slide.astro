@@ -10,16 +10,21 @@
  * - `split`: text on the left, a figure on the right; the figure is the last child.
  * - `statement`: one big line or two, centred, no title bar.
  * - `title`: the opening slide.
+ *
+ * `build`: in the live deck, the slide's list items come up one at a time.
+ * Anything else that should wait for a click takes `class="fragment"`. The
+ * print view and the PDFs show every slide complete.
  */
 interface Props {
   title?: string;
   layout?: 'figure' | 'split' | 'statement' | 'title';
+  build?: boolean;
 }
 
-const { title, layout = 'figure' } = Astro.props;
+const { title, layout = 'figure', build = false } = Astro.props;
 ---
 
-<section class="page">
+<section class="page" data-build={build ? '' : undefined}>
   <div class:list={['slide', layout]}>
     {title && <h2>{title}</h2>}
     <div class="body">

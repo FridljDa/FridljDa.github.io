@@ -1,11 +1,14 @@
 ---
 /**
- * The slides for a talk on a blog post, for printing to PDF.
+ * The slides for a talk on a blog post.
  *
  * Only posts with src/content/reposts/presentation/<slug>.mdx have one; the
- * rest are a 404. Each <Slide> is a 1280×720 page. Print the page to get the
- * slides; add ?notes to get each slide with its speaker notes on an A4 page.
- * `npm run presentation:pdf` does both.
+ * rest are a 404. Each <Slide> is a 1280×720 slide.
+ *
+ * - No query: the live deck, run by reveal.js. Arrow keys to move, S for the
+ *   speaker view with notes and a timer, F for fullscreen.
+ * - ?print: every slide on one page, for printing; with &notes, each slide
+ *   with its speaker notes on an A4 page. `npm run presentation:pdf` prints both.
  *
  * Unlisted and noindex, like the LinkedIn copy.
  */
@@ -23,7 +26,9 @@ if (!post || !deck) {
 
 const { Content } = await render(deck);
 const postUrl = `${SITE.url}/post/${post.id}`;
-const notes = Astro.url.searchParams.has('notes');
+const print = Astro.url.searchParams.has('print');
+const notes = print && Astro.url.searchParams.has('notes');
+const pdfUrl = `/post/${post.id}/presentation.pdf`;
 ---
 
 <!doctype html>
@@ -35,21 +40,65 @@ const notes = Astro.url.searchParams.has('notes');
     <link rel="canonical" href={postUrl} />
     <title>{post.data.title} (slides)</title>
   </head>
-  <body class:list={['lv-theme', { 'with-notes': notes }]}>
-    <div class="toolbar">
-      Slides for <a href={postUrl}>{post.data.title}</a>, about {deck.data.minutes} minutes without questions.
-      {notes ? <a href="?">Hide speaker notes</a> : <a href="?notes">Show speaker notes</a>}
-      Print the page, or run <code>npm run presentation:pdf</code>, for the PDF.
-    </div>
-    <main>
-      <Content />
-    </main>
+  <body class:list={['lv-theme', print ? 'print' : 'live', { 'with-notes': notes }]}>
+    {
+      print ? (
+        <>
+          <div class="toolbar">
+            Slides for <a href={postUrl}>{post.data.title}</a>, about {deck.data.minutes} minutes without questions.
+            {notes ? <a href="?print">Hide speaker notes</a> : <a href="?print&notes">Show speaker notes</a>}
+            <a href="?">Present</a>
+            <a href={pdfUrl}>PDF</a>
+          </div>
+          <main>
+            <Content />
+          </main>
+        </>
+      ) : (
+        <div class="reveal" data-minutes={deck.data.minutes}>
+          <div class="slides">
+            <Content />
+          </div>
+        </div>
+      )
+    }
 
     <script>
-      // The notes are written inside their slide; move each below it.
-      for (const page of document.querySelectorAll('.page')) {
-        const out = page.querySelector('.notes-out')!;
-        for (const notes of page.querySelectorAll('.slide .notes')) out.append(notes);
+      const live = document.querySelector<HTMLElement>('.reveal');
+      if (live) {
+        // A slide with `build` shows its list items one at a time.
+        for (const item of live.querySelectorAll('section[data-build] .body li')) {
+          item.classList.add('fragment');
+        }
+        const [{ default: Reveal }, { default: RevealNotes }] = await Promise.all([
+          import('reveal.js'),
+          import('reveal.js/plugin/notes'),
+          import('reveal.js/reveal.css'),
+        ]);
+        const deck = new Reveal(live, {
+          width: 1280,
+          height: 720,
+          margin: 0.02,
+          center: false,
+          hash: true,
+          controls: true,
+          controlsTutorial: false,
+          progress: true,
+          slideNumber: 'c/t',
+          transition: 'fade',
+          transitionSpeed: 'fast',
+          backgroundTransition: 'none',
+          // The speaker view's pacing: the talk's length spread over the slides.
+          totalTime: Number(live.dataset.minutes) * 60,
+          plugins: [RevealNotes],
+        });
+        await deck.initialize();
+      } else {
+        // The notes are written inside their slide; move each below it.
+        for (const page of document.querySelectorAll('.page')) {
+          const out = page.querySelector('.notes-out')!;
+          for (const notes of page.querySelectorAll('.slide .notes')) out.append(notes);
+        }
       }
     </script>
 
@@ -65,10 +114,12 @@ const notes = Astro.url.searchParams.has('notes');
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      body {
+      body.print {
         margin: 0;
         padding: 0 1rem 4rem;
         background: #e5e7eb;
+      }
+      body {
         color: var(--lv-text);
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif;
       }
@@ -185,6 +236,38 @@ const notes = Astro.url.searchParams.has('notes');
         min-height: 0;
       }
 
+      /* A row of screenshots, each with a label below; a line under the row. */
+      .slide .shots {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        align-content: center;
+        align-items: start;
+      }
+      .slide .shots a {
+        display: block;
+        color: var(--lv-muted);
+        text-decoration: none;
+        font-size: 20px;
+        text-align: center;
+      }
+      .slide .shots img {
+        width: 100%;
+        max-height: none;
+        margin-bottom: 12px;
+        border: 1px solid var(--lv-edge);
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+      }
+      .slide .line {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 600;
+        text-align: center;
+      }
+
       .split .body {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -244,6 +327,47 @@ const notes = Astro.url.searchParams.has('notes');
         display: none;
       }
 
+      /* The live deck: reveal.js scales each 1280×720 slide to the window.
+         reveal.js loads its CSS after this, so these rules start at body.live. */
+      body.live {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #1f2937;
+      }
+      body.live .reveal {
+        height: 100vh;
+      }
+      body.live .reveal .slides {
+        text-align: left;
+      }
+      body.live .reveal .slides > section.page {
+        width: 1280px;
+        height: 720px;
+        margin: 0;
+        padding: 0;
+      }
+      body.live .reveal .controls {
+        color: var(--lv-muted);
+      }
+      body.live .reveal .progress {
+        height: 4px;
+        color: var(--lv-added);
+        background: transparent;
+      }
+      body.live .reveal .slide-number {
+        background: none;
+        color: var(--lv-muted);
+        font-family: inherit;
+        font-size: 13px;
+      }
+      body.live .reveal .slide-number a {
+        color: inherit;
+      }
+      body.live .reveal .fragment {
+        transition: opacity 0.25s ease;
+      }
+
       /* Speaker notes under each slide, on screen and in the notes PDF. */
       .with-notes .page {
         background: #fff;
@@ -261,7 +385,7 @@ const notes = Astro.url.searchParams.has('notes');
       }
 
       @media print {
-        body {
+        body.print {
           padding: 0;
           background: none;
         }

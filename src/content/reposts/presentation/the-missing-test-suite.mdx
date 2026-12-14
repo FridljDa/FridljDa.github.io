@@ -5,8 +5,10 @@ minutes: 20
 import Slide from '../../../components/presentation/Slide.astro';
 import Notes from '../../../components/presentation/Notes.astro';
 import SystemMap from '../../../components/SystemMap.astro';
-import ShadowTimeline from '../../../components/ShadowTimeline.astro';
 import PipelineFigure from '../../../components/PipelineFigure.astro';
+
+{/* The second slide names TNG on the owner's request: the talk was given
+    there, and many people there are building dark factories. */}
 
 <Slide layout="title">
 <div>
@@ -16,7 +18,7 @@ Where the bottleneck goes when code is cheap
 
 Daniel Fridljand · [danielfridljand.de](https://danielfridljand.de/post/the-missing-test-suite)
 
-TNG Technology Consulting<br />4 December 2026
+TNG Technology Consulting<br />18 December 2026
 </div>
 
 ![](/images/blog/the-missing-test-suite/featured.png)
@@ -24,48 +26,43 @@ TNG Technology Consulting<br />4 December 2026
 <Notes>
 - About 20 minutes, then discussion.
 - A project I took from discovery to a live shadow deployment: an LLM automation for first-level customer support.
-- Not a talk about prompts or models. A talk about where the time went, and about the part that ran like a software factory: a coding agent and CI turning each decision into a branch, an eval case and a green build overnight.
+- Not a talk about prompts or models. A talk about the part that ran like a software factory: a coding agent and CI turning each piece of feedback into a branch, an eval case and a green build overnight. And about why that worked here.
 </Notes>
 </Slide>
 
 <Slide layout="statement">
-Early in the project, we had to decide: workflow or agent?
+Many of us at TNG are building dark factories right now.
 
-<p class="small">Worth a talk of its own: [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).<br />Today we take it as fixed: we built a workflow.</p>
+<p class="small">A [dark factory](https://simonwillison.net/2026/Jan/28/the-five-levels/): a spec goes in, tested software comes out, and nobody writes or reads the code.<br />This talk: one loop like that, the conditions it needed, and why most projects don't meet them.</p>
 
 <Notes>
-- Early in the project, we had to decide how much of the work the model does and how much code does: one agent holding every tool, or a workflow where code decides the order of operations.
-- That decision is worth a separate presentation, and there is a post on it.
-- In this talk we take it as fixed that we decided on the workflow. Everything that follows, the loop and the overnight fixes, runs on top of that workflow.
+- Well timed: several teams here are working on dark factories, so this is one data point from a real project.
+- The term is from Dan Shapiro's five levels of AI coding, after the lights-out factories where robots work in the dark. Level 5: a black box that turns specs into software.
+- What I built is close to that for one part of the system: an expert's comment goes in, a tested fix comes out the next morning, and I didn't write the code.
+- Where I'm going: what it looked like, how it worked step by step, and then, at the end, why it worked in this project and why I think it wouldn't in most.
 </Notes>
 </Slide>
 
-<Slide layout="statement">
-Code is cheap now.<br />So what becomes the bottleneck?
+<Slide title="Today I would start with an agent, not a workflow">
+<div class="shots">
+<a class="fragment" href="https://danielfridljand.de/post/workflow-vs-agent"><img src="/images/blog/the-missing-test-suite/presentation/workflow-vs-agent.png" alt="Screenshot of the post Workflow or Agent: Where the Decisions Live." /><span>Workflow or Agent</span></a>
+<a class="fragment" href="https://danielfridljand.de/post/one-agent-many-teams"><img src="/images/blog/the-missing-test-suite/presentation/one-agent-many-teams.png" alt="Screenshot of the post One Agent, Many Teams: Fold the Subagents, Not the Teams." /><span>One Agent, Many Teams</span></a>
+<a class="fragment" href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop"><img src="/images/blog/the-missing-test-suite/presentation/anthropic-fold-subagents.png" alt="Screenshot of Anthropic's article Building agents: When to fold subagents into your main agent loop." /><span>Anthropic, October 2026</span></a>
+</div>
 
-<p class="small">On a support automation I built: the experts who could tell whether a reply was right.</p>
+<p class="fragment line">We built a workflow. For this talk, take it as given.</p>
 
 <Notes>
-- The question hanging over coding agents: once code is cheap, what is slow?
-- My answer, from one project: the people who know the business. Not because they are slow, but because they are the only check the system has.
-- The rest of the talk: why that is, the loop we built around it, and what I would do differently.
+- The project: code decides the order of operations, the model reads the message. We chose that early, mostly because stakeholders wanted their templates, and it guaranteed a security check before any unlock.
+- With today's models I wouldn't. My own posts argue for starting with one agent and moving a request type into code only once it is common and the agent gets it wrong, or its action can't be undone. Will Larson's [Building an internal agent](https://lethain.com/agents-coordinators/) and Anthropic's article make the same case; Microsoft's [Freehand](https://microsoft.github.io/FreeHand/) goes furthest for coding agents.
+- So part of what follows, the intent tree and a new branch per fix, would look different with an agent: the feedback would go into its prompt, examples and skills instead.
+- The rest, experts grading and fixes shipping overnight, holds either way. Take the workflow as fixed for now.
 </Notes>
 </Slide>
 
-<Slide title="Why coding agents work">
-1. **Software is familiar.** Syntax, idioms and libraries are patterns the model has seen countless times in training.
-2. **Every attempt gets a verdict.** Tests, linters and error messages tell the agent whether it worked, so the [agentic loop](https://www.deeplearning.ai/the-batch/issue-359) runs without a human in it.
-
-<Notes>
-- Two reasons, and the second is the one that matters for this talk.
-- The agent tries, the test suite answers, the agent tries again. Nobody has to read the code for the loop to make progress.
-- Ask the room: how many of you let an agent run against a test suite unattended? That is the free verdict.
-</Notes>
-</Slide>
-
-<Slide title="A reply to a customer has no test suite" layout="split">
+<Slide title="A dark factory runs on verdicts. A reply to a customer gets none." layout="split" build>
 <div>
-- Code: the verdict comes **on every attempt**, for free.
+- Code: tests and linters give a verdict **on every attempt**, for free.
 - A reply: the verdict comes **when an expert reads it**.
 - The model hasn't seen your escalation rules or your customers' records either.
 </div>
@@ -73,10 +70,9 @@ Code is cheap now.<br />So what becomes the bottleneck?
 ![Code gets a verdict from tests and linters on every attempt; a support agent's reply has no test suite and gets a verdict only when an expert reads it.](/images/blog/the-missing-test-suite/linkedin/verdict.png)
 
 <Notes>
-- Neither condition holds for a business process.
-- Records: a read tool, an endpoint the system can call, solves that.
-- Rules: a read tool would cover them too, if anyone had written them down. Usually nobody has; they live in the heads of the people who handle the tickets.
-- So the only check on a reply is a person who knows the business reading it. That is the missing test suite, and it is where the effort belongs.
+- Why coding agents work: software is familiar to the model, and every attempt gets a verdict. The agent tries, the test suite answers, the agent tries again; nobody has to read the code for the [agentic loop](https://www.deeplearning.ai/the-batch/issue-359) to make progress.
+- Neither holds for a business process. Records: a read tool, an endpoint the system can call, solves that. Rules: usually nobody has written them down; they live in the heads of the people who handle the tickets.
+- So the only check on a reply is a person who knows the business reading it. That is the missing test suite.
 </Notes>
 </Slide>
 
@@ -88,7 +84,19 @@ Code is cheap now.<br />So what becomes the bottleneck?
 <Notes>
 - Say it out loud: the bank, Alex and the account are invented. The project is a real customer support automation.
 - First-level support: the messages that come in before anyone specialised looks at them.
-- A locked account is the commonest kind of request, and simple on the surface. Keep Alex in mind; we follow this ticket through the whole loop.
+- A locked account is the commonest kind of request, and simple on the surface. We follow this ticket through the whole loop.
+</Notes>
+</Slide>
+
+<Slide title="The result: a draft for every ticket, a fix by the next morning">
+<SystemMap preset="overview" />
+
+<Notes>
+- The finished system first, then how each part works.
+- Customers write in, the support agent drafts a reply, the draft lands in a review tool. Shadow deployment: nothing is sent automatically.
+- The numbers are the loop: 1 experts grade, 2 I specify the fix, 3 a coding agent implements it overnight, 4 evals and CI check it.
+- Steps 3 and 4 are the factory part: nobody writes or reads that code by hand.
+- Bottom right: endpoints, built by the client's IT. Each new kind of answer needed one; IT worked from an OpenAPI spec I committed and usually delivered within a day.
 </Notes>
 </Slide>
 
@@ -97,47 +105,34 @@ Code is cheap now.<br />So what becomes the bottleneck?
 
 <Notes>
 - The workflow's structure, briefly, because it is what the coding agent changes every night. More in [Architecture of a First-Level Support Automation](https://danielfridljand.de/post/first-level-support-automation).
-- A rooted DAG of intents, mostly two levels deep. One narrow LLM call picks the parent, a second picks the child.
-- Every parent has an explicit "Other": coverage gaps land somewhere visible.
-- Alex goes Account access → Account locked. Then code decides: look the customer up, check the flag, send the unlock link or escalate to security. The model reads; code decides the order.
-- What matters here: the business logic lives in code, in small, separate places, so most expert feedback becomes a change in one place: a new intent or a new branch. That is what makes a fix cheap to specify and safe to hand to a coding agent.
+- A rooted DAG of intents, mostly two levels deep. One narrow LLM call picks the parent, a second picks the child. Every parent has an explicit "Other": coverage gaps land somewhere visible.
+- Alex goes Account access → Account locked. Then code decides: look the customer up, check the flag, send the unlock link or escalate to security.
+- What matters here: the business logic lives in small, separate places, so most expert feedback becomes a change in one place. That is what makes a fix cheap to specify and safe to hand to a coding agent.
 </Notes>
 </Slide>
 
-<Slide title="The whole system">
-<SystemMap preset="overview" />
-
-<Notes>
-- The map for the rest of the talk; each section highlights its part.
-- Customers write in, the support agent drafts a reply, the draft lands in a review tool.
-- The numbers are the loop: 1 experts grade, 2 I specify the fix, 3 a coding agent implements it overnight, 4 evals and CI check it.
-- Bottom right: endpoints, built by the client's IT. Each new kind of answer needed one; IT worked from an OpenAPI spec I committed and usually delivered within a day.
-</Notes>
-</Slide>
-
-<Slide title="Step 1: experts grade" layout="split">
+<Slide title="Step 1: experts grade" layout="split" build>
 <div>
 - The customer's message and the proposed reply, nothing else.
-- Shadow deployment: a draft for every real ticket, none sent.
+- A draft for every real ticket, none sent.
 - Graded when the expert picks up the ticket anyway.
-- An approved draft is a reply they don't have to write.
 </div>
 
 ![Mocked-up review screen: the customer's locked-account message and the proposed reply, which asks for the email address on the account.](/images/blog/the-missing-test-suite/review-screen-reply.png)
 
 <Notes>
-- The system drafted a reply to every real ticket; nothing was sent automatically. The experts were the support staff who answered those tickets anyway: happy with the draft, they paste it in; not happy, they write their own.
+- The experts were the support staff who answered those tickets anyway: happy with the draft, they paste it in; not happy, they write their own. An approved draft is a reply they don't have to write.
 - A mockup, with the invented example.
 - Before the tree had an Account locked intent, Alex's message landed in "Other", and the fallback agent wrote this: it asks Alex for the email address on the account.
 - Ask the room: what's wrong with it? (We already have the account number.)
 </Notes>
 </Slide>
 
-<Slide title="One rejection, two rules nobody had written down" layout="split">
+<Slide title="One rejection, two rules nobody had written down" layout="split" build>
 <div>
 - **Never ask for what we can find.**
 - **Locked accounts get the unlock link, or go to security if flagged.**
-- Grading is the check a coding agent gets from its tests, and how the rules get written down.
+- Grading is the check a coding agent gets from its tests.
 </div>
 
 ![The same review screen, graded: verdict Reject, reason Wrong process, and the reviewer's comment.](/images/blog/the-missing-test-suite/review-screen-graded.png)
@@ -145,22 +140,21 @@ Code is cheap now.<br />So what becomes the bottleneck?
 <Notes>
 - Verdict: reject. Reason: wrong process. And a comment.
 - The people who know a business can rarely write its rules down in advance. Shown a draft, they see at a glance what is wrong with it.
-- One bad reply brought out two rules. That is the best ratio you will get: you can't interview your way to these.
-- So grading does two jobs at once.
+- One bad reply brought out two rules. You can't interview your way to these.
+- So grading does two jobs at once: it is the verdict, and it is how the rules get written down.
 </Notes>
 </Slide>
 
-<Slide title="Step 2: I specify the fix" layout="split">
+<Slide title="Step 2: I specify the fix" layout="split" build>
 <div>
-- In one sitting, for a batch of feedback.
-- A plan for the coding agent next to the expert's comment: where the fix goes, what it does.
-- Follow-up questions go in the tool, next to the ticket.
+- A batch of feedback, in one sitting.
+- Next to each expert's comment, a plan for the coding agent: where the fix goes, what it does.
+- Questions go in the tool, next to the ticket.
 </div>
 
 ![The same review screen with my comment added: add an Account locked intent that looks the customer up by account number, then sends the unlock link or routes to security if flagged.](/images/blog/the-missing-test-suite/review-screen-fix.png)
 
 <Notes>
-- I go through a batch of stored feedback in one sitting and add my comment next to each expert's: a high-level implementation plan for the coding agent.
 - Where in the system the fix goes, and what it should do. Not the code.
 - This comment is the factory's work order. Because most fixes land in one place, two sentences are usually enough.
 - Nobody messaged anybody: comments stay with their ticket and wait until someone is ready. That is what made ten experts workable for one developer.
@@ -173,7 +167,7 @@ Code is cheap now.<br />So what becomes the bottleneck?
 <Notes>
 - A nightly run picks up every ticket where I have specified a fix, all at once.
 - Usually that means adding a new intent to the intent DAG, or a new branch to the rules behind one. For Alex's ticket: a new Account locked intent.
-- With a coding agent, a fix I had specified was a branch, an eval case and a green build by the next morning, with little of my time.
+- A fix I had specified was a branch, an eval case and a green build by the next morning, with little of my time.
 </Notes>
 </Slide>
 
@@ -181,99 +175,101 @@ Code is cheap now.<br />So what becomes the bottleneck?
 <SystemMap preset="check" />
 
 <Notes>
-- The agent adds the case to the eval set: here Alex's message and the reply it should get.
+- The agent adds the case to the eval set: Alex's message and the reply it should get.
 - CI re-runs the whole suite, so earlier fixes stay fixed.
-- This step is an ordinary test suite, and it is the easy part: once a case is written down, the rest is ordinary engineering.
-- Notice what happened: the expert's verdict became a test. The missing test suite gets written one rejected draft at a time.
-- Eval runs go to [Langfuse](https://langfuse.com/), one trace per case tied to a commit, and when a case fails, subagents triage it. More in [Langfuse in Production](https://danielfridljand.de/post/langfuse-monitoring-eval-self-improvement).
+- The expert's verdict became a test. The missing test suite gets written one rejected draft at a time.
+- Eval runs go to [Langfuse](https://langfuse.com/), one trace per case tied to a commit; when a case fails, subagents triage it. More in [Langfuse in Production](https://danielfridljand.de/post/langfuse-monitoring-eval-self-improvement).
 </Notes>
 </Slide>
 
-<Slide title="The factory checks against my plan; only an expert checks against the business" layout="split">
+<Slide title="The factory checks against my plan; only an expert checks against the business" layout="split" build>
 <div>
 - The eval case is written from **my** plan.
 - A green build says the code does what I asked, not that I asked for the right thing.
-- So I resubmit the rejected ticket, and an expert checks the new draft.
+- So the rejected ticket goes back to an expert.
 </div>
 
 <SystemMap preset="grade" />
 
 <Notes>
-- Then the fix ships, and I resubmit the rejected ticket from the review tool: the support agent drafts a new reply, and the draft goes back into the shared queue.
+- Once the fix ships, I resubmit the rejected ticket from the review tool: the support agent drafts a new reply, and it goes back into the shared queue.
 - Whichever expert picks it up checks the fix on the ticket that exposed the error. The eval case can't do that.
 - A rejected ticket leaves the loop only when an expert approves it.
-- This is the limit of the software factory here: everything it verifies, it verifies against a spec. For code, the spec is the tests. For a business process, the spec is in the experts' heads.
+- This is the limit of the factory here: everything it verifies, it verifies against a spec. For code, the spec is the tests. For a business process, the spec is in the experts' heads.
 </Notes>
 </Slide>
 
 <Slide layout="statement">
-Every system has a bottleneck.<br />Fixing it doesn't remove it; it moves it.
-
-<p class="small">Eliyahu Goldratt, [theory of constraints](https://en.wikipedia.org/wiki/Theory_of_constraints)</p>
+It worked here.<br />Would it work in your project?
 
 <Notes>
-- Back to the opening question, with a frame for it.
-- The theory of constraints starts from one observation: speed up anything that isn't the bottleneck and nothing gets faster.
-- So: where was ours, before and after coding agents?
+- Back to the dark factories from the start.
+- I'd argue that in most projects this setup doesn't quite make sense. So: what made it work in this one?
 </Notes>
 </Slide>
 
-<Slide title="With coding agents: the experts' time sets the pace">
+<Slide title="Why it worked here" build>
+1. **Iteration was the work.** The rules came out one rejected draft at a time.
+2. **The blast radius was small.** No draft reached a customer unless an expert sent it.
+3. **Each fix landed in one place.** Two sentences of plan, one overnight run.
+4. **The verdict came daily, almost free.** Experts graded tickets they answered anyway.
+
+<Notes>
+- Iteration: the point of the whole loop is many small rounds. That only pays off when the requirements can't be known in advance, which here they couldn't: nobody could write the rules down up front.
+- Blast radius: shadow deployment. A wrong fix cost one bad draft that an expert threw away. Nothing irreversible happened without a person.
+- One place: a new intent or a new branch. The workflow kept the business logic in small, separate pieces, so a coding agent could change one without understanding the rest.
+- Verdict: the experts were already reading every ticket. Grading cost them seconds, and an approved draft saved them a reply. We were also fortunate: they engaged, and the work had visible sponsorship from the client's leadership.
+</Notes>
+</Slide>
+
+<Slide title="Where I wouldn't build it this way" build>
+- Nobody who knows the domain reads the output every day.
+- A wrong output reaches a customer, or can't be undone.
+- A fix touches the whole system, not one branch.
+- Writing the spec is the hard part, not writing the code.
+
+<Notes>
+- Each line is one of the four conditions turned around.
+- Without a daily verdict, the factory checks itself against its own spec, and nobody notices when the spec is wrong.
+- With a large blast radius, every overnight fix needs a careful human review, and the speed is gone.
+- If fixes are entangled, a two-sentence plan isn't enough and the coding agent breaks things it can't see.
+- And if the code was never the bottleneck, making it free doesn't speed anything up.
+- My guess is that's most projects. Where these hold, a loop like this is worth building.
+</Notes>
+</Slide>
+
+<Slide title="With coding agents, the experts' time sets the pace">
 <SystemMap preset="today" />
 
 <Notes>
-- Without a coding agent, I read the feedback, decided the fix and wrote the code; writing the code was the slow part, and the experts would have waited for me.
-- With one, a fix I had specified was a branch, an eval case and a green build by the next morning, with little of my time.
-- What limited progress was step 1: getting domain knowledge out of the experts' heads.
-- That is what the missing test suite costs: we learned whether a reply was right only when an expert had time to read it.
-- So the reviewers' time is a hard input when you estimate a project like this. It cost them less than it might have (they answered each ticket anyway), but it was one more item in a full day, and engagement and sponsorship can't be counted on. We were fortunate on both.
+- Without a coding agent, writing the code would have been the slow part, and the experts would have waited for me.
+- With one, a fix I had specified was ready by the next morning. What limited progress was step 1: getting domain knowledge out of the experts' heads.
+- So the reviewers' time is a hard input when you estimate a project like this, not a detail to sort out later.
+- Lesson I'd apply next time: get into shadow deployment sooner. We waited for acceptable offline numbers on historic tickets; the grades the experts could have given in those weeks are lost for good.
 </Notes>
 </Slide>
 
-<Slide title="Get into shadow deployment sooner">
-<ShadowTimeline />
-
-<Notes>
-- Schematic, not measured: the same reviewer capacity in both paths.
-- We went live in shadow only once the offline numbers on historic tickets looked acceptable. That has it backwards.
-- Before shadow, the experts saw only the handful of responses I demoed each week. The grades they could have given in those weeks are lost for good; the gap never closes.
-- Replaying old tickets is the weaker signal anyway: a replayed ticket runs against today's records, not the customer's. Good for regression, poor for finding out what a good reply looks like.
-</Notes>
-</Slide>
-
-<Slide title="The next bottleneck: who translates the feedback">
+<Slide title="The next step to a dark factory: take me out of step 2">
 <SystemMap preset="could-be" />
 
 <Notes>
 - Step 2 was me: one engineer on the critical path of every improvement. Once the reviewers grade steadily, that is the next bottleneck.
 - Handing step 2 to the coding agent on the raw feedback gave worse results than doing it myself; skill files and targeted guidelines narrowed the gap without closing it.
-- The more interesting version changes who writes the skills. An agent with persistent memory, something like [Hermes](https://hermes-agent.nousresearch.com/) or [Harness²](https://github.com/google-research/harness2), could rewrite them from each batch of grades. The experts would be the only people left in the loop.
-- A skill is only a prompt, not a guarantee.
+- An agent with persistent memory, something like [Hermes](https://hermes-agent.nousresearch.com/) or [Harness²](https://github.com/google-research/harness2), could rewrite its skills from each batch of grades. The experts would be the only people left in the loop.
 - The risk is drift: the skills slowly stop matching how the business works. The only thing that would catch it is the experts' grading, which is already the bottleneck.
 - I haven't solved this. I think it is solvable, with a better loop rather than more of my time.
-</Notes>
-</Slide>
-
-<Slide title="Start at the bottleneck">
-1. **Settle what the loop should improve**, and what that would save.
-2. **Build the review screen and shadow deployment first**, with the simplest system that can draft a reply behind it.
-3. **Then grow the rules from the grades**, not from a whiteboard.
-
-<Notes>
-- Coding agents didn't remove the hard part of this project; they made it obvious where it was.
-- If I started a project of this shape again, this is the order.
-- Lead into the closing line.
 </Notes>
 </Slide>
 
 <Slide layout="statement">
 Until someone who knows the business reads the output every day, every design decision is a guess.
 
-<p class="small">[danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite)</p>
+<p class="small">[danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite) · [slides (PDF)](https://danielfridljand.de/post/the-missing-test-suite/presentation.pdf)</p>
 
 <Notes>
 - Thank you. Over to discussion.
-- Prompts if it needs one: Where is the bottleneck in your projects now that code is cheap? Who in your projects plays the experts, and how do you get their time?
-- Likely questions: How did you get the experts to engage? What approval rate did you reach? (Don't quote numbers the post doesn't.) An approval rate is not a cost reduction: [the post on that](https://danielfridljand.de/post/approval-rate-is-not-savings). Why not let the agent handle everything from day one? How do you handle personal data in the review tool? Why build the review screen rather than use Langfuse's annotation queues? (Build the screen, not the storage behind it.)
+- If I started a project of this shape again: settle what the loop should improve; build the review screen and shadow deployment first, with the simplest agent that can draft a reply behind it; then grow the rules from the grades.
+- Prompts if it needs one: Where is the bottleneck in your dark factory now that code is cheap? Who plays the experts, and how do you get their time?
+- Likely questions: How did you get the experts to engage? What approval rate did you reach? (Don't quote numbers the post doesn't.) An approval rate is not a cost reduction: [the post on that](https://danielfridljand.de/post/approval-rate-is-not-savings). How do you handle personal data in the review tool? Why build the review screen rather than use Langfuse's annotation queues? (Build the screen, not the storage behind it.)
 </Notes>
 </Slide>

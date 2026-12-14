@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { formatDateLong } from '../../utils/date';
 import ViewAsMarkdown from '../../components/ViewAsMarkdown';
@@ -29,6 +29,8 @@ if (!post) {
 }
 
 const { Content } = await render(post);
+// Slides from a talk on the post, if there was one: the header links their PDF.
+const deck = await getEntry('presentation', post.id);
 const postMarkdown = await getBlogPostRawMarkdown(post);
 
 // Calculate reading time
@@ -115,6 +117,14 @@ const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.rep
                   <span class="sr-only">Reading time:</span>
                   {formatReadingTime(readingTime)}
                 </span>
+              </>
+            )}
+            {deck && (
+              <>
+                <span class="mx-2">{METADATA_SEPARATOR}</span>
+                <a href={`/post/${slug}/presentation.pdf`} class="underline hover:text-heading">
+                  Slides from a talk on this post (PDF)
+                </a>
               </>
             )}
           </div>

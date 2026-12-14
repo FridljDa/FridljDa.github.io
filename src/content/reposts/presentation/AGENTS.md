@@ -1,11 +1,13 @@
 # Slides for a talk on a blog post
 
 `<slug>.mdx` in this directory, where `<slug>` is the blog post's filename
-without extension. `/post/<slug>/presentation` shows the slides, and
-`/post/<slug>/presentation?notes` shows each with its speaker notes.
-`npm run presentation:pdf` (dev server running) prints both to
+without extension. How to run and print a deck is in `README.md` here:
+`/post/<slug>/presentation` is the live deck (reveal.js, S for the speaker
+view), `?print` shows every slide complete and `?print&notes` each with its
+speaker notes. `npm run presentation:pdf` (dev server running) prints both to
 `<slug>.pdf` (one 1280×720 page per slide) and `<slug>-notes.pdf` (A4, slide
-and notes) next to the source. Commit the PDFs with the change that made them.
+and notes) next to the source. Commit the PDFs with the change that made them:
+the post's header links `<slug>.pdf`, served at `/post/<slug>/presentation.pdf`.
 
 ```mdx
 ---
@@ -29,6 +31,12 @@ Layouts, set with `layout`: `figure` (the default: a title and one figure),
 `split` (text left, figure or a second text column right), `statement` (one
 line or two, no title) and `title` (the opening slide). See
 `src/components/presentation/Slide.astro`.
+
+A slide builds up one step per click: `<Slide build>` shows its list items one
+at a time, and any other element waits for its click with `class="fragment"`.
+The print view and the PDFs show every slide complete. Build where the
+argument has steps (a list of points, one screenshot after another), not on
+every slide.
 
 ## Find the talk first
 
