@@ -449,8 +449,10 @@ const notes = print && Astro.url.searchParams.has('notes');
         translate: 0 0;
         scale: 1;
       }
-      /* The dark factory runs: its loop flows while the slide is up. */
-      body.live .reveal section.present .factory-loop {
+      /* The dark factory runs: its loop flows while the slide is up, and so
+         does the same loop on step 4's map, the factory part of the system. */
+      body.live .reveal section.present .factory-loop,
+      body.live .reveal section.present [data-figure='map-check'] .map-checks {
         stroke-dasharray: 10 8;
         animation: factory-run 1s linear infinite;
       }
@@ -460,7 +462,8 @@ const notes = print && Astro.url.searchParams.has('notes');
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        body.live .reveal section.present .factory-loop {
+        body.live .reveal section.present .factory-loop,
+        body.live .reveal section.present [data-figure='map-check'] .map-checks {
           stroke-dasharray: none;
           animation: none;
         }
