@@ -168,7 +168,7 @@ interface Beat {
 
 const LOOP: Beat[] = [
   { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
-  { title: 'The model picks the request; code decides what happens', actor: 'support', caption: 'No Account locked intent yet.' },
+  { title: 'The support agent routes it down a tree of intents', actor: 'support', caption: 'No Account locked intent yet.' },
   { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Nobody wrote these down. A draft brought them out.' },

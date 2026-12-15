@@ -100,10 +100,8 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 
 <Step>
-- The message goes into the review screen; the tree is the support agent.
-- Two narrow LLM calls: parent, then child. Every parent has an "Other", so gaps show. Then code decides: look up, check the flag, send the link or escalate.
+- The workflow we built, in one picture: a tree of intents. Every parent has an "Other", so gaps show.
 - No Account locked intent yet, so Alex lands in Other, and a fallback writes the draft.
-- More in [Architecture of a First-Level Support Automation](https://danielfridljand.de/post/first-level-support-automation).
 </Step>
 
 <Step>
@@ -127,7 +125,7 @@ TNG Technology Consulting<br />18 December 2026
 </Step>
 
 <Step>
-- A nightly run picks up every specified fix at once. For Alex: a new Account locked intent.
+- A nightly run picks up every specified fix at once. For Alex: a new Account locked intent. With an agent, it would be a line in its prompt; the loop stays the same.
 - The logic sits in small, separate places, so most fixes are a change in one place.
 </Step>
 </Slide>
