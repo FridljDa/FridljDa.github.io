@@ -1,0 +1,213 @@
+/**
+ * Figures that only the slides for The Missing Test Suite use, where a slide
+ * needs a visual the post doesn't have:
+ *
+ * - DarkFactory: a spec goes in, a coding agent and its tests loop inside a
+ *   dark box, tested code comes out.
+ * - Conditions: the four conditions that made the loop work, as tiles. With
+ *   `elsewhere`, the same tiles turned around: greyed, crossed out, and named
+ *   for what most projects have instead.
+ *
+ * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
+ * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
+ */
+import type { ReactNode } from 'react';
+import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, type Point } from '../remotion/shared';
+import { ArrowMarker, Dim } from './map-parts';
+
+function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
+  return (
+    <svg viewBox={viewBox} role="img" aria-label={label} style={{ display: 'block', width: '100%', height: 'auto', fontFamily: 'inherit' }}>
+      {children}
+    </svg>
+  );
+}
+
+const Arrow = ({ from, to, marker, stroke = color('node-border') }: { from: Point; to: Point; marker: string; stroke?: string }) => (
+  <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={stroke} strokeWidth={2.5} markerEnd={`url(#${marker})`} />
+);
+
+const Text = ({ x, y, children, size = 22, weight = 600, fill = color('text') }: Point & { children: ReactNode; size?: number; weight?: number; fill?: string }) => (
+  <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight={weight} fill={fill}>
+    {children}
+  </text>
+);
+
+export function DarkFactory() {
+  return (
+    <Svg viewBox="0 0 900 330" label="A spec goes into a dark box, in which a coding agent and its tests loop; tested code comes out. Nobody reads the code.">
+      <defs>
+        <ArrowMarker id="factory-arrow" />
+        <marker id="factory-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill={color('ok')} />
+        </marker>
+      </defs>
+
+      {/* In: the spec. */}
+      <Reply x={90} y={150} scale={2.4} stroke={color('added')} />
+      <Text x={90} y={238}>Spec</Text>
+      <Arrow from={{ x: 140, y: 150 }} to={{ x: 238, y: 150 }} marker="factory-arrow" />
+
+      {/* The factory, lights out: the agent and its tests in a loop. */}
+      <rect x={250} y={40} width={400} height={220} rx={22} fill="#1f2937" />
+      <Agent x={360} y={150} scale={1.7} typing={1} />
+      <Evals x={540} y={150} scale={1.7} />
+      <path d="M392,112 Q450,70 508,112" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <path d="M508,188 Q450,230 392,188" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <Text x={450} y={300} size={20} weight={500} fill={color('muted')}>
+        Nobody reads the code
+      </Text>
+
+      {/* Out: tested code. */}
+      <Arrow from={{ x: 662, y: 150 }} to={{ x: 760, y: 150 }} marker="factory-arrow" />
+      <Grade x={810} y={150} ok r={30} />
+      <Text x={810} y={238}>Tested code</Text>
+    </Svg>
+  );
+}
+
+/* The tiles' icons, each in a 180×120 box. */
+
+function IterateIcon() {
+  return (
+    <>
+      <defs>
+        <marker id="iterate-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill={color('node-border')} />
+        </marker>
+      </defs>
+      <Comment x={90} y={22} scale={0.8} />
+      <Agent x={140} y={90} scale={0.75} />
+      <Grade x={40} y={90} ok r={14} />
+      <path d="M116,26 Q142,40 145,62" fill="none" stroke={color('node-border')} strokeWidth={2.2} markerEnd="url(#iterate-arrow)" />
+      <path d="M115,100 Q90,114 60,100" fill="none" stroke={color('node-border')} strokeWidth={2.2} markerEnd="url(#iterate-arrow)" />
+      <path d="M33,72 Q40,40 64,26" fill="none" stroke={color('node-border')} strokeWidth={2.2} markerEnd="url(#iterate-arrow)" />
+    </>
+  );
+}
+
+function BlastIcon() {
+  return (
+    <>
+      <defs>
+        <marker id="blast-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill={color('node-border')} />
+        </marker>
+      </defs>
+      <circle cx={58} cy={60} r={48} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} strokeDasharray="6 5" />
+      <Reply x={36} y={60} scale={1.2} stroke={color('added')} />
+      <Expert x={88} y={60} scale={0.9} />
+      <Arrow from={{ x: 112, y: 60 }} to={{ x: 140, y: 60 }} marker="blast-arrow" />
+      <Person x={160} y={60} scale={0.9} fill={PALETTE[0]} />
+    </>
+  );
+}
+
+function OnePlaceIcon() {
+  const parents = [36, 88];
+  const leaves = [
+    { x: 150, y: 16, parent: 0 },
+    { x: 150, y: 46, parent: 0, added: true },
+    { x: 150, y: 76, parent: 1 },
+    { x: 150, y: 104, parent: 1 },
+  ];
+  return (
+    <>
+      {parents.map((y) => (
+        <path key={y} d={`M30,60 C55,60 55,${y} 80,${y}`} fill="none" stroke={color('edge')} strokeWidth={2.2} />
+      ))}
+      {leaves.map((leaf) => (
+        <path
+          key={leaf.y}
+          d={`M100,${parents[leaf.parent]} C118,${parents[leaf.parent]} 118,${leaf.y} 132,${leaf.y}`}
+          fill="none"
+          stroke={leaf.added ? color('added') : color('edge')}
+          strokeWidth={leaf.added ? 3 : 2.2}
+        />
+      ))}
+      <Envelope x={18} y={60} scale={0.8} />
+      {parents.map((y) => (
+        <rect key={y} x={80} y={y - 9} width={22} height={18} rx={4} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
+      ))}
+      {leaves.map((leaf) => (
+        <rect
+          key={leaf.y}
+          x={leaf.x - 18}
+          y={leaf.y - 9}
+          width={36}
+          height={18}
+          rx={4}
+          fill={leaf.added ? color('added-bg') : color('node-bg')}
+          stroke={leaf.added ? color('added') : color('node-border')}
+          strokeWidth={leaf.added ? 2.5 : 2}
+        />
+      ))}
+    </>
+  );
+}
+
+function VerdictIcon() {
+  return (
+    <>
+      <Experts x={62} y={64} scale={1.35} />
+      <Grade x={140} y={38} ok r={15} />
+      <Grade x={140} y={86} ok={false} r={15} />
+    </>
+  );
+}
+
+const CONDITIONS = [
+  {
+    icon: IterateIcon,
+    here: ['Found by iterating', 'The rules came out one rejected draft at a time'],
+    elsewhere: ['Little to discover', 'The spec is clear up front; the loop adds little'],
+  },
+  {
+    icon: BlastIcon,
+    here: ['Small blast radius', 'No draft reached a customer unchecked'],
+    elsewhere: ['Large blast radius', 'A wrong output reaches a customer, or can’t be undone'],
+  },
+  {
+    icon: OnePlaceIcon,
+    here: ['One-place fixes', 'Two sentences of plan, one overnight run'],
+    elsewhere: ['Tangled fixes', 'A change touches the whole system'],
+  },
+  {
+    icon: VerdictIcon,
+    here: ['A daily verdict', 'Experts graded tickets they answered anyway'],
+    elsewhere: ['No daily verdict', 'Nobody who knows the domain reads the output'],
+  },
+];
+
+/** The four conditions as list items, so a slide with `build` shows one at a time. */
+export function Conditions({ elsewhere = false }: { elsewhere?: boolean }) {
+  return (
+    <ul className={`tiles${elsewhere ? ' elsewhere' : ''}`}>
+      {CONDITIONS.map(({ icon: Icon, here, elsewhere: other }) => {
+        const [label, detail] = elsewhere ? other : here;
+        return (
+          <li key={label}>
+            <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
+              <Dim on={!elsewhere} faded={0.3}>
+                <Icon />
+              </Dim>
+              {elsewhere && <Grade x={160} y={18} ok={false} r={15} />}
+            </svg>
+            <div>
+              <strong>{label}</strong>
+              <span>{detail}</span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export const FIGURES = {
+  'dark-factory': { component: DarkFactory, width: 900 },
+  conditions: { component: () => <Conditions />, width: 1136 },
+  'conditions-elsewhere': { component: () => <Conditions elsewhere />, width: 1136 },
+} as const;
+
+export type FigureName = keyof typeof FIGURES;

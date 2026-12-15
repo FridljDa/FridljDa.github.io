@@ -41,10 +41,11 @@ export default defineConfig({
   
   vite: {
     plugins: [tailwind()],
-    // Pre-bundled at startup: otherwise the dev server discovers Remotion on a
-    // post's first visit, re-bundles it, and fails that page's requests with 504.
+    // Pre-bundled at startup: otherwise the dev server discovers Remotion (and
+    // the slides' reveal.js) on a page's first visit, re-bundles it, and fails
+    // that page's requests with 504.
     optimizeDeps: {
-      include: ['remotion', '@remotion/player'],
+      include: ['remotion', '@remotion/player', 'reveal.js', 'reveal.js/plugin/notes'],
     },
   },
   

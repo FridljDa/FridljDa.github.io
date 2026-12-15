@@ -359,6 +359,23 @@ test.describe('Regression Tests', () => {
     expect(headers['cache-control']).toContain('must-revalidate');
   });
 
+  test('slides may be framed by the site only, for the speaker view, and the post links them', async ({ request }) => {
+    const projectName = test.info().project.name;
+    test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');
+
+    const slides = await request.get('/post/the-missing-test-suite/presentation');
+    expect(slides.status()).toBe(200);
+    expect(slides.headers()['content-security-policy']).toBe("frame-ancestors 'self'");
+
+    const post = await request.get('/post/the-missing-test-suite');
+    expect(post.headers()['content-security-policy']).toBe("frame-ancestors 'none'");
+    expect(await post.text()).toContain('href="/post/the-missing-test-suite/presentation"');
+
+    // A post without slides doesn't link any.
+    const other = await request.get('/post/workflow-vs-agent');
+    expect(await other.text()).not.toContain('/post/workflow-vs-agent/presentation');
+  });
+
   test('should preserve immutable cache headers on fingerprinted assets', async ({ request }) => {
     const projectName = test.info().project.name;
     test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');
