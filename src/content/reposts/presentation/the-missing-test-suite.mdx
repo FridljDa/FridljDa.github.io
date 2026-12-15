@@ -8,7 +8,9 @@ import SystemMap from '../../../components/SystemMap.astro';
 import Step from '../../../components/presentation/Step.astro';
 import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
 import Stage from '../../../components/TestSuiteStage.astro';
+import Bottleneck from '../../../components/BottleneckStage.astro';
 import Collage from '../../../components/TestSuiteCollage.astro';
+import WhyAgent from '../../../components/TestSuiteWhyAgent.astro';
 
 {/* The second slide names TNG on the owner's request: the talk was given
     there, and many people there are building dark factories. */}
@@ -145,7 +147,12 @@ TNG Technology Consulting<br />18 December 2026
 </Slide>
 
 <Slide title="Step 4: evals and CI check it">
-<SystemMap preset="check" />
+<div class="layers">
+<div class="fade is-on" data-on="0-0"><SystemMap preset="check" /></div>
+<div class="fade" data-on="1-"><SystemMap preset="grade" /></div>
+</div>
+
+<p class="line fade" data-on="1-">Green means “as I asked”. Whether it’s right, only an expert can tell.</p>
 
 <Notes>
 - The agent adds Alex's message and the reply it should get as an eval case.
@@ -153,22 +160,12 @@ TNG Technology Consulting<br />18 December 2026
 - The verdict became a test. The suite gets written one rejection at a time.
 - Runs go to [Langfuse](https://langfuse.com/), one trace per case; subagents triage failures.
 </Notes>
-</Slide>
 
-<Slide title="The factory checks my plan; only an expert checks the business" layout="split" build>
-<div>
-- Evals come from **my** plan.
-- Green means "as I asked", not "right".
-</div>
-
-<SystemMap preset="grade" />
-
-<Notes>
-- I resubmit the rejected ticket; a new draft goes back into the queue.
-- An expert checks the fix on the real ticket. The eval case can't.
+<Step>
+- But the eval case comes from my plan. Green means "as I asked", not "right".
+- I resubmit the rejected ticket; an expert grades the new draft on the real ticket.
 - A ticket leaves the loop only when an expert approves it.
-- The factory verifies against a spec. Here, the spec is in the experts' heads.
-</Notes>
+</Step>
 </Slide>
 
 <Slide layout="statement">
@@ -192,27 +189,27 @@ It worked here.<br />Would it work for you?
 </Slide>
 
 <Slide title="Next time: start with an agent">
-<Collage />
-
-<p class="line">Their case held here too.</p>
+<WhyAgent />
 
 <Notes>
 - Back to the posts from the start. Done again, I'd start with an agent, for their reasons.
-- One branch per message: "Locked out, and card blocked" got half an answer.
-- A tree to build first: a branch for every request and every state, before the first draft.
 - And the workflow's best argument, control, mattered less here: in shadow nothing is sent.
-- More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
 </Notes>
+
+<Step>
+- One branch per message. "Locked out, and card blocked" got half an answer; others asked not quite the question an intent expects.
+- An agent answers what was asked. Anthropic's article makes this case.
+</Step>
+
+<Step>
+- Today every comment became a code change. With an agent, the experts' comments go into a memory the support agent reads; strong models handle the rest.
+- Overnight, the agent consolidates that memory into skills, "dreaming". The experts' grades still check it.
+- More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
+</Step>
 </Slide>
 
 <Slide title="The bottleneck moves">
-<div class="layers">
-<div class="fade is-on" data-on="0-0"><SystemMap preset="before" /></div>
-<div class="fade" data-on="1-1"><SystemMap preset="agent-codes" /></div>
-<div class="fade" data-on="2-"><SystemMap preset="experts-pace" /></div>
-</div>
-
-<p class="caption">[Goldratt's Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints): every system has one; lift it, and the next one sets the pace.</p>
+<Bottleneck />
 
 <Notes>
 - Every system has a bottleneck, and it moves. Goldratt called it the Theory of Constraints.
@@ -231,12 +228,13 @@ It worked here.<br />Would it work for you?
 </Slide>
 
 <Slide layout="statement">
-Until someone who knows the business reads the output every day, every design decision is a guess.
+Every system has a bottleneck. Lift it, and the next one sets the pace.
 
-<p class="small">[danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite)</p>
+<p class="small">[Goldratt’s Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints) · [danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite)</p>
 
 <Notes>
 - Thank you. Over to discussion.
+- Here, lifting the code moved it to the experts: until someone who knows the business reads the output every day, every design decision is a guess.
 - Starting again: settle what the loop improves; build the review screen and shadow deployment first; grow the rules from the grades.
 - Prompts: Where is the bottleneck in your dark factory? Who are your experts, and how do you get their time?
 - Likely questions: engagement; approval rate (no numbers beyond the post; [approval ≠ savings](https://danielfridljand.de/post/approval-rate-is-not-savings)); personal data in the review tool; why not Langfuse's annotation queues (build the screen, not the storage).

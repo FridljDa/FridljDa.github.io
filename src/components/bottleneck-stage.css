@@ -1,0 +1,52 @@
+/* "The bottleneck moves" (BottleneckStage.tsx). The presentation page sets
+   `is-on` on the parts of the current step; this is how they get there. */
+
+.bn-stage {
+  width: 1136px;
+}
+.bn-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+/* The code step's slot: 20 high while I code, 36 with the coding agent (still
+   the narrowest: the experts' is 52), 140 once fixes are ready by morning. */
+.bn-stage .bn-widen {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.bn-stage .bn-widen.one.is-on {
+  transform: scaleY(1.8);
+}
+.bn-stage .bn-widen.two.is-on {
+  transform: scaleY(3.9);
+  transition-delay: 0.1s;
+}
+
+/* Fixes drain into the code step as it widens; drafts arrive at the experts. */
+.bn-stage .bn-ticket {
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s ease;
+}
+.bn-stage .bn-ticket.fix:not(.is-on) {
+  transform: translateX(70px);
+}
+.bn-stage .bn-ticket.draft {
+  transform: translateX(-60px);
+  transition-delay: 0.7s;
+}
+.bn-stage .bn-ticket.draft.is-on {
+  transform: none;
+}
+
+/* One pill: on the third step it moves from the code to the experts. */
+.bn-stage .bn-pill {
+  transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1) 0.4s;
+}
+.bn-stage .bn-pill.is-on {
+  transform: translateX(-600px);
+}

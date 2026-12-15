@@ -97,23 +97,12 @@ export const PRESETS = {
     description: 'Highlighted: step 4, evals and CI check the coding agent’s change, the same check a coding agent gets on every attempt.',
   },
   // The two maps of "The bottleneck moves": who writes the code, and where the bottleneck sits.
+  // The slides draw it as a pipe instead (BottleneckStage.tsx).
   before: {
     focus: ['me', 'plan', 'coder'],
     meCodes: true,
     tags: [{ on: 'coder', text: 'Bottleneck' }],
     description: 'Without coding agents: I would read the feedback, decide the fix and write the code myself, and writing the code would be the bottleneck.',
-  },
-  // The slides' version, a click at a time: the coding agent takes over the
-  // code and is still the bottleneck, then the bottleneck moves to the experts.
-  'agent-codes': {
-    focus: ['me', 'plan', 'coder'],
-    tags: [{ on: 'coder', text: 'Bottleneck' }],
-    description: 'With a coding agent writing the code, before the experts graded steadily: the code is still the bottleneck.',
-  },
-  'experts-pace': {
-    focus: ['expert', 'graded'],
-    tags: [{ on: 'expert', text: 'Bottleneck' }],
-    description: 'The bottleneck has moved to the experts: their grading sets the pace, and the coding agent no longer limits anything.',
   },
   today: {
     focus: ['expert', 'coder'],
