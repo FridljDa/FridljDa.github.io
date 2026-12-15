@@ -122,7 +122,10 @@ const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.rep
             {deck && (
               <>
                 <span class="mx-2">{METADATA_SEPARATOR}</span>
-                <a href={`/post/${slug}/presentation`} class="underline hover:text-heading">
+                <a href={`/post/${slug}/presentation`} class="inline-flex items-center gap-1 text-link font-medium hover:underline">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="12" rx="1" /><path d="M12 16v4M8 20h8" />
+                  </svg>
                   Slides from a talk on this post
                 </a>
               </>
