@@ -363,30 +363,50 @@ const notes = print && Astro.url.searchParams.has('notes');
       .slide .slide-figure > svg {
         max-width: 960px;
       }
+      .slide .tile-groups {
+        width: 100%;
+        height: 100%;
+        padding: 0 0 24px;
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        gap: 22px;
+      }
+      .slide .tile-groups .tile-group {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .slide .tile-groups h3 {
+        margin: 0 0 10px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--lv-muted);
+      }
       .slide ul.tiles {
         list-style: none;
         margin: 0;
-        padding: 12px 0 28px;
-        width: 100%;
-        height: 100%;
+        padding: 0;
+        flex: 1;
+        min-height: 0;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr 1fr;
-        gap: 28px 32px;
+        gap: 32px;
       }
       .slide ul.tiles li {
         display: flex;
         align-items: center;
         gap: 24px;
         margin: 0;
-        padding: 22px 26px;
+        padding: 14px 26px;
         border: 1px solid var(--lv-edge);
         border-radius: 16px;
         background: var(--lv-node-bg);
       }
       .slide ul.tiles svg {
         flex: none;
-        width: 210px;
+        width: 180px;
         height: auto;
       }
       .slide ul.tiles strong {
