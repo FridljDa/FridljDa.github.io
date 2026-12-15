@@ -1,5 +1,6 @@
 ---
 status: draft
+image: /images/blog/skydive-voice-with-a-screen/featured.png
 comments:
   - text: |
       Full post: https://danielfridljand.de/post/skydive-voice-with-a-screen
