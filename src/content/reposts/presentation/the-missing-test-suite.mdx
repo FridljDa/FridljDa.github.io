@@ -8,6 +8,7 @@ import SystemMap from '../../../components/SystemMap.astro';
 import Step from '../../../components/presentation/Step.astro';
 import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
 import Stage from '../../../components/TestSuiteStage.astro';
+import Bottleneck from '../../../components/BottleneckStage.astro';
 import Collage from '../../../components/TestSuiteCollage.astro';
 
 {/* The second slide names TNG on the owner's request: the talk was given
@@ -206,13 +207,7 @@ It worked here.<br />Would it work for you?
 </Slide>
 
 <Slide title="The bottleneck moves">
-<div class="layers">
-<div class="fade is-on" data-on="0-0"><SystemMap preset="before" /></div>
-<div class="fade" data-on="1-1"><SystemMap preset="agent-codes" /></div>
-<div class="fade" data-on="2-"><SystemMap preset="experts-pace" /></div>
-</div>
-
-<p class="caption">[Goldratt's Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints): every system has one; lift it, and the next one sets the pace.</p>
+<Bottleneck />
 
 <Notes>
 - Every system has a bottleneck, and it moves. Goldratt called it the Theory of Constraints.
@@ -231,12 +226,13 @@ It worked here.<br />Would it work for you?
 </Slide>
 
 <Slide layout="statement">
-Until someone who knows the business reads the output every day, every design decision is a guess.
+Every system has a bottleneck. Lift it, and the next one sets the pace.
 
-<p class="small">[danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite)</p>
+<p class="small">[Goldratt’s Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints) · [danielfridljand.de/post/the-missing-test-suite](https://danielfridljand.de/post/the-missing-test-suite)</p>
 
 <Notes>
 - Thank you. Over to discussion.
+- Here, lifting the code moved it to the experts: until someone who knows the business reads the output every day, every design decision is a guess.
 - Starting again: settle what the loop improves; build the review screen and shadow deployment first; grow the rules from the grades.
 - Prompts: Where is the bottleneck in your dark factory? Who are your experts, and how do you get their time?
 - Likely questions: engagement; approval rate (no numbers beyond the post; [approval ≠ savings](https://danielfridljand.de/post/approval-rate-is-not-savings)); personal data in the review tool; why not Langfuse's annotation queues (build the screen, not the storage).
