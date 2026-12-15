@@ -64,9 +64,10 @@ const notes = print && Astro.url.searchParams.has('notes');
     <script>
       const live = document.querySelector<HTMLElement>('.reveal');
       if (live) {
-        // A slide with `build` shows its list items one at a time.
+        // A slide with `build` shows its list items one at a time. The speaker
+        // notes sit in the body too; their items must not become empty clicks.
         for (const item of live.querySelectorAll('section[data-build] .body li')) {
-          item.classList.add('fragment');
+          if (!item.closest('.notes')) item.classList.add('fragment');
         }
         const [{ default: Reveal }, { default: RevealNotes }] = await Promise.all([
           import('reveal.js'),
