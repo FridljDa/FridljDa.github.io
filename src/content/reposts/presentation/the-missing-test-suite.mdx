@@ -199,6 +199,7 @@ It worked here.<br />Would it work for you?
 
 <Slide title="What I'd change: the agent drafts, code takes over later" build>
 <div>
+- A message takes one branch. "Locked out, and my card is blocked" gets half an answer.
 - Rules found by iterating don't fit a tree of branches.
 - Code takes a request type once it's common and the agent keeps failing, or can't be undone.
 </div>
@@ -206,7 +207,8 @@ It worked here.<br />Would it work for you?
 <p class="caption">More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent)</p>
 
 <Notes>
-- Why I'm sure: of the four, iteration is the one that decides it. A workflow needs a branch for every kind of request against every state of its record; the grid grew faster than the tickets it covered. An agent takes a rejection as a line in its prompt.
+- The tree is rigid: once a message is in a branch, it stays there. Two requests in one message, and one of them goes unanswered. The posts from slide 3 argue against fixed workflows the same way, and it applies here.
+- And of the four reasons it worked, iteration argues for an agent too. A workflow needs a branch for every kind of request against every state of its record; the grid grew faster than the tickets it covered. An agent takes a rejection as a line in its prompt.
 - The small blast radius took away the workflow's best argument: in shadow nothing is sent, and an unlock waits for a person anyway.
 - Fair to the workflow: its fixes are local and predictable; an agent is judged end to end. That's why code still takes over the common, stubborn and irreversible cases.
 - And an agent with tools is far less to build: shadow sooner.
