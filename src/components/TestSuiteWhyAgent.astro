@@ -1,0 +1,186 @@
+---
+/**
+ * The last argument of The Missing Test Suite's deck: the posts from the
+ * start (TestSuiteCollage.astro), then, one per <Step> click, the collage
+ * dims and a reason it held here comes up over it, each with a small
+ * drawing. Two reasons, so the slide takes two <Step> clicks:
+ *
+ * 1. A tree takes one branch: "Locked out, and card blocked" goes down
+ *    Account locked, and the blocked card stays unanswered.
+ * 2. Memory, not code: the experts' comments go where the
+ *    support agent reads them, so a comment needs no code change.
+ *
+ * The example is the posts' invented one.
+ */
+import Collage from './TestSuiteCollage.astro';
+---
+
+<div class="why-agent lv-theme">
+  <div class="why-collage" data-on="1-">
+    <Collage />
+  </div>
+
+  <div class="why-cards">
+    <div class="why-card fade" data-on="1-">
+      <svg viewBox="0 0 360 170" role="img" aria-label="A message saying locked out, and card blocked, goes down one branch of the intent tree, to Account locked; the branch for Card blocked stays unanswered.">
+        <rect x="35" y="6" width="290" height="34" rx="17" class="msg" />
+        <text x="180" y="23" dy="0.35em" class="msg-text">“Locked out, and card blocked”</text>
+        <path d="M180,40 V62" class="hit" />
+        <circle cx="180" cy="70" r="8" class="node" />
+        <path d="M180,78 C180,100 90,96 90,122" class="hit" />
+        <path d="M180,78 C180,100 270,96 270,122" class="miss" />
+        <rect x="20" y="122" width="140" height="34" rx="8" class="leaf on" />
+        <text x="90" y="139" dy="0.35em" class="leaf-text">Account locked</text>
+        <rect x="200" y="122" width="140" height="34" rx="8" class="leaf off" />
+        <text x="270" y="139" dy="0.35em" class="leaf-text off">Card blocked</text>
+      </svg>
+      <h3>A tree takes one branch</h3>
+      <p>Customers asked two things, or not quite the question.</p>
+    </div>
+
+    <div class="why-card fade" data-on="2-">
+      <svg viewBox="0 0 360 170" role="img" aria-label="The experts' comments go into a memory that the support agent reads, without passing through a code change.">
+        <g transform="translate(56 78)">
+          <circle cx="0" cy="-14" r="11" class="ink" />
+          <path d="M-20,20 C-20,3 -10,-1 0,-1 C10,-1 20,3 20,20 Z" class="ink" />
+        </g>
+        <text x="56" y="128" class="label">Experts</text>
+        <path d="M90,78 H138" class="flow" />
+        <g transform="translate(180 78)">
+          <path d="M-30,-20 v40 a30,10 0 0 0 60,0 v-40" class="store" />
+          <ellipse cx="0" cy="-20" rx="30" ry="10" class="store" />
+        </g>
+        <text x="180" y="128" class="label">Memory</text>
+        <path d="M222,78 H270" class="flow" />
+        <g transform="translate(306 78)">
+          <rect x="-30" y="-24" width="60" height="48" rx="8" class="agent" />
+          <circle cx="-12" cy="0" r="5" class="agent-dot" />
+          <circle cx="12" cy="0" r="5" class="agent-dot" />
+        </g>
+        <text x="306" y="128" class="label">Support agent</text>
+        <text x="180" y="160" class="no-code">no code change per comment</text>
+      </svg>
+      <h3>Memory, not code</h3>
+      <p>The support agent reads the experts’ comments itself. Overnight, it tidies them into skills.</p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .why-agent {
+    position: relative;
+  }
+  .why-agent .why-collage {
+    transition:
+      opacity 0.6s ease,
+      filter 0.6s ease;
+  }
+  .why-agent .why-collage.is-on {
+    opacity: 0.18;
+    filter: grayscale(1);
+  }
+  .why-agent .why-cards {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 40px;
+    pointer-events: none;
+  }
+  .why-agent .why-card {
+    width: 440px;
+    padding: 22px 26px 24px;
+    background: var(--lv-surface, #fff);
+    border: 1px solid var(--lv-node-border, #94a3b8);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+  }
+  .why-agent .why-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: inherit;
+  }
+  .why-agent .why-card h3 {
+    margin: 14px 0 6px;
+    font-size: 30px;
+    line-height: 1.15;
+  }
+  .why-agent .why-card p {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.35;
+    color: var(--lv-muted, #64748b);
+  }
+  .why-agent .msg {
+    fill: var(--lv-node-bg, #f8fafc);
+    stroke: var(--lv-text, #1f2937);
+    stroke-width: 2;
+  }
+  .why-agent .msg-text,
+  .why-agent .leaf-text,
+  .why-agent .label,
+  .why-agent .no-code {
+    text-anchor: middle;
+    font-size: 16px;
+    font-weight: 600;
+    fill: var(--lv-text, #1f2937);
+  }
+  .why-agent .leaf-text.off {
+    fill: var(--lv-muted, #64748b);
+    text-decoration: line-through;
+  }
+  .why-agent .node {
+    fill: var(--lv-node-border, #94a3b8);
+  }
+  .why-agent .hit,
+  .why-agent .miss,
+  .why-agent .flow {
+    fill: none;
+    stroke-width: 3;
+  }
+  .why-agent .hit {
+    stroke: var(--lv-added, #2563eb);
+  }
+  .why-agent .miss {
+    stroke: var(--lv-edge, #cbd5e1);
+    stroke-dasharray: 6 5;
+  }
+  .why-agent .leaf.on {
+    fill: var(--lv-node-bg, #f8fafc);
+    stroke: var(--lv-added, #2563eb);
+    stroke-width: 2.5;
+  }
+  .why-agent .leaf.off {
+    fill: var(--lv-node-bg, #f8fafc);
+    stroke: var(--lv-edge, #cbd5e1);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+  .why-agent .ink {
+    fill: var(--lv-text, #1f2937);
+  }
+  .why-agent .flow {
+    stroke: var(--lv-node-border, #94a3b8);
+  }
+  .why-agent .store {
+    fill: var(--lv-node-bg, #f8fafc);
+    stroke: var(--lv-text, #1f2937);
+    stroke-width: 2.5;
+  }
+  .why-agent .agent {
+    fill: var(--lv-node-bg, #f8fafc);
+    stroke: var(--lv-node-border, #94a3b8);
+    stroke-width: 2.5;
+  }
+  .why-agent .agent-dot {
+    fill: var(--lv-node-border, #94a3b8);
+  }
+  .why-agent .no-code {
+    font-size: 15px;
+    fill: var(--lv-ok, #0f9d76);
+  }
+</style>
