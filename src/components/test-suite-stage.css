@@ -213,12 +213,16 @@
 .review-stage .grow.is-on .grow-node {
   transition-delay: 0.7s;
 }
-/* Alex's route starts once the message has reached the review screen. */
-.review-stage.loop .route.is-on > .draw {
+/* The draft arrives once the message has reached the review screen; the
+   new branch grows once the tree has faded in. */
+.review-stage .review-screen .reply.is-on {
   transition-delay: 0.6s;
 }
-.review-stage.loop .route.is-on .route-boxes {
-  transition-delay: 1.1s;
+.review-stage.loop .grow.is-on > .draw {
+  transition-delay: 0.7s;
+}
+.review-stage.loop .grow.is-on .grow-node {
+  transition-delay: 1.2s;
 }
 
 /* Rounds: a message slides in, walks down the tree, is rejected, then its branch grows. */
