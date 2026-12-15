@@ -510,10 +510,10 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         );
       })}
 
-      {/* The coding agent's own loop: the verdict it gets for free */}
+      {/* The coding agent's own loop: the verdict it gets for free. The slides make it flow on step 4. */}
       <Dim on={on('checks')}>
         {layout.checks.map((d) => (
-          <path key={d} d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
+          <path key={d} className="map-checks" d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
         ))}
       </Dim>
 

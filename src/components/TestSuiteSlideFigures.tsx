@@ -3,17 +3,16 @@
  * needs a visual the post doesn't have:
  *
  * - DarkFactory: a spec goes in, a coding agent and its tests loop inside a
- *   dark box, tested code comes out.
- * - Conditions: the four conditions that made the loop work, as tiles. With
- *   `elsewhere`, the same tiles turned around: greyed, crossed out, and named
- *   for what most projects have instead.
+ *   dark box, tested code comes out. In the live deck the loop flows
+ *   (.factory-loop, styled in the presentation page).
+ * - Conditions: the four conditions that made the loop work, as tiles.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
  */
 import type { ReactNode } from 'react';
 import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, type Point } from '../remotion/shared';
-import { ArrowMarker, Dim } from './map-parts';
+import { ArrowMarker } from './map-parts';
 
 function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
   return (
@@ -52,8 +51,8 @@ export function DarkFactory() {
       <rect x={250} y={40} width={400} height={220} rx={22} fill="#1f2937" />
       <Agent x={360} y={150} scale={1.7} typing={1} />
       <Evals x={540} y={150} scale={1.7} />
-      <path d="M392,112 Q450,70 508,112" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
-      <path d="M508,188 Q450,230 392,188" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <path className="factory-loop" d="M392,112 Q450,70 508,112" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <path className="factory-loop" d="M508,188 Q450,230 392,188" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
       <Text x={450} y={300} size={20} weight={500} fill={color('muted')}>
         Nobody reads the code
       </Text>
@@ -160,38 +159,30 @@ const CONDITIONS = [
   {
     icon: IterateIcon,
     here: ['Found by iterating', 'The rules came out one rejected draft at a time'],
-    elsewhere: ['Little to discover', 'The spec is clear up front; the loop adds little'],
   },
   {
     icon: BlastIcon,
     here: ['Small blast radius', 'No draft reached a customer unchecked'],
-    elsewhere: ['Large blast radius', 'A wrong output reaches a customer, or can’t be undone'],
   },
   {
     icon: OnePlaceIcon,
     here: ['One-place fixes', 'Two sentences of plan, one overnight run'],
-    elsewhere: ['Tangled fixes', 'A change touches the whole system'],
   },
   {
     icon: VerdictIcon,
     here: ['A daily verdict', 'Experts graded tickets they answered anyway'],
-    elsewhere: ['No daily verdict', 'Nobody who knows the domain reads the output'],
   },
 ];
 
 /** The four conditions as list items, so a slide with `build` shows one at a time. */
-export function Conditions({ elsewhere = false }: { elsewhere?: boolean }) {
+export function Conditions() {
   return (
-    <ul className={`tiles${elsewhere ? ' elsewhere' : ''}`}>
-      {CONDITIONS.map(({ icon: Icon, here, elsewhere: other }) => {
-        const [label, detail] = elsewhere ? other : here;
+    <ul className="tiles">
+      {CONDITIONS.map(({ icon: Icon, here: [label, detail] }) => {
         return (
           <li key={label}>
             <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
-              <Dim on={!elsewhere} faded={0.3}>
-                <Icon />
-              </Dim>
-              {elsewhere && <Grade x={160} y={18} ok={false} r={15} />}
+              <Icon />
             </svg>
             <div>
               <strong>{label}</strong>
@@ -206,8 +197,7 @@ export function Conditions({ elsewhere = false }: { elsewhere?: boolean }) {
 
 export const FIGURES = {
   'dark-factory': { component: DarkFactory, width: 900 },
-  conditions: { component: () => <Conditions />, width: 1136 },
-  'conditions-elsewhere': { component: () => <Conditions elsewhere />, width: 1136 },
+  conditions: { component: Conditions, width: 1136 },
 } as const;
 
 export type FigureName = keyof typeof FIGURES;

@@ -36,6 +36,11 @@ The print view shows every slide complete. Build where the
 argument has steps (a list of points, one screenshot after another), not on
 every slide.
 
+Motion stays small: slides fade into each other, a step rises a few pixels
+into place, and a screenshot drops onto its pile. reveal.js's other effects
+(slide, zoom and 3D transitions, Auto-Animate, dimming earlier steps) were
+tried against this deck and left out as more distracting than helpful.
+
 ## Find the talk first
 
 As with LinkedIn, a talk is not the post read aloud. Ask what the audience
