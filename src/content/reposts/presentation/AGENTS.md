@@ -98,7 +98,9 @@ three short lines.
 - **Other people's work as screenshots of it**, not of your own posts: a
   `.collage` of tilted, overlapping screenshots, one per click, shows a
   growing body of sources. Take them in the browser and keep the page's top:
-  site, title, author or date. Link each to its source.
+  site, title, author or date. Link each to its source. The Missing Test
+  Suite's is `src/components/TestSuiteCollage.astro`, shown again, all at
+  once, where the talk comes back to the sources' case.
 - **The running example is said to be invented**, on the slide where it first
   appears (see the root `AGENTS.md`). The notes describe the project in
   generic terms, like the post.

@@ -1,0 +1,61 @@
+---
+/**
+ * The posts arguing for one agent over a workflow, as tilted screenshots
+ * (the `.collage` in the presentation page). The Missing Test Suite's deck
+ * shows them twice: built one per click near the start, then all at once on
+ * the last slide, where the talk comes back to their case.
+ */
+interface Props {
+  /** One screenshot per click. */
+  build?: boolean;
+}
+
+const { build = false } = Astro.props;
+
+const SHOTS = [
+  {
+    href: 'https://cognition.com/blog/dont-build-multi-agents',
+    site: 'cognition.com · June 2025',
+    src: 'cognition.png',
+    alt: "Screenshot of Cognition's post Don't Build Multi-Agents.",
+    style: 'left: 0; top: 34px; transform: rotate(-6deg)',
+  },
+  {
+    href: 'https://lethain.com/agents-coordinators/',
+    site: 'lethain.com · December 2025',
+    src: 'larson.png',
+    alt: "Screenshot of Will Larson's post Building an internal agent: Code-driven vs LLM-driven workflows.",
+    style: 'left: 236px; top: 74px; transform: rotate(3deg)',
+  },
+  {
+    href: 'https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop',
+    site: 'claude.com · October 2026',
+    src: 'anthropic.png',
+    alt: "Screenshot of Anthropic's article Building agents: When to fold subagents into your main agent loop.",
+    style: 'left: 470px; top: 18px; transform: rotate(-3deg)',
+  },
+  {
+    href: 'https://microsoft.github.io/FreeHand/',
+    site: 'microsoft.github.io · December 2026',
+    src: 'freehand.png',
+    alt: "Screenshot of Microsoft's Freehand: The Bitter Lesson Comes to Agent Harnesses.",
+    style: 'left: 700px; top: 66px; transform: rotate(5deg)',
+  },
+];
+---
+
+<div class="collage">
+  {
+    SHOTS.map((shot) => (
+      <a class:list={['shot', { fragment: build }]} style={shot.style} href={shot.href}>
+        <div class="bar">
+          <i />
+          <i />
+          <i />
+          <span>{shot.site}</span>
+        </div>
+        <img src={`/images/blog/the-missing-test-suite/presentation/${shot.src}`} alt={shot.alt} />
+      </a>
+    ))
+  }
+</div>
