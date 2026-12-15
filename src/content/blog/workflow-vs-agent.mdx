@@ -31,7 +31,7 @@ The running example is invented to protect the client, but the project behind it
 
 To answer Alex, something has to work out what Alex wants and which account is theirs, check whether it is safe to help, and choose the reply. Each of those steps can be code or the model.
 
-Two facts pushed us toward code. No model was trained on Northstar's escalation rules or on Alex's account. And no test can tell us whether a reply to Alex is right, the way a test suite tells a coding agent its code works: someone who knows the bank has to read the reply. [The Missing Test Suite](/post/the-missing-test-suite) makes the longer argument for the second.
+Two facts pushed us toward code. No model was trained on Northstar's escalation rules or on Alex's account. And no test can tell us whether a reply to Alex is right, the way a test suite tells a coding agent its code works: someone who knows the bank has to read the reply. [The Missing Test Suite](/post/the-missing-test-suite) makes the longer argument for the second, and [the talk on it](/post/the-missing-test-suite/presentation) ends on this post's case for starting with an agent.
 
 The first design we tried left all of it to the model: a single support agent that held every tool (account lookup, security-flag check, send unlock instructions, escalate to security), decided which to call next, and wrote the reply itself.
 
