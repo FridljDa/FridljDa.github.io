@@ -62,14 +62,23 @@ const notes = print && Astro.url.searchParams.has('notes');
     }
 
     <script>
-      // A slide with <Step> clicks moves through steps: each part with
-      // data-on="first-last" is on from its first step to its last (or to the
-      // end). The step is the number of Step clicks shown, or all of them.
+      // A slide with <Step> clicks moves through steps: a part with
+      // data-on="first-last" (ranges joined by commas; no last means to the
+      // end) is on in those steps, and one with data-lit is lit in its steps
+      // and dimmed in the others. The step is the number of Step clicks
+      // shown, or all of them.
+      const inSteps = (ranges: string, step: number) =>
+        ranges.split(',').some((range) => {
+          const [first, last] = range.split('-');
+          return step >= Number(first) && (last === '' || step <= Number(last));
+        });
       const showStep = (section: Element, all = false) => {
         const step = section.querySelectorAll(all ? '.stage-step' : '.stage-step.visible').length;
-        for (const part of section.querySelectorAll('[data-on]')) {
-          const [first, last] = part.getAttribute('data-on')!.split('-');
-          part.classList.toggle('is-on', step >= Number(first) && (last === '' || step <= Number(last)));
+        for (const part of section.querySelectorAll('[data-on], [data-lit]')) {
+          for (const [attribute, name] of [['data-on', 'is-on'], ['data-lit', 'is-lit']]) {
+            const ranges = part.getAttribute(attribute);
+            if (ranges !== null) part.classList.toggle(name, inSteps(ranges, step));
+          }
         }
       };
 
@@ -276,6 +285,7 @@ const notes = print && Astro.url.searchParams.has('notes');
       }
       section.instant [data-on],
       section.instant [data-on] *,
+      section.instant [data-lit],
       body.print .slide [data-on],
       body.print .slide [data-on] * {
         transition: none !important;
