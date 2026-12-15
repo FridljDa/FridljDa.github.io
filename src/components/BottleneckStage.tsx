@@ -2,7 +2,7 @@
  * "The bottleneck moves", drawn for the slides of The Missing Test Suite: the
  * loop as a pipe through three steps (the experts grade, I specify, the code
  * gets written), each as wide as its throughput. Work piles up in front of
- * the narrowest one, and the "Bottleneck" pill sits over it.
+ * the narrowest one, and a bottle marked "Bottleneck" sits over it.
  *
  * Three steps, so two <Step> clicks, as on TestSuiteStage.tsx: parts carry
  * `data-on="first-last"` and the presentation page sets `is-on` on them.
@@ -67,6 +67,22 @@ function Gate({ x, h, slot = (r) => r }: { x: number; h: number; slot?: (rect: R
     </g>
   );
 }
+
+/**
+ * The bottleneck marker: a bottle on its side, the word on its label and its
+ * neck pointing the way work flows. 244 wide, 50 high, centred on (x, y).
+ */
+const BOTTLE =
+  'M-122,-13 Q-122,-25 -110,-25 L52,-25 Q70,-25 80,-12 Q86,-8 94,-8 L108,-8 L108,8 L94,8 Q86,8 80,12 Q70,25 52,25 L-110,25 Q-122,25 -122,13 Z';
+const Bottle = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d={BOTTLE} fill={color('warn')} />
+    <rect x={108} y={-11} width={14} height={22} rx={3} fill="#1f2937" />
+    <text x={-30} dy="0.35em" textAnchor="middle" fontSize={22} fontWeight={700} fill="#1f2937">
+      Bottleneck
+    </text>
+  </g>
+);
 
 const Label = ({ x, y, children }: { x: number; y: number; children: ReactNode }) => (
   <text x={x} y={y} textAnchor="middle" fontSize={24} fontWeight={600} fill={color('text')}>
@@ -162,12 +178,9 @@ export function BottleneckStage() {
           </Label>
         </g>
 
-        {/* The bottleneck: one pill, and it moves. */}
+        {/* The bottleneck: one bottle, and it moves. */}
         <g {...on([[2]], 'bn-pill')}>
-          <rect x={X.coder - 84} y={16} width={168} height={42} rx={21} fill={color('warn')} />
-          <text x={X.coder} y={37} dy="0.35em" textAnchor="middle" fontSize={22} fontWeight={700} fill="#1f2937">
-            Bottleneck
-          </text>
+          <Bottle x={X.coder + 6} y={37} />
         </g>
       </svg>
     </div>
