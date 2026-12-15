@@ -171,7 +171,10 @@
   z-index: 1;
   background: var(--lv-surface);
   transform: translate(-274px, 151px) scale(1.7);
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.5s ease,
+    filter 0.5s ease;
 }
 .review-screen .card.message.is-on {
   transform: none;
@@ -244,4 +247,27 @@
 }
 .review-stage.rounds .grow.is-on .grow-node {
   transition-delay: 2s;
+}
+
+/* The spotlight: a part that is on but not what the step is about is dimmed,
+   as the maps dim the parts a section is not about. */
+.review-stage .is-on[data-lit]:not(.is-lit) {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.review-stage .fade[data-lit] {
+  transition:
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+.review-stage .route[data-lit] {
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
+}
+.review-stage .round-card[data-lit] {
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s ease-out,
+    filter 0.4s ease;
 }

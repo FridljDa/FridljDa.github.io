@@ -6,7 +6,9 @@
  *
  * Each click is a step: the stage's parts carry `data-on="first-last"` (an
  * open range without a last), and the presentation page sets `is-on` on the
- * parts of the current step, counting the slide's <Step> clicks. Parts fade,
+ * parts of the current step, counting the slide's <Step> clicks. A moving
+ * spotlight: parts with `data-lit` are dimmed outside their steps, so each
+ * step lights only what it is about. Parts fade,
  * move and draw between steps with CSS (test-suite-stage.css). Rendered on
  * the server at step 0; the print view shows the last step.
  *
@@ -31,10 +33,17 @@ type Range = readonly [number, number?];
 
 const isOn = ([first, last = Infinity]: Range, step: number) => step >= first && step <= last;
 
-/** A part's attributes: its steps, and `is-on` if it shows at step 0. */
-const part = (range: Range, className: string) => ({
-  'data-on': `${range[0]}-${range[1] ?? ''}`,
-  className: isOn(range, 0) ? `${className} is-on` : className,
+const spec = (ranges: Range[]) => ranges.map(([first, last]) => `${first}-${last ?? ''}`).join(',');
+
+/**
+ * A part's attributes: the steps it shows in, and, with `lit`, the steps it
+ * is in the spotlight; outside them it is dimmed, as the maps dim what a
+ * section is not about. Classes as at step 0.
+ */
+const part = (range: Range, className: string, lit?: Range[]) => ({
+  'data-on': spec([range]),
+  ...(lit && { 'data-lit': spec(lit) }),
+  className: [className, isOn(range, 0) && 'is-on', lit?.some((r) => isOn(r, 0)) && 'is-lit'].filter(Boolean).join(' '),
 });
 
 // The tree is drawn in ShadowLoop.tsx's units; SCALE pixels each, its top
@@ -105,13 +114,13 @@ function Tree({ hidden }: { hidden: { nodes: Node[]; edges: string[] } }) {
 }
 
 /** A message's way down the tree: root, a parent, then that parent's Other. */
-function Route({ range, parent, leaf, stroke }: { range: Range; parent: Node; leaf: Node; stroke: string }) {
+function Route({ range, parent, leaf, stroke, lit }: { range: Range; parent: Node; leaf: Node; stroke: string; lit?: Range[] }) {
   const box = (id: Node) => {
     const n = NODES[id];
     return <rect x={n.x} y={n.y - NODE_H / 2} width={n.w} height={NODE_H} rx={9} fill="none" stroke={stroke} strokeWidth={4} />;
   };
   return (
-    <g {...part(range, 'route')}>
+    <g {...part(range, 'route', lit)}>
       <path className="draw" d={`${edgeD('root', parent)} ${edgeD(parent, leaf)}`} fill="none" stroke={stroke} strokeWidth={4} strokeLinecap="round" pathLength={1} />
       <g className="route-boxes">
         <circle cx={ROOT.x} cy={ROOT.y} r={ROOT.r} fill="none" stroke={stroke} strokeWidth={4} />
@@ -228,9 +237,9 @@ const Icon = ({ children, viewBox }: { children: ReactNode; viewBox: string }) =
   </svg>
 );
 
-function Card({ icon, who, children, range, className = 'card fade' }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; className?: string }) {
+function Card({ icon, who, children, range, lit, className = 'card fade' }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string }) {
   return (
-    <div {...part(range, className)}>
+    <div {...part(range, className, lit)}>
       {icon}
       <div>
         <div className="card-who">{who}</div>
@@ -254,6 +263,7 @@ function ReviewScreen() {
         {/* Off at step 0: zoomed in to the middle of the stage. */}
         <Card
           range={[1]}
+          lit={[[0, 2]]}
           className="card message"
           icon={
             <Icon viewBox="-18 -18 36 36">
@@ -272,6 +282,7 @@ function ReviewScreen() {
         <h3 {...part([2], 'fade')}>Suggested reply</h3>
         <Card
           range={[2]}
+          lit={[[2, 2]]}
           icon={
             <Icon viewBox="-18 -18 36 36">
               <Reply x={0} y={0} stroke={ALEX} />
@@ -282,7 +293,7 @@ function ReviewScreen() {
           Dear Alex Carter, to help with your login, please reply with the email address on your account.
         </Card>
 
-        <div {...part([3], 'verdict fade')}>
+        <div {...part([3], 'verdict fade', [[3, 3]])}>
           <h3>Verdict</h3>
           <span className="chip ok">✓ Approve</span>
           <span className="chip bad selected">✗ Reject</span>
@@ -293,6 +304,7 @@ function ReviewScreen() {
         <h3 {...part([4], 'fade')}>Comments</h3>
         <Card
           range={[4]}
+          lit={[[4, 4]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} />
@@ -308,6 +320,7 @@ function ReviewScreen() {
         </Card>
         <Card
           range={[5]}
+          lit={[[5]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} stroke={color('added')} />
@@ -341,7 +354,7 @@ function Rounds() {
         const { x, w, h } = ROUND_CARD;
         return (
           <g key={round.quote}>
-            <g {...part(range, 'round-card')}>
+            <g {...part(range, 'round-card', [[i + 1, i + 1]])}>
               <rect x={x} y={round.y - h / 2} width={w} height={h} rx={10} fill={color('surface')} stroke={color('node-border')} strokeWidth={2} />
               <Person x={x + 30} y={round.y} scale={0.9} fill={round.fill} />
               <text x={x + 56} y={round.y} dy="0.35em" fontSize={22} fill={color('text')}>
@@ -377,12 +390,12 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
             : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked.'
         }
       >
-        <g {...part(loop ? [1] : [0], 'fade tree-base')}>
+        <g {...part(loop ? [1] : [0], 'fade tree-base', loop ? [[1, 1], [6]] : [[0]])}>
           <Tree hidden={hidden} />
         </g>
         {loop ? (
           <>
-            <Route range={[1, 5]} parent="access" leaf="accessOther" stroke={ALEX} />
+            <Route range={[1, 5]} parent="access" leaf="accessOther" stroke={ALEX} lit={[[1, 1]]} />
             <Growth range={[6]} edge={['access', 'locked']} node="locked" />
           </>
         ) : (
