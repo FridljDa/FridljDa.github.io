@@ -362,7 +362,7 @@ function TwoRequests() {
         <rect x={x} y={y - h / 2} width={w} height={h} rx={10} fill={color('surface')} stroke={color('node-border')} strokeWidth={2} />
         <Person x={x + 30} y={y} scale={0.9} fill={fill} />
         <text x={x + 56} y={y} dy="0.35em" fontSize={22} fill={color('text')}>
-          “Locked out,<tspan className="unanswered"> and card blocked</tspan>”
+          “Locked out, and card blocked”
         </text>
       </g>
       <Route range={[step]} parent="access" leaf="locked" stroke={fill} />

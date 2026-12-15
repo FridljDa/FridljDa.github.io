@@ -164,7 +164,7 @@ const CONDITIONS = [
   {
     heading: 'Why it needed a loop',
     tiles: [
-      { icon: IterateIcon, label: 'Found by iterating', detail: 'The rules came out one rejected draft at a time' },
+      { icon: IterateIcon, label: 'Easier to judge than to write down', detail: 'Experts could tell a draft was wrong; nobody could list every case up front' },
       { icon: OnePlaceIcon, label: 'One-place fixes', detail: 'Two sentences of plan, one overnight run' },
     ],
   },

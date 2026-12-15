@@ -253,15 +253,6 @@
   transition-delay: 2s;
 }
 
-/* The request the branch leaves unanswered greys out once the route is down. */
-.review-stage .unanswered {
-  transition: fill 0.5s ease 1.2s;
-}
-.review-stage .round-card.is-on .unanswered {
-  fill: var(--lv-muted);
-  text-decoration: line-through;
-}
-
 /* The spotlight: a part that is on but not what the step is about is dimmed,
    as the maps dim the parts a section is not about. */
 .review-stage .is-on[data-lit]:not(.is-lit) {
