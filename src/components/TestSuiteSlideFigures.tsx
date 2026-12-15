@@ -3,7 +3,8 @@
  * needs a visual the post doesn't have:
  *
  * - DarkFactory: a spec goes in, a coding agent and its tests loop inside a
- *   dark box, tested code comes out.
+ *   dark box, tested code comes out. In the live deck the loop flows
+ *   (.factory-loop, styled in the presentation page).
  * - Conditions: the four conditions that made the loop work, as tiles.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
@@ -50,8 +51,8 @@ export function DarkFactory() {
       <rect x={250} y={40} width={400} height={220} rx={22} fill="#1f2937" />
       <Agent x={360} y={150} scale={1.7} typing={1} />
       <Evals x={540} y={150} scale={1.7} />
-      <path d="M392,112 Q450,70 508,112" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
-      <path d="M508,188 Q450,230 392,188" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <path className="factory-loop" d="M392,112 Q450,70 508,112" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
+      <path className="factory-loop" d="M508,188 Q450,230 392,188" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#factory-loop)" />
       <Text x={450} y={300} size={20} weight={500} fill={color('muted')}>
         Nobody reads the code
       </Text>

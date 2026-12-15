@@ -449,7 +449,21 @@ const notes = print && Astro.url.searchParams.has('notes');
         translate: 0 0;
         scale: 1;
       }
+      /* The dark factory runs: its loop flows while the slide is up. */
+      body.live .reveal section.present .factory-loop {
+        stroke-dasharray: 10 8;
+        animation: factory-run 1s linear infinite;
+      }
+      @keyframes factory-run {
+        to {
+          stroke-dashoffset: -18;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
+        body.live .reveal section.present .factory-loop {
+          stroke-dasharray: none;
+          animation: none;
+        }
         body.live .reveal .slides section .fragment {
           translate: none;
           scale: none;
