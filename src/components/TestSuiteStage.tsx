@@ -167,28 +167,18 @@ interface Beat {
 }
 
 const LOOP: Beat[] = [
-  { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client; the project behind it is real.' },
-  { title: 'The model picks the request; code decides what happens', actor: 'support', caption: 'No Account locked intent yet, so Alex lands in Other.' },
-  { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'The draft waits in the review tool.' },
+  { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
+  { title: 'The model picks the request; code decides what happens', actor: 'support', caption: 'No Account locked intent yet.' },
+  { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
-  {
-    title: 'One rejection, two unwritten rules',
-    actor: 'expert',
-    caption: (
-      <>
-        <strong>Never ask for what we can find.</strong>
-        <br />
-        <strong>Locked: unlock link, or security if flagged.</strong>
-      </>
-    ),
-  },
+  { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Nobody wrote these down. A draft brought them out.' },
   { title: 'Step 2: I specify the fix', actor: 'me', caption: 'Where the fix goes, what it does. Not the code.' },
-  { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'By morning: a new intent, an eval case, a green build.' },
+  { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
 
 const ROUNDS_BEAT: Beat = {
   title: 'Each rejection grows the tree by a branch',
-  caption: 'Nobody designed this tree up front. The rejections grew it.',
+  caption: 'Nobody designed this tree up front.',
 };
 
 /** The titles, actors and captions of each step, cross-fading in place. */
