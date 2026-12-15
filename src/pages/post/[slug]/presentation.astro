@@ -428,8 +428,33 @@ const notes = print && Astro.url.searchParams.has('notes');
       body.live .reveal .slide-number a {
         color: inherit;
       }
-      body.live .reveal .fragment {
-        transition: opacity 0.25s ease;
+      /* A step rises a few pixels into place, which draws the eye to what's
+         new; a screenshot drops onto the pile. Short and small, and off for
+         anyone who asks for reduced motion. */
+      body.live .reveal .slides section .fragment {
+        translate: 0 14px;
+        transition:
+          opacity 0.3s ease,
+          translate 0.3s ease;
+      }
+      body.live .reveal .slides section .collage .fragment {
+        translate: 0 -28px;
+        scale: 1.04;
+        transition:
+          opacity 0.35s ease,
+          translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1),
+          scale 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+      body.live .reveal .slides section .fragment.visible {
+        translate: 0 0;
+        scale: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.live .reveal .slides section .fragment {
+          translate: none;
+          scale: none;
+          transition: opacity 0.2s ease;
+        }
       }
 
       /* Speaker notes under each slide, on screen and when printed. */
