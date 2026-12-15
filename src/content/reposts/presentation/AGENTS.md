@@ -40,6 +40,10 @@ Motion stays small: slides fade into each other, a step rises a few pixels
 into place, and a screenshot drops onto its pile. reveal.js's other effects
 (slide, zoom and 3D transitions, Auto-Animate, dimming earlier steps) were
 tried against this deck and left out as more distracting than helpful.
+A figure may move when the motion is its point: a loop that runs flows while
+its slide is up, and a figure that grows does so a click at a time (a figure's
+`<g class="fragment">` groups, styled in the presentation page), never as a
+clip that plays on its own.
 
 ## Find the talk first
 

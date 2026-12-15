@@ -450,6 +450,34 @@ const notes = print && Astro.url.searchParams.has('notes');
         translate: 0 0;
         scale: 1;
       }
+
+      /* The tree grows: a rejected ticket slides in from the right, then its
+         branch draws and its new intent fades in. */
+      body.live .reveal .slides section .tree-round.fragment {
+        translate: none;
+      }
+      body.live .reveal .tree-round .tree-card {
+        translate: 60px 0;
+        transition: translate 0.4s ease-out;
+      }
+      body.live .reveal .tree-round .tree-growth {
+        opacity: 0;
+        transition: opacity 0.4s ease 0.7s;
+      }
+      body.live .reveal .tree-round .tree-edge {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 0.6s ease-in-out 0.7s;
+      }
+      body.live .reveal .tree-round.visible .tree-card {
+        translate: 0 0;
+      }
+      body.live .reveal .tree-round.visible .tree-growth {
+        opacity: 1;
+      }
+      body.live .reveal .tree-round.visible .tree-edge {
+        stroke-dashoffset: 0;
+      }
       /* The dark factory runs: its loop flows while the slide is up, and so
          does the same loop on step 4's map, the factory part of the system. */
       body.live .reveal section.present .factory-loop,
@@ -472,6 +500,13 @@ const notes = print && Astro.url.searchParams.has('notes');
           translate: none;
           scale: none;
           transition: opacity 0.2s ease;
+        }
+        body.live .reveal .tree-round .tree-card,
+        body.live .reveal .tree-round .tree-growth,
+        body.live .reveal .tree-round .tree-edge {
+          translate: none;
+          stroke-dasharray: none;
+          transition: none;
         }
       }
 
