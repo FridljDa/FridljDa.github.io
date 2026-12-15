@@ -8,6 +8,7 @@ import SystemMap from '../../../components/SystemMap.astro';
 import Step from '../../../components/presentation/Step.astro';
 import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
 import Stage from '../../../components/TestSuiteStage.astro';
+import Collage from '../../../components/TestSuiteCollage.astro';
 
 {/* The second slide names TNG on the owner's request: the talk was given
     there, and many people there are building dark factories. */}
@@ -45,13 +46,18 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 </Slide>
 
+<Slide title="A dark factory runs on verdicts. A customer reply gets none.">
+![Code gets a verdict from tests and linters on every attempt; a support agent's reply has no test suite and gets a verdict only when an expert reads it.](/images/blog/the-missing-test-suite/linkedin/verdict.png)
+
+<Notes>
+- Coding agents work because every attempt gets a verdict: try, the tests answer, try again. Nobody reads the code.
+- A business process has no tests. Its rules live in the heads of the people handling the tickets.
+- The only check on a reply: an expert reading it. That is the missing test suite.
+</Notes>
+</Slide>
+
 <Slide title="Today I'd start with an agent, not a workflow">
-<div class="collage">
-<a class="shot fragment" style="left: 0; top: 34px; transform: rotate(-6deg)" href="https://cognition.com/blog/dont-build-multi-agents"><div class="bar"><i></i><i></i><i></i><span>cognition.com · June 2025</span></div><img src="/images/blog/the-missing-test-suite/presentation/cognition.png" alt="Screenshot of Cognition's post Don't Build Multi-Agents." /></a>
-<a class="shot fragment" style="left: 236px; top: 74px; transform: rotate(3deg)" href="https://lethain.com/agents-coordinators/"><div class="bar"><i></i><i></i><i></i><span>lethain.com · December 2025</span></div><img src="/images/blog/the-missing-test-suite/presentation/larson.png" alt="Screenshot of Will Larson's post Building an internal agent: Code-driven vs LLM-driven workflows." /></a>
-<a class="shot fragment" style="left: 470px; top: 18px; transform: rotate(-3deg)" href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop"><div class="bar"><i></i><i></i><i></i><span>claude.com · October 2026</span></div><img src="/images/blog/the-missing-test-suite/presentation/anthropic.png" alt="Screenshot of Anthropic's article Building agents: When to fold subagents into your main agent loop." /></a>
-<a class="shot fragment" style="left: 700px; top: 66px; transform: rotate(5deg)" href="https://microsoft.github.io/FreeHand/"><div class="bar"><i></i><i></i><i></i><span>microsoft.github.io · December 2026</span></div><img src="/images/blog/the-missing-test-suite/presentation/freehand.png" alt="Screenshot of Microsoft's Freehand: The Bitter Lesson Comes to Agent Harnesses." /></a>
-</div>
+<Collage build />
 
 <p class="fragment line">Early 2026, we built a workflow. Take it as given.</p>
 
@@ -62,17 +68,7 @@ TNG Technology Consulting<br />18 December 2026
 - Larson: start with the LLM in charge; move a path into code once it's common and the agent gets it wrong.
 - Anthropic: fold subagents back into one loop; often as good or better on quality, cost and latency.
 - Freehand: one bash tool and a short prompt beat heavier harnesses.
-- With an agent, fixes go into prompts, examples and skills instead of tree branches. Grading and overnight fixes hold either way. Mine: [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
-</Notes>
-</Slide>
-
-<Slide title="A dark factory runs on verdicts. A customer reply gets none.">
-![Code gets a verdict from tests and linters on every attempt; a support agent's reply has no test suite and gets a verdict only when an expert reads it.](/images/blog/the-missing-test-suite/linkedin/verdict.png)
-
-<Notes>
-- Coding agents work because every attempt gets a verdict: try, the tests answer, try again. Nobody reads the code.
-- A business process has no tests. Its rules live in the heads of the people handling the tickets.
-- The only check on a reply: an expert reading it. That is the missing test suite.
+- Grading and overnight fixes hold either way. I come back to these at the end.
 </Notes>
 </Slide>
 
@@ -100,11 +96,6 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 
 <Step>
-- The workflow we built, in one picture: a tree of intents. Every parent has an "Other", so gaps show.
-- No Account locked intent yet, so Alex lands in Other, and a fallback writes the draft.
-</Step>
-
-<Step>
 - Shadow deployment: the draft goes to the review screen, never to the customer.
 - Ask the room: what's wrong with it? (We already have the account number.)
 </Step>
@@ -125,7 +116,8 @@ TNG Technology Consulting<br />18 December 2026
 </Step>
 
 <Step>
-- A nightly run picks up every specified fix at once. For Alex: a new Account locked intent. With an agent, it would be a line in its prompt; the loop stays the same.
+- A nightly run picks up every specified fix at once.
+- The support agent's tree of intents. Every parent has an "Other", so gaps show; Alex had landed there. Now: a new Account locked intent.
 - The logic sits in small, separate places, so most fixes are a change in one place.
 </Step>
 </Slide>
@@ -199,19 +191,17 @@ It worked here.<br />Would it work for you?
 </Notes>
 </Slide>
 
-<Slide title="What I'd change: start with an agent" build>
-<div>
-- No single branch: "Locked out, and card blocked" gets a whole answer.
-- No branch for every request and state: a rejection becomes a line in the prompt.
-- Less to build: into shadow sooner.
-</div>
+<Slide title="Next time: start with an agent">
+<Collage />
+
+<p class="line">Their case held here too.</p>
 
 <Notes>
-- Done right, much of what we built goes away.
-- The tree is rigid: once a message is in a branch, it stays there. Two requests in one message, and one goes unanswered. The posts from slide 3 argue against fixed workflows the same way.
-- A workflow needs a branch for every kind of request against every state of its record; the grid grew faster than the tickets it covered.
-- The small blast radius took away the workflow's best argument: in shadow nothing is sent, and an unlock waits for a person anyway.
-- Code can still take over a request type later, once it's common and the agent keeps failing, or can't be undone. More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
+- Back to the posts from the start. Done again, I'd start with an agent, for their reasons.
+- One branch per message: "Locked out, and card blocked" got half an answer.
+- A tree to build first: a branch for every request and every state, before the first draft.
+- And the workflow's best argument, control, mattered less here: in shadow nothing is sent.
+- More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
 </Notes>
 </Slide>
 

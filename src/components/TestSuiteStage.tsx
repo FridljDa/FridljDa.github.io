@@ -12,10 +12,10 @@
  * move and draw between steps with CSS (test-suite-stage.css). Rendered on
  * the server at step 0; the print view shows the last step.
  *
- * - `loop`: Alex's message, zoomed in, moves into the review screen; the tree
- *   routes it to Other; the support agent's draft, the expert's grade and
- *   comment, and my comment arrive; the coding agent grows Account locked.
- *   Seven steps, so six <Step> clicks.
+ * - `loop`: Alex's message, zoomed in, moves into the review screen with the
+ *   support agent's draft; the expert's grade and comment, and my comment
+ *   arrive; then the tree shows, only now that it matters, and the coding
+ *   agent grows Account locked in it. Six steps, so five <Step> clicks.
  * - `rounds`: the same tree, Account locked already grown; two more rejected
  *   tickets grow Password reset and a second parent for Account locked; then
  *   a message with two requests goes down one branch, half of it unanswered.
@@ -171,13 +171,15 @@ interface Beat {
 
 const LOOP: Beat[] = [
   { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
-  { title: 'The support agent routes it down a tree of intents', actor: 'support', caption: 'No Account locked intent yet.' },
   { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Nobody wrote these down. A draft brought them out.' },
   { title: 'Step 2: I specify the fix', actor: 'me', caption: 'Where the fix goes, what it does. Not the code.' },
   { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
+
+/** The step the tree first shows in: when the coding agent grows its branch. */
+const LOOP_GROWS = LOOP.length - 1;
 
 const ROUNDS_BEATS: Beat[] = [
   { title: 'Each rejection grows the tree by a branch', caption: 'Nobody designed this tree up front.', steps: 3 },
@@ -263,7 +265,7 @@ function ReviewScreen() {
         {/* Off at step 0: zoomed in to the middle of the stage. */}
         <Card
           range={[1]}
-          lit={[[0, 2]]}
+          lit={[[0, 1]]}
           className="card message"
           icon={
             <Icon viewBox="-18 -18 36 36">
@@ -279,10 +281,11 @@ function ReviewScreen() {
           My account NSB01234 is locked and I can’t get in. Can you help?
         </Card>
 
-        <h3 {...part([2], 'fade')}>Suggested reply</h3>
+        <h3 {...part([1], 'fade reply')}>Suggested reply</h3>
         <Card
-          range={[2]}
-          lit={[[2, 2]]}
+          range={[1]}
+          lit={[[1, 1]]}
+          className="card fade reply"
           icon={
             <Icon viewBox="-18 -18 36 36">
               <Reply x={0} y={0} stroke={ALEX} />
@@ -293,7 +296,7 @@ function ReviewScreen() {
           Dear Alex Carter, to help with your login, please reply with the email address on your account.
         </Card>
 
-        <div {...part([3], 'verdict fade', [[3, 3]])}>
+        <div {...part([2], 'verdict fade', [[2, 2]])}>
           <h3>Verdict</h3>
           <span className="chip ok">✓ Approve</span>
           <span className="chip bad selected">✗ Reject</span>
@@ -301,10 +304,10 @@ function ReviewScreen() {
           <span className="chip selected">Wrong process</span>
         </div>
 
-        <h3 {...part([4], 'fade')}>Comments</h3>
+        <h3 {...part([3], 'fade')}>Comments</h3>
         <Card
-          range={[4]}
-          lit={[[4, 4]]}
+          range={[3]}
+          lit={[[3, 3]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} />
@@ -319,8 +322,8 @@ function ReviewScreen() {
           We have the account number: never ask for what we can find. Locked: unlock link, or security if flagged.
         </Card>
         <Card
-          range={[5]}
-          lit={[[5]]}
+          range={[4]}
+          lit={[[4]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} stroke={color('added')} />
@@ -408,18 +411,15 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
         role="img"
         aria-label={
           loop
-            ? 'The support agent’s intent tree routes Alex’s locked-account message to Other; after the expert’s rejection and my comment, the coding agent grows an Account locked intent.'
+            ? 'After the expert’s rejection and my comment, the coding agent grows an Account locked intent in the support agent’s tree of intents.'
             : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked. A message asking about a locked account and a blocked card goes down Account locked only.'
         }
       >
-        <g {...part(loop ? [1] : [0], 'fade tree-base', loop ? [[1, 1], [6]] : [[0]])}>
+        <g {...(loop ? part([LOOP_GROWS], 'fade tree-base') : part([0], 'fade tree-base', [[0]]))}>
           <Tree hidden={hidden} />
         </g>
         {loop ? (
-          <>
-            <Route range={[1, 5]} parent="access" leaf="accessOther" stroke={ALEX} lit={[[1, 1]]} />
-            <Growth range={[6]} edge={['access', 'locked']} node="locked" />
-          </>
+          <Growth range={[LOOP_GROWS]} edge={['access', 'locked']} node="locked" />
         ) : (
           <Rounds />
         )}
