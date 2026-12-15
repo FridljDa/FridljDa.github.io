@@ -165,28 +165,35 @@ const CONDITIONS = [
     heading: 'Why it needed a loop',
     tiles: [
       { icon: IterateIcon, label: 'Easier to judge than to write down', detail: 'Experts could tell a draft was wrong; nobody could list every case up front' },
-      { icon: OnePlaceIcon, label: 'One-place fixes', detail: 'Two sentences of plan, one overnight run' },
     ],
   },
   {
     heading: 'Why it could run here',
     tiles: [
       { icon: BlastIcon, label: 'Small blast radius', detail: 'No draft reached a customer unchecked' },
+      { icon: OnePlaceIcon, label: 'Small, local fixes', detail: 'Each rejection meant one new branch; a two-sentence plan was enough for the coding agent' },
       { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
     ],
   },
 ];
 
-/** The two groups, their tiles as list items, so a slide with `build` shows one at a time. */
+/**
+ * The two groups, one tile per click: each tile is a fragment with its own
+ * index (the slide's `build` would make it one anyway), and a group's heading
+ * comes in with its first tile.
+ */
 export function Conditions() {
+  let index = 0;
   return (
     <div className="tile-groups">
       {CONDITIONS.map(({ heading, tiles }) => (
         <div key={heading} className="tile-group">
-          <h3>{heading}</h3>
-          <ul className="tiles">
+          <h3 className="fragment" data-fragment-index={index}>
+            {heading}
+          </h3>
+          <ul className={`tiles n${tiles.length}`}>
             {tiles.map(({ icon: Icon, label, detail }) => (
-              <li key={label}>
+              <li key={label} className="fragment" data-fragment-index={index++}>
                 <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
                   <Icon />
                 </svg>

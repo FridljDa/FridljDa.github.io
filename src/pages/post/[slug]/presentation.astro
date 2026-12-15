@@ -394,6 +394,30 @@ const notes = print && Astro.url.searchParams.has('notes');
         grid-template-columns: 1fr 1fr;
         gap: 32px;
       }
+      .slide ul.tiles.n1 {
+        grid-template-columns: 1fr;
+      }
+      .slide ul.tiles.n3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      /* Three to a row: the icon above its text. */
+      .slide ul.tiles.n3 li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 12px 22px 16px;
+      }
+      .slide ul.tiles.n3 svg {
+        width: 120px;
+      }
+      .slide ul.tiles.n3 strong {
+        font-size: 26px;
+      }
+      .slide ul.tiles.n3 span {
+        margin-top: 4px;
+        font-size: 19px;
+      }
       .slide ul.tiles li {
         display: flex;
         align-items: center;
