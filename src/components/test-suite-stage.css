@@ -1,0 +1,247 @@
+/* The stage the slides for The Missing Test Suite follow one ticket on
+   (TestSuiteStage.tsx). The presentation page sets `is-on` on the parts of
+   the current step; everything here is how a part arrives or leaves. */
+
+.review-stage {
+  position: relative;
+  width: 1136px;
+  height: 632px;
+  font-size: 17px;
+  line-height: 1.36;
+}
+.review-stage .stage-tree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.review-stage .stage-title {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+}
+
+/* Whoever acts in the step, under the tree, with one line on what happens. */
+.review-stage .stage-actors {
+  position: absolute;
+  left: 0;
+  top: 488px;
+  width: 520px;
+  height: 144px;
+}
+.review-stage .stage-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 124px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.review-stage .stage-actor svg {
+  width: 100px;
+  height: 76px;
+  overflow: visible;
+}
+.review-stage .stage-actor span {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lv-muted);
+}
+.review-stage .stage-caption {
+  position: absolute;
+  left: 140px;
+  top: 6px;
+  right: 0;
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.35;
+}
+.review-stage.rounds .stage-caption {
+  left: 0;
+}
+
+/* The review screen, as scripts/mockups/sme-review-screen.html draws it. */
+.review-screen {
+  position: absolute;
+  left: 548px;
+  top: 72px;
+  width: 588px;
+  height: 560px;
+}
+.review-screen .screen-frame {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--lv-edge);
+  border-radius: 12px;
+  background: var(--lv-surface);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
+  overflow: hidden;
+}
+.review-screen .screen-queue {
+  display: flex;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--lv-node-bg);
+  border-bottom: 1px solid var(--lv-edge);
+  font-size: 15px;
+}
+.review-screen .screen-queue span {
+  margin-left: auto;
+  color: var(--lv-muted);
+}
+.review-screen .screen-body {
+  position: relative;
+  padding: 40px 16px 0;
+}
+.review-screen h3 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lv-muted);
+}
+.review-screen .card {
+  display: flex;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--lv-node-bg);
+  border: 1px solid var(--lv-edge);
+  border-radius: 8px;
+}
+.review-screen .card + .card {
+  margin-top: 6px;
+}
+.review-screen .card p {
+  margin: 0;
+}
+.review-screen .card-who {
+  font-size: 14px;
+  color: var(--lv-muted);
+}
+.review-screen .card-who b {
+  color: var(--lv-text);
+  font-weight: 600;
+}
+.review-screen .card-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+}
+.review-screen .verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.review-screen .verdict h3 {
+  width: 100%;
+  margin-bottom: 0;
+}
+.review-screen .chip {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 1px solid var(--lv-edge);
+  border-radius: 5px;
+  background: var(--lv-node-bg);
+}
+.review-screen .chip.ok {
+  color: var(--lv-ok);
+  border-color: var(--lv-ok);
+}
+.review-screen .chip.bad + .chip {
+  margin-left: 14px;
+}
+.review-screen .chip.selected {
+  background: var(--lv-bad);
+  border-color: var(--lv-bad);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* The customer's message starts zoomed in, in the middle of the stage, and
+   moves into its place on the review screen. */
+.review-screen .card.message {
+  position: relative;
+  z-index: 1;
+  background: var(--lv-surface);
+  transform: translate(-274px, 151px) scale(1.7);
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.review-screen .card.message.is-on {
+  transform: none;
+}
+
+/* The tree: a route draws down it, a new branch draws, then its node fades in. */
+.review-stage .draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.6s ease-in-out;
+}
+.review-stage .is-on > .draw {
+  stroke-dashoffset: 0;
+}
+.review-stage .route {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.review-stage .route.is-on {
+  opacity: 1;
+}
+.review-stage .route-boxes,
+.review-stage .grow-node,
+.review-stage .round-verdict {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.review-stage .route.is-on .route-boxes,
+.review-stage .grow.is-on .grow-node,
+.review-stage .round-card.is-on .round-verdict {
+  opacity: 1;
+}
+.review-stage .grow.is-on > .draw {
+  transition-delay: 0.2s;
+}
+.review-stage .grow.is-on .grow-node {
+  transition-delay: 0.7s;
+}
+/* Alex's route starts once the message has reached the review screen. */
+.review-stage.loop .route.is-on > .draw {
+  transition-delay: 0.6s;
+}
+.review-stage.loop .route.is-on .route-boxes {
+  transition-delay: 1.1s;
+}
+
+/* Rounds: a message slides in, walks down the tree, is rejected, then its branch grows. */
+.review-stage .round-card {
+  opacity: 0;
+  translate: 40px 0;
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s ease-out;
+}
+.review-stage .round-card.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.review-stage.rounds .route.is-on > .draw {
+  transition-delay: 0.4s;
+}
+.review-stage.rounds .route.is-on .route-boxes {
+  transition-delay: 0.9s;
+}
+.review-stage .round-card.is-on .round-verdict {
+  transition-delay: 1.2s;
+}
+.review-stage.rounds .grow.is-on > .draw {
+  transition-delay: 1.5s;
+}
+.review-stage.rounds .grow.is-on .grow-node {
+  transition-delay: 2s;
+}

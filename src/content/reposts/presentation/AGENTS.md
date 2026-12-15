@@ -41,9 +41,21 @@ into place, and a screenshot drops onto its pile. reveal.js's other effects
 (slide, zoom and 3D transitions, Auto-Animate, dimming earlier steps) were
 tried against this deck and left out as more distracting than helpful.
 A figure may move when the motion is its point: a loop that runs flows while
-its slide is up, and a figure that grows does so a click at a time (a figure's
-`<g class="fragment">` groups, styled in the presentation page), never as a
-clip that plays on its own.
+its slide is up, and a figure that changes does so a click at a time, never as
+a clip that plays on its own.
+
+One picture per idea, kept in place: when slides tell one story about the
+same thing, they share one layout, and a click changes only what the story
+changes, so the eye finds the difference at once. A slide that moves through
+steps takes a `<Step>` per click (its notes are that step's, shown in the
+speaker view), and its parts carry `data-on="first-last"`; the presentation
+page sets `is-on` on the parts of the current step. The Missing Test Suite
+follows one ticket on a stage (`src/components/TestSuiteStage.tsx`): its tree
+on the left, the review screen on the right, whoever acts and one line under
+the tree. Maps that change a click at a time are stacked in a `.layers` div,
+one per step, and cross-fade; consecutive slides with the same map keep it the
+same size (a caption on both, or on neither), so a slide change reads as a
+click.
 
 ## Find the talk first
 

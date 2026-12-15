@@ -103,6 +103,23 @@ export const PRESETS = {
     tags: [{ on: 'coder', text: 'Bottleneck' }],
     description: 'Without coding agents: I would read the feedback, decide the fix and write the code myself, and writing the code would be the bottleneck.',
   },
+  // The slides' version, a click at a time: the coding agent takes over the
+  // code and is still the bottleneck, then the bottleneck moves to the experts.
+  'agent-codes': {
+    focus: ['me', 'plan', 'coder'],
+    tags: [{ on: 'coder', text: 'Bottleneck' }],
+    description: 'With a coding agent writing the code, before the experts graded steadily: the code is still the bottleneck.',
+  },
+  'experts-pace': {
+    focus: ['expert', 'graded'],
+    tags: [{ on: 'expert', text: 'Bottleneck' }],
+    description: 'The bottleneck has moved to the experts: their grading sets the pace, and the coding agent no longer limits anything.',
+  },
+  'me-next': {
+    focus: ['me'],
+    tags: [{ on: 'me', text: 'Next bottleneck' }],
+    description: 'Highlighted: me, turning feedback into a comment the coding agent can implement, marked as the next bottleneck.',
+  },
   today: {
     focus: ['expert', 'coder'],
     tags: [{ on: 'expert', text: 'Bottleneck' }],
