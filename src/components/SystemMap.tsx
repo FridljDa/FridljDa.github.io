@@ -15,7 +15,7 @@
  * the rest greyed out, so the post reads as one system seen from different
  * angles. Static: rendered on the server, no JavaScript.
  */
-import { color, PALETTE, Person, Experts, Agent, Developer, Evals, Comment, Reply, type Point } from '../remotion/shared';
+import { color, PALETTE, Me, Person, Experts, Agent, Developer, Evals, Comment, Reply, type Point } from '../remotion/shared';
 import { Dim, Badge, Tag, ArrowMarker } from './map-parts';
 
 type NodeId = 'customers' | 'tickets' | 'support' | 'store' | 'tool' | 'expert' | 'me' | 'coder' | 'tests' | 'it' | 'endpoints';
@@ -421,7 +421,7 @@ function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point;
     case 'expert':
       return <Experts x={x} y={y} scale={1.45} />;
     case 'me':
-      return agentTranslates ? <Agent x={x} y={y} scale={1.4} typing={1} /> : <Person x={x} y={y} scale={1.6} fill={color('text')} />;
+      return agentTranslates ? <Agent x={x} y={y} scale={1.4} typing={1} /> : <Me x={x} y={y} scale={1.6} />;
     case 'coder':
       return meCodes ? <Developer x={x} y={y} scale={1.6} /> : <Agent x={x} y={y} scale={1.6} typing={1} />;
     case 'tests':
@@ -496,7 +496,7 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
                 ) : r.icon === 'mine' ? (
                   <Comment x={0} y={0} stroke={color('added')} />
                 ) : r.icon === 'person' ? (
-                  <Person x={0} y={0} scale={1.1} fill={color('text')} />
+                  <Me x={0} y={0} scale={1.1} />
                 ) : (
                   <Reply x={0} y={0} stroke={color('added')} scale={1.2} />
                 )}

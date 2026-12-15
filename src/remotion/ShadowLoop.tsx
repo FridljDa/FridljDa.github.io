@@ -38,6 +38,7 @@ import {
   edgePoint,
   edgePath,
   Person,
+  Me,
   Experts,
   ReviewTool,
   Agent,
@@ -642,7 +643,7 @@ export const ShadowLoop = ({ layout = 'wide' }: { layout?: LayoutName }) => {
           </text>
         )}
         <ReviewTool x={STORE.x} y={STORE.y} />
-        <Person x={ME.x} y={ME.y} scale={1.4} fill={color('text')} />
+        <Me x={ME.x} y={ME.y} scale={1.4} />
         <Label x={ME.x} y={ME.y + 52} size={L.labelSize}>
           Me
         </Label>

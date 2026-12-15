@@ -96,7 +96,7 @@ function BlastIcon() {
       </defs>
       <circle cx={58} cy={60} r={48} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} strokeDasharray="6 5" />
       <Reply x={36} y={60} scale={1.2} stroke={color('added')} />
-      <Expert x={88} y={60} scale={0.9} />
+      <Expert x={88} y={60} scale={0.9} headset />
       <Arrow from={{ x: 112, y: 60 }} to={{ x: 140, y: 60 }} marker="blast-arrow" />
       <Person x={160} y={60} scale={0.9} fill={PALETTE[0]} />
     </>
