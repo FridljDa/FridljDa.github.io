@@ -2,6 +2,14 @@
 
 This file holds rules that span the repo. Details live in an `AGENTS.md` in the directory they cover, as deep as fits; read the one nearest to the files you change, and put new details there rather than here. Don't put one under `src/pages/`: Astro turns every `.md` file there into a page.
 
+## Pull requests: merge when CI passes
+
+The owner reviews the deployed site, not pull requests, and iterates from
+there. So once every check has passed on a pull request's current head and it
+has no merge conflict, squash-merge it without asking. Before merging a change
+to a page, look at it in the browser (for a deck, click through every slide
+and every click), since nobody else will before it goes live.
+
 ## Images: full resolution, no Astro Image pipeline
 
 Raster images are served as **original files** via plain `<img src="/images/...">` tags. The browser downscales in CSS (`object-cover`, Tailwind width classes).
