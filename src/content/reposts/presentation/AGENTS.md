@@ -107,3 +107,15 @@ three short lines.
 - **No occasion.** Like posts, a deck never names who it is for or why it was
   given, in the slides, the notes or the file name.
 - **Links on the words**, as in posts.
+
+## QR code on the closing slide
+
+The closing slide shows a QR code to the post, a static SVG in
+`src/assets/images/qr/<slug>.svg`. To make one for another deck, in a scratch
+directory run `npm i qrcode`, then:
+
+```sh
+node -e "require('qrcode').toString('https://danielfridljand.de/post/<slug>',{type:'svg',margin:2,color:{dark:'#111827',light:'#ffffff'}},(e,s)=>require('fs').writeFileSync('<repo>/src/assets/images/qr/<slug>.svg',s))"
+```
+
+Scan it from a screenshot before merging.

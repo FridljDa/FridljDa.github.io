@@ -2,7 +2,7 @@
  * "The bottleneck moves", drawn for the slides of The Missing Test Suite: the
  * loop as a pipe through three steps (the experts grade, I specify, the code
  * gets written), each as wide as its throughput. Work piles up in front of
- * the narrowest one, and the "Bottleneck" pill, with a bottle on it, sits over it.
+ * the narrowest one, and a bottle marked "Bottleneck" sits over it.
  *
  * Three steps, so two <Step> clicks, as on TestSuiteStage.tsx: parts carry
  * `data-on="first-last"` and the presentation page sets `is-on` on them.
@@ -68,12 +68,19 @@ function Gate({ x, h, slot = (r) => r }: { x: number; h: number; slot?: (rect: R
   );
 }
 
-/** A bottle, 34 high, centred on (x, y): the pill's symbol. */
+/**
+ * The bottleneck marker: a bottle on its side, the word on its label and its
+ * neck pointing the way work flows. 244 wide, 50 high, centred on (x, y).
+ */
+const BOTTLE =
+  'M-122,-13 Q-122,-25 -110,-25 L52,-25 Q70,-25 80,-12 Q86,-8 94,-8 L108,-8 L108,8 L94,8 Q86,8 80,12 Q70,25 52,25 L-110,25 Q-122,25 -122,13 Z';
 const Bottle = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`} fill="#1f2937">
-    <rect x={-4.5} y={-17} width={9} height={4} rx={1} />
-    <path d="M-3,-12 L3,-12 L3,-6 Q9,-4 9,2 L9,14 Q9,17 6,17 L-6,17 Q-9,17 -9,14 L-9,2 Q-9,-4 -3,-6 Z" />
-    <rect x={-9} y={4} width={18} height={6} fill={color('warn')} />
+  <g transform={`translate(${x} ${y})`}>
+    <path d={BOTTLE} fill={color('warn')} />
+    <rect x={108} y={-11} width={14} height={22} rx={3} fill="#1f2937" />
+    <text x={-30} dy="0.35em" textAnchor="middle" fontSize={22} fontWeight={700} fill="#1f2937">
+      Bottleneck
+    </text>
   </g>
 );
 
@@ -171,13 +178,9 @@ export function BottleneckStage() {
           </Label>
         </g>
 
-        {/* The bottleneck: one pill, and it moves. */}
+        {/* The bottleneck: one bottle, and it moves. */}
         <g {...on([[2]], 'bn-pill')}>
-          <rect x={X.coder - 104} y={12} width={208} height={50} rx={25} fill={color('warn')} />
-          <Bottle x={X.coder - 74} y={37} />
-          <text x={X.coder + 16} y={37} dy="0.35em" textAnchor="middle" fontSize={22} fontWeight={700} fill="#1f2937">
-            Bottleneck
-          </text>
+          <Bottle x={X.coder + 6} y={37} />
         </g>
       </svg>
     </div>

@@ -481,6 +481,24 @@ const notes = print && Astro.url.searchParams.has('notes');
         font-size: 28px;
         font-weight: 400;
       }
+      /* The closing slide: a QR code to the post, beside its link. */
+      .statement .closing {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        margin-top: 0.4em;
+      }
+      .statement .closing .qr {
+        flex: none;
+        width: 200px;
+        height: 200px;
+        margin: 0;
+        border-radius: 8px;
+      }
+      .statement .closing .small {
+        margin: 0;
+        line-height: 1.5;
+      }
 
       .title {
         justify-content: center;
