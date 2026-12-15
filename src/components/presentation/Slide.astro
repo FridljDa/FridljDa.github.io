@@ -10,14 +10,17 @@
  * - `split`: text on the left, a figure on the right; the figure is the last child.
  * - `statement`: one big line or two, centred, no title bar.
  * - `title`: the opening slide.
+ * - `stage`: a stage (TestSuiteStage.astro) fills the slide and brings its
+ *   own titles, one per step; no title bar.
  *
  * `build`: in the live deck, the slide's list items come up one at a time.
- * Anything else that should wait for a click takes `class="fragment"`. The
- * print view shows every slide complete.
+ * Anything else that should wait for a click takes `class="fragment"`; a
+ * slide that moves through steps takes a <Step> per click. The print view
+ * shows every slide complete.
  */
 interface Props {
   title?: string;
-  layout?: 'figure' | 'split' | 'statement' | 'title';
+  layout?: 'figure' | 'split' | 'statement' | 'title' | 'stage';
   build?: boolean;
 }
 

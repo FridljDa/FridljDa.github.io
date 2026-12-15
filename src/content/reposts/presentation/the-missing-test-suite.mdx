@@ -5,8 +5,9 @@ minutes: 20
 import Slide from '../../../components/presentation/Slide.astro';
 import Notes from '../../../components/presentation/Notes.astro';
 import SystemMap from '../../../components/SystemMap.astro';
-import PipelineFigure from '../../../components/PipelineFigure.astro';
+import Step from '../../../components/presentation/Step.astro';
 import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
+import Stage from '../../../components/TestSuiteStage.astro';
 
 {/* The second slide names TNG on the owner's request: the talk was given
     there, and many people there are building dark factories. */}
@@ -26,7 +27,7 @@ TNG Technology Consulting<br />18 December 2026
 
 <Notes>
 - About 20 minutes, then discussion.
-- A real project, from discovery to shadow deployment: an LLM automation for first-level support.
+- A real project, early 2026, from discovery to shadow deployment: an LLM automation for first-level support.
 - Not prompts or models: the part that ran like a factory, and why it worked.
 </Notes>
 </Slide>
@@ -52,11 +53,11 @@ TNG Technology Consulting<br />18 December 2026
 <a class="shot fragment" style="left: 700px; top: 66px; transform: rotate(5deg)" href="https://microsoft.github.io/FreeHand/"><div class="bar"><i></i><i></i><i></i><span>microsoft.github.io · December 2026</span></div><img src="/images/blog/the-missing-test-suite/presentation/freehand.png" alt="Screenshot of Microsoft's Freehand: The Bitter Lesson Comes to Agent Harnesses." /></a>
 </div>
 
-<p class="fragment line">We built a workflow. Take it as given.</p>
+<p class="fragment line">Early 2026, we built a workflow. Take it as given.</p>
 
 <Notes>
-- We built a workflow: code orders the steps, the model reads the message. Stakeholders wanted their templates, and it guaranteed a security check before any unlock.
-- Today I wouldn't. Click through:
+- Early 2026 we built a workflow: code orders the steps, the model reads the message. Stakeholders wanted their templates, and it guaranteed a security check before any unlock.
+- Today it's clear an agent would be nicer. Click through:
 - Cognition: one agent with shared context beats splitting the work.
 - Larson: start with the LLM in charge; move a path into code once it's common and the agent gets it wrong.
 - Anthropic: fold subagents back into one loop; often as good or better on quality, cost and latency.
@@ -75,17 +76,6 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 </Slide>
 
-<Slide title="The running example: a locked account">
-![Customer message: Hi, I'm Alex Carter and I bank with your Riverton branch. My account number is NSB01234 and I can't get in any more; it keeps saying the account is locked. Can you help me get back in?](/images/blog/the-missing-test-suite/customer-message.png)
-
-<p class="caption">Invented to protect the client; the project behind it is real.</p>
-
-<Notes>
-- Say it: the bank, Alex and the account are invented. The project is real.
-- The commonest request, simple on the surface. We follow it through the loop.
-</Notes>
-</Slide>
-
 <Slide title="The result: a draft for every ticket, a fix by morning">
 <SystemMap preset="overview" />
 
@@ -97,71 +87,67 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 </Slide>
 
-<Slide title="The model picks the request; code decides what happens">
-<PipelineFigure name="intent-dag" />
+{/* One ticket through the loop, a step per click (TestSuiteStage.tsx holds
+    each step's title and caption). The slide's Notes are for step 0, each
+    Step's for the step it brings in. */}
+
+<Slide layout="stage">
+<Stage mode="loop" />
 
 <Notes>
-- Briefly: this is what the coding agent changes every night.
-- Two narrow LLM calls: parent, then child. Every parent has an "Other", so gaps show.
-- Alex: Account access → Account locked. Then code: look up, check the flag, send the unlock link or escalate.
-- The logic sits in small, separate places, so most feedback is a change in one place.
+- Say it: the bank, Alex and the account are invented. The project is real.
+- The commonest request, simple on the surface. We follow this one ticket through the loop.
 </Notes>
-</Slide>
 
-<Slide title="Step 1: experts grade every draft" layout="split" build>
-<div>
-- Every real ticket gets a draft. None is sent.
-- Graded while answering the ticket anyway.
-</div>
+<Step>
+- The message goes into the review screen; the tree is the support agent.
+- Two narrow LLM calls: parent, then child. Every parent has an "Other", so gaps show. Then code decides: look up, check the flag, send the link or escalate.
+- No Account locked intent yet, so Alex lands in Other, and a fallback writes the draft.
+- More in [Architecture of a First-Level Support Automation](https://danielfridljand.de/post/first-level-support-automation).
+</Step>
 
-![Mocked-up review screen: the customer's locked-account message and the proposed reply, which asks for the email address on the account.](/images/blog/the-missing-test-suite/review-screen-reply.png)
+<Step>
+- Shadow deployment: the draft goes to the review screen, never to the customer.
+- Ask the room: what's wrong with it? (We already have the account number.)
+</Step>
 
-<Notes>
+<Step>
 - The experts: support staff answering these tickets anyway. Good draft: paste it. Bad: write their own.
-- A mockup. Before Account locked existed, Alex landed in "Other", and the fallback wrote this.
-- Ask the room: what's wrong? (We already have the account number.)
-</Notes>
-</Slide>
+- Reject, wrong process. Seconds of their time.
+</Step>
 
-<Slide title="One rejection, two unwritten rules" layout="split" build>
-<div>
-- **Never ask for what we can find.**
-- **Locked: send the unlock link, or escalate if flagged.**
-- Grading is the test suite.
-</div>
-
-![The same review screen, graded: verdict Reject, reason Wrong process, and the reviewer's comment.](/images/blog/the-missing-test-suite/review-screen-graded.png)
-
-<Notes>
-- Reject, wrong process, plus a comment.
+<Step>
 - Nobody can write these rules down up front. Shown a draft, an expert sees the error at once.
 - Grading does two jobs: the verdict a coding agent gets from tests, and how the rules get written down.
-</Notes>
-</Slide>
+</Step>
 
-<Slide title="Step 2: I specify the fix" layout="split" build>
-<div>
-- A batch of feedback, one sitting.
-- Per comment: where the fix goes, what it does.
-</div>
-
-![The same review screen with my comment added: add an Account locked intent that looks the customer up by account number, then sends the unlock link or routes to security if flagged.](/images/blog/the-missing-test-suite/review-screen-fix.png)
-
-<Notes>
-- Where the fix goes, what it does. Not the code.
-- This comment is the factory's work order. Two sentences usually do.
+<Step>
+- Where the fix goes, what it does. Not the code. This comment is the factory's work order.
 - Questions go in the tool, next to the ticket. That's how one developer kept up with ten experts.
-</Notes>
+</Step>
+
+<Step>
+- A nightly run picks up every specified fix at once. For Alex: a new Account locked intent.
+- The logic sits in small, separate places, so most fixes are a change in one place.
+</Step>
 </Slide>
 
-<Slide title="Step 3: a coding agent implements it overnight">
-<SystemMap preset="implement" />
+<Slide layout="stage">
+<Stage mode="rounds" />
 
 <Notes>
-- A nightly run picks up every specified fix at once.
-- For Alex: a new Account locked intent.
-- By morning: a branch, an eval case, a green build.
+- Same tree, the review screen put aside. Alex's fix is in.
+- Each click: a new kind of message, the support agent walks it down to an Other, the draft is rejected, and by morning there's a branch for it.
 </Notes>
+
+<Step>
+- Password reset: down Account access to Other, rejected, a new leaf.
+</Step>
+
+<Step>
+- A card case lands in Card services' Other. The fix: Account locked gets a second parent.
+- Nobody designed this tree up front. It keeps growing as long as experts grade.
+</Step>
 </Slide>
 
 <Slide title="Step 4: evals and CI check it">
@@ -191,16 +177,6 @@ TNG Technology Consulting<br />18 December 2026
 </Notes>
 </Slide>
 
-<Slide title="Each rejection grows the tree by a branch">
-<SlideFigure name="tree-grows" />
-
-<Notes>
-- One round per click: a rejected ticket comes in, and by morning the tree has a branch for it.
-- Password reset, then Account locked. Then a card case teaches Account locked a second parent.
-- Nobody designed this tree up front. The experts' rejections grew it.
-</Notes>
-</Slide>
-
 <Slide layout="statement">
 It worked here.<br />Would it work for you?
 
@@ -221,26 +197,49 @@ It worked here.<br />Would it work for you?
 </Notes>
 </Slide>
 
-<Slide title="With coding agents, the experts' time sets the pace">
-<SystemMap preset="today" />
+<Slide title="The bottleneck moves">
+<div class="layers">
+<div class="fade is-on" data-on="0-0"><SystemMap preset="before" /></div>
+<div class="fade" data-on="1-1"><SystemMap preset="agent-codes" /></div>
+<div class="fade" data-on="2-"><SystemMap preset="experts-pace" /></div>
+</div>
+
+<p class="caption">[Goldratt's Theory of Constraints](https://en.wikipedia.org/wiki/Theory_of_constraints): every system has one; lift it, and the next one sets the pace.</p>
 
 <Notes>
-- Without a coding agent, I'd have been the slow part. With one, fixes came overnight, and the experts' time set the pace.
+- Every system has a bottleneck, and it moves. Goldratt called it the Theory of Constraints.
+- Without coding agents: I'd write the code myself, and coding would be the slow part.
+</Notes>
+
+<Step>
+- A coding agent writes the code. At first, it's still the bottleneck: the experts' grades pile up waiting for fixes.
+</Step>
+
+<Step>
+- With fixes ready by morning, the bottleneck moved: getting knowledge out of the experts' heads.
 - So reviewer time is a hard input to the estimate.
 - Next time: shadow deployment sooner. Waiting for offline numbers cost weeks of grades.
-</Notes>
+</Step>
 </Slide>
 
 <Slide title="Next step to a dark factory: take me out of step 2">
-<SystemMap preset="could-be" />
+<div class="layers">
+<div class="fade is-on" data-on="0-0"><SystemMap preset="me-next" /></div>
+<div class="fade" data-on="1-"><SystemMap preset="could-be" /></div>
+</div>
+
+<p class="caption">In March 2026 this still took me. The next models may do it on their own.</p>
 
 <Notes>
-- Step 2 is me: one engineer on the critical path of every improvement.
-- A coding agent on the raw feedback did worse than me. Skills and guidelines narrowed the gap, didn't close it.
-- An agent with memory, like [Hermes](https://hermes-agent.nousresearch.com/) or [Harness²](https://github.com/google-research/harness2), could rewrite its skills from each batch of grades. Only the experts would be left in the loop.
-- The risk is drift. Only grading catches it, and grading is the bottleneck.
-- Unsolved. Solvable, I think, with a better loop rather than more of my time.
+- Once the experts grade steadily, the next bottleneck is me: one engineer on the critical path of every improvement.
+- In March 2026, a coding agent on the raw feedback did worse than me. Skills and guidelines narrowed the gap, didn't close it.
 </Notes>
+
+<Step>
+- Swap me for an agent with skills. With memory, like [Hermes](https://hermes-agent.nousresearch.com/) or [Harness²](https://github.com/google-research/harness2), it could rewrite its skills from each batch of grades. Only the experts would be left in the loop.
+- The next generation of models may just do this on their own. In March 2026 it still needed me.
+- The risk is drift. Only grading catches it, and grading is the bottleneck.
+</Step>
 </Slide>
 
 <Slide layout="statement">

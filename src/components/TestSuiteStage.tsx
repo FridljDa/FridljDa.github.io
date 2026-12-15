@@ -1,0 +1,399 @@
+/**
+ * The stage the slides for The Missing Test Suite follow one ticket on: the
+ * support agent's intent tree on the left, the review screen on the right
+ * (drawn like scripts/mockups/sme-review-screen.html), and under the tree
+ * whoever acts in the current step, with one line on what happens.
+ *
+ * Each click is a step: the stage's parts carry `data-on="first-last"` (an
+ * open range without a last), and the presentation page sets `is-on` on the
+ * parts of the current step, counting the slide's <Step> clicks. Parts fade,
+ * move and draw between steps with CSS (test-suite-stage.css). Rendered on
+ * the server at step 0; the print view shows the last step.
+ *
+ * - `loop`: Alex's message, zoomed in, moves into the review screen; the tree
+ *   routes it to Other; the support agent's draft, the expert's grade and
+ *   comment, and my comment arrive; the coding agent grows Account locked.
+ *   Seven steps, so six <Step> clicks.
+ * - `rounds`: the same tree, Account locked already grown; two more rejected
+ *   tickets grow Password reset and a second parent for Account locked.
+ *   Three steps, so two <Step> clicks.
+ *
+ * The example is the posts' invented one (Northstar Bank, Alex Carter).
+ */
+import type { ReactNode } from 'react';
+import { color, edgePath, Agent, Comment, Envelope, Expert, Grade, Person, PALETTE, Reply } from '../remotion/shared';
+import { EDGES, inPoint, NODE_H, NODES, outPoint, ROOT, type Id } from '../remotion/ShadowLoop';
+
+type Node = keyof typeof NODES;
+
+/** The steps a part shows in, first to last; without a last, to the end. */
+type Range = readonly [number, number?];
+
+const isOn = ([first, last = Infinity]: Range, step: number) => step >= first && step <= last;
+
+/** A part's attributes: its steps, and `is-on` if it shows at step 0. */
+const part = (range: Range, className: string) => ({
+  'data-on': `${range[0]}-${range[1] ?? ''}`,
+  className: isOn(range, 0) ? `${className} is-on` : className,
+});
+
+// The tree is drawn in ShadowLoop.tsx's units; SCALE pixels each, its top
+// TREE_TOP pixels down the stage, so it sits in the same place on every slide.
+const STAGE = { width: 1136, height: 632 };
+const SCALE = 0.85;
+const TREE_TOP = 80;
+const VIEW = { x: 150, y: 30 - TREE_TOP / SCALE, width: STAGE.width / SCALE, height: STAGE.height / SCALE };
+
+const ALEX = PALETTE[0];
+
+function TreeNode({ id, tone = 'plain' }: { id: Node; tone?: 'plain' | 'grown' }) {
+  const node = NODES[id];
+  const other = node.kind === 'other';
+  const grown = tone === 'grown';
+  return (
+    <g>
+      <rect
+        x={node.x}
+        y={node.y - NODE_H / 2}
+        width={node.w}
+        height={NODE_H}
+        rx={9}
+        fill={other ? color('other-bg') : grown ? color('added-bg') : color('node-bg')}
+        stroke={other ? color('other') : grown ? color('added') : color('node-border')}
+        strokeWidth={2}
+        strokeDasharray={other ? '5 4' : undefined}
+      />
+      <text x={node.x + node.w / 2} y={node.y} dy="0.35em" textAnchor="middle" fontSize={19} fontWeight={500} fill={color('text')}>
+        {node.label}
+      </text>
+    </g>
+  );
+}
+
+const edgeD = (from: Id, to: Node) => edgePath(outPoint(from), inPoint(to));
+
+/** A branch the tree grows: its edge draws, then its node fades in. */
+function Growth({ range, edge: [from, to], node }: { range: Range; edge: readonly [Id, Node]; node?: Node }) {
+  return (
+    <g {...part(range, 'grow')}>
+      <path className="draw" d={edgeD(from, to)} fill="none" stroke={color('added')} strokeWidth={2.5} pathLength={1} />
+      {node && (
+        <g className="grow-node">
+          <TreeNode id={node} tone="grown" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** The tree, without the parts `grown` leaves out for a later step. */
+function Tree({ hidden }: { hidden: { nodes: Node[]; edges: string[] } }) {
+  return (
+    <>
+      {EDGES.filter(([from, to]) => !hidden.edges.includes(`${from}>${to}`)).map(([from, to]) => (
+        <path key={`${from}>${to}`} d={edgeD(from, to)} fill="none" stroke={color('edge')} strokeWidth={2} />
+      ))}
+      <circle cx={ROOT.x} cy={ROOT.y} r={ROOT.r} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
+      <Envelope x={ROOT.x} y={ROOT.y} />
+      {(Object.keys(NODES) as Node[])
+        .filter((id) => !hidden.nodes.includes(id))
+        .map((id) => (
+          <TreeNode key={id} id={id} />
+        ))}
+    </>
+  );
+}
+
+/** A message's way down the tree: root, a parent, then that parent's Other. */
+function Route({ range, parent, leaf, stroke }: { range: Range; parent: Node; leaf: Node; stroke: string }) {
+  const box = (id: Node) => {
+    const n = NODES[id];
+    return <rect x={n.x} y={n.y - NODE_H / 2} width={n.w} height={NODE_H} rx={9} fill="none" stroke={stroke} strokeWidth={4} />;
+  };
+  return (
+    <g {...part(range, 'route')}>
+      <path className="draw" d={`${edgeD('root', parent)} ${edgeD(parent, leaf)}`} fill="none" stroke={stroke} strokeWidth={4} strokeLinecap="round" pathLength={1} />
+      <g className="route-boxes">
+        <circle cx={ROOT.x} cy={ROOT.y} r={ROOT.r} fill="none" stroke={stroke} strokeWidth={4} />
+        {box(parent)}
+        {box(leaf)}
+      </g>
+    </g>
+  );
+}
+
+/* The actors, drawn as on the section maps (SystemMap.tsx). */
+
+/** The support agent: a box holding a small intent tree, as on the maps. */
+function SupportAgent() {
+  const leaves = [-17, -6, 6, 17];
+  return (
+    <g>
+      <rect x={-38} y={-25} width={76} height={50} rx={8} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2.5} />
+      {[-12, 12].map((y) => (
+        <line key={y} x1={-22} y1={0} x2={0} y2={y} stroke={color('node-border')} strokeWidth={2} />
+      ))}
+      {leaves.map((y, i) => (
+        <line key={y} x1={0} y1={i < 2 ? -12 : 12} x2={22} y2={y} stroke={color('node-border')} strokeWidth={2} />
+      ))}
+      {[{ x: -22, y: 0 }, { x: 0, y: -12 }, { x: 0, y: 12 }, ...leaves.map((y) => ({ x: 22, y }))].map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={i === 0 ? 5 : 4} fill={i === 0 ? color('node-border') : color('surface')} stroke={color('node-border')} strokeWidth={1.5} />
+      ))}
+    </g>
+  );
+}
+
+const ACTORS: Record<string, { label: string; icon: ReactNode }> = {
+  customer: { label: 'Customer', icon: <Person x={0} y={0} scale={1.7} fill={ALEX} /> },
+  support: { label: 'Support agent', icon: <SupportAgent /> },
+  expert: { label: 'Expert', icon: <Expert x={0} y={0} scale={1.7} /> },
+  me: { label: 'Me', icon: <Person x={0} y={0} scale={1.7} fill={color('text')} /> },
+  coder: { label: 'Coding agent', icon: <Agent x={0} y={0} scale={1.3} typing={1} /> },
+};
+
+interface Beat {
+  title: string;
+  actor?: keyof typeof ACTORS;
+  caption: ReactNode;
+}
+
+const LOOP: Beat[] = [
+  { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client; the project behind it is real.' },
+  { title: 'The model picks the request; code decides what happens', actor: 'support', caption: 'No Account locked intent yet, so Alex lands in Other.' },
+  { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'The draft waits in the review tool.' },
+  { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
+  {
+    title: 'One rejection, two unwritten rules',
+    actor: 'expert',
+    caption: (
+      <>
+        <strong>Never ask for what we can find.</strong>
+        <br />
+        <strong>Locked: unlock link, or security if flagged.</strong>
+      </>
+    ),
+  },
+  { title: 'Step 2: I specify the fix', actor: 'me', caption: 'Where the fix goes, what it does. Not the code.' },
+  { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'By morning: a new intent, an eval case, a green build.' },
+];
+
+const ROUNDS_BEAT: Beat = {
+  title: 'Each rejection grows the tree by a branch',
+  caption: 'Nobody designed this tree up front. The rejections grew it.',
+};
+
+/** The titles, actors and captions of each step, cross-fading in place. */
+function Beats({ beats }: { beats: Beat[] }) {
+  // Consecutive steps with the same actor share one, so it stays put.
+  const runs: { actor: keyof typeof ACTORS; range: Range }[] = [];
+  beats.forEach(({ actor }, i) => {
+    if (!actor) return;
+    const last = runs[runs.length - 1];
+    if (last && last.actor === actor) last.range = [last.range[0], i];
+    else runs.push({ actor, range: [i, i] });
+  });
+  if (runs.length) runs[runs.length - 1].range = [runs[runs.length - 1].range[0]];
+  const range = (i: number): Range => (i === beats.length - 1 ? [i] : [i, i]);
+  return (
+    <>
+      {beats.map(({ title }, i) => (
+        <h2 key={title} {...part(range(i), 'stage-title fade')}>
+          {title}
+        </h2>
+      ))}
+      <div className="stage-actors">
+        {runs.map(({ actor, range }) => (
+          <div key={`${actor}${range[0]}`} {...part(range, 'stage-actor fade')}>
+            <svg viewBox="-42 -32 84 64" aria-hidden="true">
+              {ACTORS[actor].icon}
+            </svg>
+            <span>{ACTORS[actor].label}</span>
+          </div>
+        ))}
+        {beats.map(({ caption }, i) => (
+          <p key={i} {...part(range(i), 'stage-caption fade')}>
+            {caption}
+          </p>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* The review screen. */
+
+const Icon = ({ children, viewBox }: { children: ReactNode; viewBox: string }) => (
+  <svg className="card-icon" viewBox={viewBox} aria-hidden="true">
+    {children}
+  </svg>
+);
+
+function Card({ icon, who, children, range, className = 'card fade' }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; className?: string }) {
+  return (
+    <div {...part(range, className)}>
+      {icon}
+      <div>
+        <div className="card-who">{who}</div>
+        <p>{children}</p>
+      </div>
+    </div>
+  );
+}
+
+function ReviewScreen() {
+  return (
+    <div className="review-screen">
+      <div {...part([1], 'screen-frame fade')}>
+        <div className="screen-queue">
+          <b>Annotation queue</b>
+          <span>7 of 40</span>
+        </div>
+      </div>
+      <div className="screen-body">
+        <h3 {...part([1], 'fade')}>Customer message</h3>
+        {/* Off at step 0: zoomed in to the middle of the stage. */}
+        <Card
+          range={[1]}
+          className="card message"
+          icon={
+            <Icon viewBox="-18 -18 36 36">
+              <Envelope x={0} y={0} />
+            </Icon>
+          }
+          who={
+            <>
+              <b>Alex Carter</b> · Customer
+            </>
+          }
+        >
+          My account NSB01234 is locked and I can’t get in. Can you help?
+        </Card>
+
+        <h3 {...part([2], 'fade')}>Suggested reply</h3>
+        <Card
+          range={[2]}
+          icon={
+            <Icon viewBox="-18 -18 36 36">
+              <Reply x={0} y={0} stroke={ALEX} />
+            </Icon>
+          }
+          who={<b>Support agent</b>}
+        >
+          Dear Alex Carter, to help with your login, please reply with the email address on your account.
+        </Card>
+
+        <div {...part([3], 'verdict fade')}>
+          <h3>Verdict</h3>
+          <span className="chip ok">✓ Approve</span>
+          <span className="chip bad selected">✗ Reject</span>
+          <span className="chip">Wording</span>
+          <span className="chip selected">Wrong process</span>
+        </div>
+
+        <h3 {...part([4], 'fade')}>Comments</h3>
+        <Card
+          range={[4]}
+          icon={
+            <Icon viewBox="-27 -16 54 37">
+              <Comment x={0} y={0} />
+            </Icon>
+          }
+          who={
+            <>
+              <b>Jordan M.</b> · Expert
+            </>
+          }
+        >
+          We have the account number: never ask for what we can find. Locked: unlock link, or security if flagged.
+        </Card>
+        <Card
+          range={[5]}
+          icon={
+            <Icon viewBox="-27 -16 54 37">
+              <Comment x={0} y={0} stroke={color('added')} />
+            </Icon>
+          }
+          who={<b>Daniel F.</b>}
+        >
+          Coding agent: add an Account locked intent. Look the customer up, then send the unlock link or route to security.
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* Rounds: new messages come in on the right; the support agent walks each
+   down the tree to an Other, the draft is rejected, and the night grows the
+   branch it was missing. */
+
+const ROUNDS = [
+  { quote: '“I forgot my password”', parent: 'access', leaf: 'accessOther', grows: { edge: ['access', 'reset'], node: 'reset' }, y: NODES.reset.y, fill: PALETTE[1] },
+  { quote: '“Card blocked, I’m locked out”', parent: 'cards', leaf: 'cardsOther', grows: { edge: ['cards', 'locked'] }, y: NODES.cardsOther.y + 40, fill: PALETTE[2] },
+] as const;
+
+const ROUND_CARD = { x: 800, w: 440, h: 60 };
+
+function Rounds() {
+  return (
+    <>
+      {ROUNDS.map((round, i) => {
+        const range: Range = [i + 1];
+        const { x, w, h } = ROUND_CARD;
+        return (
+          <g key={round.quote}>
+            <g {...part(range, 'round-card')}>
+              <rect x={x} y={round.y - h / 2} width={w} height={h} rx={10} fill={color('surface')} stroke={color('node-border')} strokeWidth={2} />
+              <Person x={x + 30} y={round.y} scale={0.9} fill={round.fill} />
+              <text x={x + 56} y={round.y} dy="0.35em" fontSize={22} fill={color('text')}>
+                {round.quote}
+              </text>
+              <g className="round-verdict">
+                <Grade x={x + w - 30} y={round.y} ok={false} r={15} />
+              </g>
+            </g>
+            <Route range={[i + 1, i + 1]} parent={round.parent} leaf={round.leaf} stroke={round.fill} />
+            <Growth range={range} edge={round.grows.edge} node={'node' in round.grows ? round.grows.node : undefined} />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
+  const loop = mode === 'loop';
+  const hidden = loop
+    ? { nodes: ['reset', 'locked'] as Node[], edges: ['access>reset', 'access>locked', 'cards>locked'] }
+    : { nodes: ['reset'] as Node[], edges: ['access>reset', 'cards>locked'] };
+  return (
+    <div className={`review-stage ${mode}`}>
+      <svg
+        className="stage-tree"
+        viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
+        role="img"
+        aria-label={
+          loop
+            ? 'The support agent’s intent tree routes Alex’s locked-account message to Other; after the expert’s rejection and my comment, the coding agent grows an Account locked intent.'
+            : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked.'
+        }
+      >
+        <g {...part(loop ? [1] : [0], 'fade tree-base')}>
+          <Tree hidden={hidden} />
+        </g>
+        {loop ? (
+          <>
+            <Route range={[1, 5]} parent="access" leaf="accessOther" stroke={ALEX} />
+            <Growth range={[6]} edge={['access', 'locked']} node="locked" />
+          </>
+        ) : (
+          <Rounds />
+        )}
+      </svg>
+      {loop && <ReviewScreen />}
+      <Beats beats={loop ? LOOP : [ROUNDS_BEAT]} />
+    </div>
+  );
+}
+
+/** How many <Step> clicks each mode's slide needs: one fewer than its steps. */
+export const STEP_COUNT = { loop: LOOP.length - 1, rounds: ROUNDS.length };
