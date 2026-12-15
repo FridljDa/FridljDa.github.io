@@ -17,8 +17,9 @@
  *   comment, and my comment arrive; the coding agent grows Account locked.
  *   Seven steps, so six <Step> clicks.
  * - `rounds`: the same tree, Account locked already grown; two more rejected
- *   tickets grow Password reset and a second parent for Account locked.
- *   Three steps, so two <Step> clicks.
+ *   tickets grow Password reset and a second parent for Account locked; then
+ *   a message with two requests goes down one branch, half of it unanswered.
+ *   Four steps, so three <Step> clicks.
  *
  * The example is the posts' invented one (Northstar Bank, Alex Carter).
  */
@@ -164,11 +165,13 @@ interface Beat {
   title: string;
   actor?: keyof typeof ACTORS;
   caption: ReactNode;
+  /** How many steps the beat stays for; one if left out. */
+  steps?: number;
 }
 
 const LOOP: Beat[] = [
   { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
-  { title: 'The model picks the request; code decides what happens', actor: 'support', caption: 'No Account locked intent yet.' },
+  { title: 'The support agent routes it down a tree of intents', actor: 'support', caption: 'No Account locked intent yet.' },
   { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Nobody wrote these down. A draft brought them out.' },
@@ -176,23 +179,30 @@ const LOOP: Beat[] = [
   { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
 
-const ROUNDS_BEAT: Beat = {
-  title: 'Each rejection grows the tree by a branch',
-  caption: 'Nobody designed this tree up front.',
-};
+const ROUNDS_BEATS: Beat[] = [
+  { title: 'Each rejection grows the tree by a branch', caption: 'Nobody designed this tree up front.', steps: 3 },
+  { title: 'But a message takes one branch', caption: 'One branch per message: half an answer.' },
+];
 
 /** The titles, actors and captions of each step, cross-fading in place. */
 function Beats({ beats }: { beats: Beat[] }) {
   // Consecutive steps with the same actor share one, so it stays put.
+  // A beat's steps, first to last; the last beat stays to the end.
+  const ranges: Range[] = [];
+  beats.reduce((first, { steps = 1 }, i) => {
+    ranges.push(i === beats.length - 1 ? [first] : [first, first + steps - 1]);
+    return first + steps;
+  }, 0);
   const runs: { actor: keyof typeof ACTORS; range: Range }[] = [];
   beats.forEach(({ actor }, i) => {
     if (!actor) return;
     const last = runs[runs.length - 1];
-    if (last && last.actor === actor) last.range = [last.range[0], i];
-    else runs.push({ actor, range: [i, i] });
+    const [first, end = first] = ranges[i];
+    if (last && last.actor === actor) last.range = [last.range[0], end];
+    else runs.push({ actor, range: [first, end] });
   });
   if (runs.length) runs[runs.length - 1].range = [runs[runs.length - 1].range[0]];
-  const range = (i: number): Range => (i === beats.length - 1 ? [i] : [i, i]);
+  const range = (i: number) => ranges[i];
   return (
     <>
       {beats.map(({ title }, i) => (
@@ -327,7 +337,8 @@ function ReviewScreen() {
 
 /* Rounds: new messages come in on the right; the support agent walks each
    down the tree to an Other, the draft is rejected, and the night grows the
-   branch it was missing. */
+   branch it was missing. Then a message with two requests: it goes down one
+   branch, and the other request is left unanswered. */
 
 const ROUNDS = [
   { quote: '“I forgot my password”', parent: 'access', leaf: 'accessOther', grows: { edge: ['access', 'reset'], node: 'reset' }, y: NODES.reset.y, fill: PALETTE[1] },
@@ -335,6 +346,26 @@ const ROUNDS = [
 ] as const;
 
 const ROUND_CARD = { x: 800, w: 440, h: 60 };
+
+/** The last step: one message, two requests, one branch. */
+function TwoRequests() {
+  const step = ROUNDS.length + 1;
+  const { x, w, h } = ROUND_CARD;
+  const y = NODES.locked.y;
+  const fill = PALETTE[3];
+  return (
+    <g>
+      <g {...part([step], 'round-card', [[step]])}>
+        <rect x={x} y={y - h / 2} width={w} height={h} rx={10} fill={color('surface')} stroke={color('node-border')} strokeWidth={2} />
+        <Person x={x + 30} y={y} scale={0.9} fill={fill} />
+        <text x={x + 56} y={y} dy="0.35em" fontSize={22} fill={color('text')}>
+          “Locked out,<tspan className="unanswered"> and card blocked</tspan>”
+        </text>
+      </g>
+      <Route range={[step]} parent="access" leaf="locked" stroke={fill} />
+    </g>
+  );
+}
 
 function Rounds() {
   return (
@@ -359,6 +390,7 @@ function Rounds() {
           </g>
         );
       })}
+      <TwoRequests />
     </>
   );
 }
@@ -377,7 +409,7 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
         aria-label={
           loop
             ? 'The support agent’s intent tree routes Alex’s locked-account message to Other; after the expert’s rejection and my comment, the coding agent grows an Account locked intent.'
-            : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked.'
+            : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked. A message asking about a locked account and a blocked card goes down Account locked only.'
         }
       >
         <g {...part(loop ? [1] : [0], 'fade tree-base', loop ? [[1, 1], [6]] : [[0]])}>
@@ -393,10 +425,10 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
         )}
       </svg>
       {loop && <ReviewScreen />}
-      <Beats beats={loop ? LOOP : [ROUNDS_BEAT]} />
+      <Beats beats={loop ? LOOP : ROUNDS_BEATS} />
     </div>
   );
 }
 
 /** How many <Step> clicks each mode's slide needs: one fewer than its steps. */
-export const STEP_COUNT = { loop: LOOP.length - 1, rounds: ROUNDS.length };
+export const STEP_COUNT = { loop: LOOP.length - 1, rounds: ROUNDS.length + 1 };
