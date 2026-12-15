@@ -5,7 +5,8 @@
  * - DarkFactory: a spec goes in, a coding agent and its tests loop inside a
  *   dark box, tested code comes out. In the live deck the loop flows
  *   (.factory-loop, styled in the presentation page).
- * - Conditions: the four conditions that made the loop work, as tiles.
+ * - Conditions: why the project needed a tight loop, and why one could run
+ *   here, as two rows of tiles.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
@@ -155,43 +156,50 @@ function VerdictIcon() {
   );
 }
 
+/**
+ * Two groups: what the problem was like, which called for a tight loop, and
+ * what this project had, which let the loop run safely and fast.
+ */
 const CONDITIONS = [
   {
-    icon: IterateIcon,
-    here: ['Found by iterating', 'The rules came out one rejected draft at a time'],
+    heading: 'Why it needed a loop',
+    tiles: [
+      { icon: IterateIcon, label: 'Found by iterating', detail: 'The rules came out one rejected draft at a time' },
+      { icon: OnePlaceIcon, label: 'One-place fixes', detail: 'Two sentences of plan, one overnight run' },
+    ],
   },
   {
-    icon: BlastIcon,
-    here: ['Small blast radius', 'No draft reached a customer unchecked'],
-  },
-  {
-    icon: OnePlaceIcon,
-    here: ['One-place fixes', 'Two sentences of plan, one overnight run'],
-  },
-  {
-    icon: VerdictIcon,
-    here: ['A daily verdict', 'Experts graded tickets they answered anyway'],
+    heading: 'Why it could run here',
+    tiles: [
+      { icon: BlastIcon, label: 'Small blast radius', detail: 'No draft reached a customer unchecked' },
+      { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
+    ],
   },
 ];
 
-/** The four conditions as list items, so a slide with `build` shows one at a time. */
+/** The two groups, their tiles as list items, so a slide with `build` shows one at a time. */
 export function Conditions() {
   return (
-    <ul className="tiles">
-      {CONDITIONS.map(({ icon: Icon, here: [label, detail] }) => {
-        return (
-          <li key={label}>
-            <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
-              <Icon />
-            </svg>
-            <div>
-              <strong>{label}</strong>
-              <span>{detail}</span>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="tile-groups">
+      {CONDITIONS.map(({ heading, tiles }) => (
+        <div key={heading} className="tile-group">
+          <h3>{heading}</h3>
+          <ul className="tiles">
+            {tiles.map(({ icon: Icon, label, detail }) => (
+              <li key={label}>
+                <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
+                  <Icon />
+                </svg>
+                <div>
+                  <strong>{label}</strong>
+                  <span>{detail}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
