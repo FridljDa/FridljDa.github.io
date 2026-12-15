@@ -26,21 +26,27 @@
   transition-delay: 0.1s;
 }
 
-/* Fixes drain into the code step as it widens; drafts arrive at the experts. */
+/* Work moves left to right, only on a click: coded fixes travel through the
+   code step and out the right end, fading as they go; the fixes behind move
+   up; new drafts come in at the pipe's start and queue at the experts. */
 .bn-stage .bn-ticket {
   transition:
-    opacity 0.5s ease,
-    transform 0.7s ease;
+    opacity 0.35s ease calc(var(--delay) + 0.55s),
+    transform 0.9s ease-in var(--delay);
 }
-.bn-stage .bn-ticket.fix:not(.is-on) {
-  transform: translateX(70px);
+.bn-stage .bn-ticket:not(.is-on) {
+  transform: translateX(var(--shift));
 }
 .bn-stage .bn-ticket.draft {
-  transform: translateX(-60px);
-  transition-delay: 0.7s;
+  transition:
+    opacity 0.3s ease var(--delay),
+    transform 0.9s ease-out var(--delay);
 }
-.bn-stage .bn-ticket.draft.is-on {
-  transform: none;
+.bn-stage .bn-advance {
+  transition: transform 0.7s ease 0.5s;
+}
+.bn-stage .bn-advance.is-on {
+  transform: translateX(68px);
 }
 
 /* One pill: on the third step it moves from the code to the experts. */

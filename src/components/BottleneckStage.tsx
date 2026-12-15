@@ -15,7 +15,7 @@
  *
  * Widths and moves are CSS transitions (bottleneck-stage.css).
  */
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { color, Agent, Developer, Experts, Person } from '../remotion/shared';
 
 type Range = readonly [number, number?];
@@ -31,13 +31,22 @@ const X = { expert: 300, me: 600, coder: 900 };
 /** The code step's slot while I write the code; the coding agent widens it (bottleneck-stage.css). */
 const CODE_SLOT = 20;
 const TICKET = { w: 24, h: 32, gap: 34 };
+/** Where a coded fix leaves the pipe, and how far the queue moves up when two leave. */
+const EXIT = PIPE.to - 24;
+const ADVANCE = 2 * TICKET.gap;
 
-/** A ticket waiting in the pipe: a small card with two lines of text. */
-function Ticket({ x, ranges, tone }: { x: number; ranges: Range[]; tone: 'fix' | 'draft' }) {
+/**
+ * A ticket waiting in the pipe: a small card with two lines of text. While
+ * off, it sits `shift` pixels along the pipe (bottleneck-stage.css): out
+ * through the right end for a fix that got coded, back at the pipe's start
+ * for a draft yet to arrive. `delay` staggers a queue's tickets.
+ */
+function Ticket({ x, ranges, tone, shift, delay }: { x: number; ranges: Range[]; tone: 'fix' | 'draft'; shift: number; delay: number }) {
   const y = PIPE.y - TICKET.h / 2;
   const line = tone === 'fix' ? color('added') : color('node-border');
+  const style = { '--shift': `${shift}px`, '--delay': `${delay}s` } as CSSProperties;
   return (
-    <g {...on(ranges, `fade bn-ticket ${tone}`)}>
+    <g {...on(ranges, `fade bn-ticket ${tone}`)} style={style}>
       <rect x={x - TICKET.w / 2} y={y} width={TICKET.w} height={TICKET.h} rx={3} fill={color('surface')} stroke={color('node-border')} strokeWidth={2} />
       <line x1={x - 7} x2={x + 7} y1={y + 10} y2={y + 10} stroke={line} strokeWidth={2.5} strokeLinecap="round" />
       <line x1={x - 7} x2={x + 3} y1={y + 18} y2={y + 18} stroke={line} strokeWidth={2.5} strokeLinecap="round" />
@@ -117,11 +126,18 @@ export function BottleneckStage() {
         <Step x={X.coder}>Code</Step>
 
         {/* What waits. */}
-        {fixes.map((x, i) => (
-          <Ticket key={x} x={x} tone="fix" ranges={i < 2 ? [[0, 1]] : [[0, 0]]} />
+        {/* The front two fixes leave first, through the code step and out;
+            the two behind move up, and leave on the last step. */}
+        {fixes.slice(0, 2).map((x, i) => (
+          <Ticket key={x} x={x} tone="fix" ranges={[[0, 0]]} shift={EXIT - x} delay={i * 0.15} />
         ))}
-        {drafts.map((x) => (
-          <Ticket key={x} x={x} tone="draft" ranges={[[2]]} />
+        {fixes.slice(2).map((x, i) => (
+          <g key={x} {...on([[1]], 'bn-advance')}>
+            <Ticket x={x} tone="fix" ranges={[[0, 1]]} shift={EXIT - x - ADVANCE} delay={i * 0.15} />
+          </g>
+        ))}
+        {drafts.map((x, i) => (
+          <Ticket key={x} x={x} tone="draft" ranges={[[2]]} shift={PIPE.from + 16 - x} delay={0.8 + i * 0.15} />
         ))}
 
         {/* Who does each step. */}
