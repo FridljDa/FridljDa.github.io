@@ -24,7 +24,7 @@
  * The example is the posts' invented one (Northstar Bank, Alex Carter).
  */
 import type { ReactNode } from 'react';
-import { color, edgePath, Agent, Comment, Envelope, Expert, Grade, Person, PALETTE, Reply } from '../remotion/shared';
+import { color, edgePath, Agent, Comment, Envelope, Expert, Grade, Me, Person, PALETTE, Reply } from '../remotion/shared';
 import { EDGES, inPoint, NODE_H, NODES, outPoint, ROOT, type Id } from '../remotion/ShadowLoop';
 
 type Node = keyof typeof NODES;
@@ -156,8 +156,8 @@ function SupportAgent() {
 const ACTORS: Record<string, { label: string; icon: ReactNode }> = {
   customer: { label: 'Customer', icon: <Person x={0} y={0} scale={1.7} fill={ALEX} /> },
   support: { label: 'Support agent', icon: <SupportAgent /> },
-  expert: { label: 'Expert', icon: <Expert x={0} y={0} scale={1.7} /> },
-  me: { label: 'Me', icon: <Person x={0} y={0} scale={1.7} fill={color('text')} /> },
+  expert: { label: 'Expert', icon: <Expert x={0} y={0} scale={1.7} headset /> },
+  me: { label: 'Me', icon: <Me x={0} y={0} scale={1.7} /> },
   coder: { label: 'Coding agent', icon: <Agent x={0} y={0} scale={1.3} typing={1} /> },
 };
 

@@ -40,9 +40,17 @@ import Collage from './TestSuiteCollage.astro';
 
     <div class="why-card fade" data-on="2-">
       <svg viewBox="0 0 360 170" role="img" aria-label="The experts' comments go into a memory that the support agent reads, without passing through a code change.">
-        <g transform="translate(56 78)">
-          <circle cx="0" cy="-14" r="11" class="ink" />
-          <path d="M-20,20 C-20,3 -10,-1 0,-1 C10,-1 20,3 20,20 Z" class="ink" />
+        <g transform="translate(56 80) scale(1.4)">
+          <circle cx="0" cy="-8" r="8" class="ink" />
+          <path d="M-14,16 C-14,4 -7,1 0,1 C7,1 14,4 14,16 Z" class="ink" />
+          <!-- The headset the experts wear on every figure (shared.tsx). -->
+          <path d="M-10.5,-8 A10.5,10.5 0 0 1 10.5,-8" class="hs-gap" stroke-width="4.5" />
+          <path d="M-10.5,-8 A10.5,10.5 0 0 1 10.5,-8" class="hs-ink" stroke-width="2.4" />
+          <rect x="-13.5" y="-11" width="6" height="8" rx="2.5" class="hs-cup" />
+          <rect x="7.5" y="-11" width="6" height="8" rx="2.5" class="hs-cup" />
+          <path d="M-10.5,-3 C-10.5,1 -7,2.5 -3,1.5" class="hs-gap" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M-10.5,-3 C-10.5,1 -7,2.5 -3,1.5" class="hs-ink" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="-2.5" cy="1.4" r="2" class="hs-cup" stroke-width="1" />
         </g>
         <text x="56" y="128" class="label">Experts</text>
         <path d="M90,78 H138" class="flow" />
@@ -164,6 +172,19 @@ import Collage from './TestSuiteCollage.astro';
   }
   .why-agent .flow {
     stroke: var(--lv-node-border, #94a3b8);
+  }
+  .why-agent .hs-gap {
+    fill: none;
+    stroke: var(--lv-surface, #fff);
+  }
+  .why-agent .hs-ink {
+    fill: none;
+    stroke: var(--lv-muted, #64748b);
+  }
+  .why-agent .hs-cup {
+    fill: var(--lv-muted, #64748b);
+    stroke: var(--lv-surface, #fff);
+    stroke-width: 1.4;
   }
   .why-agent .store {
     fill: var(--lv-node-bg, #f8fafc);

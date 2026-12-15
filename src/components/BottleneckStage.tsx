@@ -16,7 +16,7 @@
  * Widths and moves are CSS transitions (bottleneck-stage.css).
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { color, Agent, Developer, Experts, Person } from '../remotion/shared';
+import { color, Agent, Developer, Experts, Me } from '../remotion/shared';
 
 type Range = readonly [number, number?];
 const on = (ranges: Range[], className: string) => ({
@@ -145,7 +145,7 @@ export function BottleneckStage() {
         <Label x={X.expert} y={182}>
           Experts
         </Label>
-        <Person x={X.me} y={118} scale={1.6} fill={color('text')} />
+        <Me x={X.me} y={118} scale={1.6} />
         <Label x={X.me} y={182}>
           Me
         </Label>
