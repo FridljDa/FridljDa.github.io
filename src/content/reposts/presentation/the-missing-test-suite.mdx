@@ -197,21 +197,19 @@ It worked here.<br />Would it work for you?
 </Notes>
 </Slide>
 
-<Slide title="What I'd change: the agent drafts, code takes over later" build>
+<Slide title="What I'd change: start with an agent" build>
 <div>
-- A message takes one branch. "Locked out, and my card is blocked" gets half an answer.
-- Rules found by iterating don't fit a tree of branches.
-- Code takes a request type once it's common and the agent keeps failing, or can't be undone.
+- No single branch: "Locked out, and my card is blocked" gets a whole answer.
+- No branch for every request and state: a rejection becomes a line in the prompt.
+- Less to build: into shadow sooner.
 </div>
 
-<p class="caption">More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent)</p>
-
 <Notes>
-- The tree is rigid: once a message is in a branch, it stays there. Two requests in one message, and one of them goes unanswered. The posts from slide 3 argue against fixed workflows the same way, and it applies here.
-- And of the four reasons it worked, iteration argues for an agent too. A workflow needs a branch for every kind of request against every state of its record; the grid grew faster than the tickets it covered. An agent takes a rejection as a line in its prompt.
+- Done right, much of what we built goes away.
+- The tree is rigid: once a message is in a branch, it stays there. Two requests in one message, and one goes unanswered. The posts from slide 3 argue against fixed workflows the same way.
+- A workflow needs a branch for every kind of request against every state of its record; the grid grew faster than the tickets it covered.
 - The small blast radius took away the workflow's best argument: in shadow nothing is sent, and an unlock waits for a person anyway.
-- Fair to the workflow: its fixes are local and predictable; an agent is judged end to end. That's why code still takes over the common, stubborn and irreversible cases.
-- And an agent with tools is far less to build: shadow sooner.
+- Code can still take over a request type later, once it's common and the agent keeps failing, or can't be undone. More in [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
 </Notes>
 </Slide>
 
@@ -237,26 +235,6 @@ It worked here.<br />Would it work for you?
 - With fixes ready by morning, the bottleneck moved: getting knowledge out of the experts' heads.
 - So reviewer time is a hard input to the estimate.
 - Next time: shadow deployment sooner. Waiting for offline numbers cost weeks of grades.
-</Step>
-</Slide>
-
-<Slide title="Next step to a dark factory: take me out of step 2">
-<div class="layers">
-<div class="fade is-on" data-on="0-0"><SystemMap preset="me-next" /></div>
-<div class="fade" data-on="1-"><SystemMap preset="could-be" /></div>
-</div>
-
-<p class="caption">In March 2026 this still took me. The next models may do it on their own.</p>
-
-<Notes>
-- Once the experts grade steadily, the next bottleneck is me: one engineer on the critical path of every improvement.
-- In March 2026, a coding agent on the raw feedback did worse than me. Skills and guidelines narrowed the gap, didn't close it.
-</Notes>
-
-<Step>
-- Swap me for an agent with skills. With memory, like [Hermes](https://hermes-agent.nousresearch.com/) or [Harness²](https://github.com/google-research/harness2), it could rewrite its skills from each batch of grades. Only the experts would be left in the loop.
-- The next generation of models may just do this on their own. In March 2026 it still needed me.
-- The risk is drift. Only grading catches it, and grading is the bottleneck.
 </Step>
 </Slide>
 

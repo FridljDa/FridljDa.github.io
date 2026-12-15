@@ -115,11 +115,6 @@ export const PRESETS = {
     tags: [{ on: 'expert', text: 'Bottleneck' }],
     description: 'The bottleneck has moved to the experts: their grading sets the pace, and the coding agent no longer limits anything.',
   },
-  'me-next': {
-    focus: ['me'],
-    tags: [{ on: 'me', text: 'Next bottleneck' }],
-    description: 'Highlighted: me, turning feedback into a comment the coding agent can implement, marked as the next bottleneck.',
-  },
   today: {
     focus: ['expert', 'coder'],
     tags: [{ on: 'expert', text: 'Bottleneck' }],
