@@ -6,12 +6,17 @@
  *   dark box, tested code comes out. In the live deck the loop flows
  *   (.factory-loop, styled in the presentation page).
  * - Conditions: the four conditions that made the loop work, as tiles.
+ * - TreeGrows: the intent tree before the first rejections, then one round per
+ *   click: a rejected ticket arrives on the right, and its branch grows in
+ *   blue. The rounds are fragments (.tree-round), animated in the presentation
+ *   page; elsewhere the figure shows the grown tree.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
  */
 import type { ReactNode } from 'react';
-import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, type Point } from '../remotion/shared';
+import { color, edgePath, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, type Point } from '../remotion/shared';
+import { EDGES, inPoint, NODE_H, NODES, outPoint, ROOT, type Id } from '../remotion/ShadowLoop';
 import { ArrowMarker } from './map-parts';
 
 function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
@@ -195,9 +200,113 @@ export function Conditions() {
   );
 }
 
+/* TreeGrows: the shadow loop's tree (ShadowLoop.tsx), grown one rejection at a time. */
+
+type Leaf = keyof typeof NODES;
+
+interface Round {
+  /** What the customer wrote, in the ticket whose draft was rejected. */
+  quote: string;
+  node?: Leaf;
+  edge: readonly [Id, Leaf];
+}
+
+// The same three growths as the post's animation, in the same order.
+const ROUNDS: Round[] = [
+  { quote: '“I forgot my password”', node: 'reset', edge: ['access', 'reset'] },
+  { quote: '“My account is locked”', node: 'locked', edge: ['access', 'locked'] },
+  { quote: '“Card blocked, I’m locked out”', edge: ['cards', 'locked'] },
+];
+
+const grownNodes = new Set(ROUNDS.flatMap((r) => (r.node ? [r.node] : [])));
+const grownEdges = new Set(ROUNDS.map(({ edge }) => edge.join('>')));
+const CARD = { x: 780, w: 340, h: 56 };
+const cardY = (i: number) => [NODES.reset.y, NODES.locked.y, NODES.cardsOther.y + 20][i];
+
+function TreeNode({ id, grown }: { id: Leaf | 'access' | 'cards' | 'payments' | 'rootOther'; grown?: boolean }) {
+  const node = NODES[id];
+  const other = node.kind === 'other';
+  return (
+    <g>
+      <rect
+        x={node.x}
+        y={node.y - NODE_H / 2}
+        width={node.w}
+        height={NODE_H}
+        rx={9}
+        fill={other ? color('other-bg') : grown ? color('added-bg') : color('node-bg')}
+        stroke={other ? color('other') : grown ? color('added') : color('node-border')}
+        strokeWidth={2}
+        strokeDasharray={other ? '5 4' : undefined}
+      />
+      <text x={node.x + node.w / 2} y={node.y} dy="0.35em" textAnchor="middle" fontSize={19} fontWeight={500} fill={color('text')}>
+        {node.label}
+      </text>
+    </g>
+  );
+}
+
+const TreeEdge = ({ from, to, grown }: { from: Id; to: Leaf | 'access' | 'cards' | 'payments' | 'rootOther'; grown?: boolean }) => (
+  <path
+    className={grown ? 'tree-edge' : undefined}
+    d={edgePath(outPoint(from), inPoint(to))}
+    fill="none"
+    stroke={grown ? color('added') : color('edge')}
+    strokeWidth={grown ? 2.5 : 2}
+    pathLength={1}
+  />
+);
+
+export function TreeGrows() {
+  return (
+    <Svg viewBox="150 30 980 450" label="The intent tree grows one branch per rejected ticket: Password reset, then Account locked, then Card services as a second parent of Account locked.">
+      <defs>
+        <marker id="tree-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill={color('added')} />
+        </marker>
+      </defs>
+
+      {/* The tree before the first rejections. */}
+      {EDGES.filter(([from, to]) => !grownEdges.has(`${from}>${to}`)).map(([from, to]) => (
+        <TreeEdge key={`${from}>${to}`} from={from} to={to} />
+      ))}
+      <circle cx={ROOT.x} cy={ROOT.y} r={ROOT.r} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2} />
+      <Envelope x={ROOT.x} y={ROOT.y} />
+      {(Object.keys(NODES) as Leaf[])
+        .filter((id) => !grownNodes.has(id))
+        .map((id) => (
+          <TreeNode key={id} id={id} />
+        ))}
+
+      {/* One round per click: a rejected ticket arrives, then its branch grows. */}
+      {ROUNDS.map(({ quote, node, edge: [from, to] }, i) => {
+        const y = cardY(i);
+        const target = { x: NODES[to].x + NODES[to].w + 8, y: NODES[to].y + (node ? 0 : 10) };
+        return (
+          <g key={quote} className="tree-round fragment" data-fragment-index={i}>
+            <g className="tree-card">
+              <rect x={CARD.x} y={y - CARD.h / 2} width={CARD.w} height={CARD.h} rx={10} fill={color('surface')} stroke={color('bad')} strokeWidth={2} />
+              <Grade x={CARD.x + 30} y={y} ok={false} r={14} />
+              <text x={CARD.x + 56} y={y} dy="0.35em" fontSize={19} fill={color('text')}>
+                {quote}
+              </text>
+            </g>
+            <g className="tree-growth">
+              <path d={`M${CARD.x - 6},${y} L${target.x},${target.y}`} stroke={color('added')} strokeWidth={2} strokeDasharray="6 5" markerEnd="url(#tree-arrow)" fill="none" opacity={0.7} />
+              <TreeEdge from={from} to={to} grown />
+              {node && <TreeNode id={node} grown />}
+            </g>
+          </g>
+        );
+      })}
+    </Svg>
+  );
+}
+
 export const FIGURES = {
   'dark-factory': { component: DarkFactory, width: 900 },
   conditions: { component: Conditions, width: 1136 },
+  'tree-grows': { component: TreeGrows, width: 980 },
 } as const;
 
 export type FigureName = keyof typeof FIGURES;
