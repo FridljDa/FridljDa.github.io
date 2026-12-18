@@ -271,7 +271,7 @@ export const TILES = {
   blast: { icon: BlastIcon, label: 'Small blast radius', detail: 'No draft reached a customer unchecked' },
   local: { icon: OnePlaceIcon, label: 'Small, local fixes', detail: 'Each rejection meant one new branch; a two-sentence plan was enough for the coding agent' },
   verdict: { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
-  'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Customers often asked two things at once, or something no intent quite covered' },
+  'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Once a message is in a branch, it’s stuck there: too restrictive' },
   memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The experts’ comments go into a memory the support agent reads, not into code' },
   'growing-evals': { icon: GrowingEvalsIcon, label: 'The eval set keeps growing', detail: 'Every rejected ticket leaves an eval case behind, so old fixes stay fixed' },
   'still-there': { icon: StillThereIcon, label: 'I stay in the loop', detail: 'I still look in on the results and readjust where they drift' },
