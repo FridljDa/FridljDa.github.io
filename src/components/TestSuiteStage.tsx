@@ -173,12 +173,12 @@ interface Beat {
 }
 
 const LOOP: Beat[] = [
-  { title: 'The running example: a locked account', actor: 'customer', caption: '' },
+  { title: 'Step 1: a customer is locked out', actor: 'customer', caption: '' },
   { title: 'Every ticket gets a draft, but none is sent', actor: 'support', caption: 'What’s wrong with it?' },
-  { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
+  { title: 'Step 2: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
-  { title: 'Step 2: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does. I don’t write the code.' },
-  { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
+  { title: 'Step 3: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does. I don’t write the code.' },
+  { title: 'Step 4: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
 
 /** The step the tree first shows in: when the coding agent grows its branch. */

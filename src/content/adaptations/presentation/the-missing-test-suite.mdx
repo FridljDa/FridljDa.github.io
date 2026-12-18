@@ -64,11 +64,11 @@ TNG Technology Consulting<br />18 December 2026
 </Slide>
 
 <Slide title="The result: a draft for every ticket, a fix by morning">
-<SystemMap preset="loop" />
+<SystemMap preset="loop" customerFirst />
 
 <Notes>
 - Nothing is sent: drafts land in the review tool.
-- Step 3 is the factory: nobody writes or reads that code.
+- Step 4 is the factory: nobody writes or reads that code.
 </Notes>
 </Slide>
 
@@ -133,10 +133,10 @@ TNG Technology Consulting<br />18 December 2026
 </Step>
 </Slide>
 
-<Slide title="Step 4: evals and CI check it">
+<Slide title="Step 5: evals and CI check it">
 <div class="layers">
-<div class="fade is-on" data-on="0-0"><SystemMap preset="check" /></div>
-<div class="fade" data-on="1-"><SystemMap preset="grade" /></div>
+<div class="fade is-on" data-on="0-0"><SystemMap preset="check" customerFirst /></div>
+<div class="fade" data-on="1-"><SystemMap preset="grade" customerFirst /></div>
 </div>
 
 <p class="line fade" data-on="1-">Green CI only means the fix does what I specified.</p>

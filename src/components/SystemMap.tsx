@@ -247,6 +247,7 @@ const WIDE: Layout = (() => {
       endpoints: { x: 500, y: 526 },
     },
     badges: {
+      customers: { x: N.customers.x + 52, y: N.customers.y - 36 },
       expert: { x: 36, y: 100 },
       me: { x: N.me.x + 48, y: N.me.y + 32 },
       // Top right, so the nightly run can come in at the top left.
@@ -323,6 +324,7 @@ const TALL: Layout = (() => {
       endpoints: { x: 150, y: 740 },
     },
     badges: {
+      customers: { x: 286, y: 54 },
       expert: { x: 78, y: 534 },
       me: { x: 522, y: 450 },
       coder: { x: 536, y: 214 },
@@ -353,6 +355,8 @@ const LABELS: Partial<Record<NodeId, string>> = {
 };
 
 const STEPS: Partial<Record<NodeId, string>> = { expert: '1', me: '2', coder: '3', tests: '4' };
+/** The slides count the customer writing in as step 1, so the rest move up one. */
+const STEPS_CUSTOMER_FIRST: Partial<Record<NodeId, string>> = { customers: '1', expert: '2', me: '3', coder: '4', tests: '5' };
 
 function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point; agentTranslates?: boolean; meCodes?: boolean }) {
   const { x, y } = at;
@@ -453,8 +457,9 @@ function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point;
   }
 }
 
-function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Preset; id: string; className: string }) {
+function MapSvg({ layout, preset, id, className, customerFirst }: { layout: Layout; preset: Preset; id: string; className: string; customerFirst?: boolean }) {
   const p = preset;
+  const steps = customerFirst ? STEPS_CUSTOMER_FIRST : STEPS;
   const { N } = layout;
   const all = p.focus.length === 0;
   const on = (part: Part) => all || p.focus.includes(part);
@@ -541,7 +546,7 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
                 {text}
               </text>
             )}
-            {STEPS[n] && badge && <Badge {...badge} text={STEPS[n]!} />}
+            {steps[n] && badge && <Badge {...badge} text={steps[n]!} />}
           </Dim>
         );
       })}
@@ -565,12 +570,12 @@ const WIDE_SMALL: Layout = {
 };
 
 /** Both layouts; SystemMap.astro shows the one that fits the figure's width. */
-export default function SystemMap({ preset, id }: { preset: PresetName; id: string }) {
+export default function SystemMap({ preset, id, customerFirst }: { preset: PresetName; id: string; customerFirst?: boolean }) {
   const p: Preset = PRESETS[preset];
   return (
     <>
-      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" />
-      <MapSvg layout={TALL} preset={p} id={`${id}-tall`} className="map-tall" />
+      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" customerFirst={customerFirst} />
+      <MapSvg layout={TALL} preset={p} id={`${id}-tall`} className="map-tall" customerFirst={customerFirst} />
     </>
   );
 }
