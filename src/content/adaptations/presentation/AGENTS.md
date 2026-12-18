@@ -56,6 +56,11 @@ the tree. Maps that change a click at a time are stacked in a `.layers` div,
 one per step, and cross-fade; consecutive slides with the same map keep it the
 same size (a caption on both, or on neither), so a slide change reads as a
 click.
+When a slide reuses points from the one before, it keeps that slide's grid:
+the points that still hold stay where they were, unchanged, and the rest
+fade back or give way. The Missing Test Suite's agent slide
+(`src/components/TestSuiteWhyAgent.astro`) keeps two of the conditions
+tiles in place under a new heading.
 
 ## Find the talk first
 

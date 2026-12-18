@@ -12,7 +12,7 @@
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
  */
 import type { ReactNode } from 'react';
-import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, type Point } from '../remotion/shared';
+import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, Store, type Point } from '../remotion/shared';
 import { ArrowMarker } from './map-parts';
 
 function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
@@ -156,31 +156,89 @@ function VerdictIcon() {
   );
 }
 
+/*
+ * The next slide's two reasons to start with an agent, drawn as tiles too:
+ * a message that goes down one branch, and comments kept in a memory.
+ */
+
+function OneBranchIcon() {
+  return (
+    <>
+      <path d="M34,60 H66" stroke={color('added')} strokeWidth={3} />
+      <path d="M74,60 C100,60 100,30 132,30" fill="none" stroke={color('added')} strokeWidth={3} />
+      <path d="M74,60 C100,60 100,90 132,90" fill="none" stroke={color('edge')} strokeWidth={2.5} strokeDasharray="6 5" />
+      <Envelope x={18} y={60} scale={0.8} />
+      <circle cx={70} cy={60} r={6} fill={color('node-border')} />
+      <rect x={132} y={21} width={40} height={18} rx={4} fill={color('added-bg')} stroke={color('added')} strokeWidth={2.5} />
+      <rect x={132} y={81} width={40} height={18} rx={4} fill={color('node-bg')} stroke={color('edge')} strokeWidth={2} strokeDasharray="6 5" />
+    </>
+  );
+}
+
+function MemoryIcon() {
+  return (
+    <>
+      <path d="M50,60 H66" stroke={color('node-border')} strokeWidth={2.5} />
+      <path d="M114,60 H130" stroke={color('node-border')} strokeWidth={2.5} />
+      <Expert x={28} y={60} scale={1.1} headset />
+      <Store x={90} y={62} scale={0.7} />
+      <SupportAgentIcon x={154} y={60} />
+    </>
+  );
+}
+
+/** The support agent as the system map draws it: a box with two eyes. */
+const SupportAgentIcon = ({ x, y }: Point) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-20} y={-16} width={40} height={32} rx={6} fill={color('node-bg')} stroke={color('node-border')} strokeWidth={2.5} />
+    <circle cx={-8} cy={0} r={3.5} fill={color('node-border')} />
+    <circle cx={8} cy={0} r={3.5} fill={color('node-border')} />
+  </g>
+);
+
+/** Every tile, by name: its icon, label and one line under it. */
+export const TILES = {
+  judge: { icon: IterateIcon, label: 'Easier to judge than to write down', detail: 'Experts could tell a draft was wrong; nobody could list every case up front' },
+  blast: { icon: BlastIcon, label: 'Small blast radius', detail: 'No draft reached a customer unchecked' },
+  local: { icon: OnePlaceIcon, label: 'Small, local fixes', detail: 'Each rejection meant one new branch; a two-sentence plan was enough for the coding agent' },
+  verdict: { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
+  'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Customers often asked two things at once, or something no intent quite covered' },
+  memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The support agent reads the experts’ comments itself and turns them into skills overnight' },
+} as const;
+
+export type TileName = keyof typeof TILES;
+
+/** One tile. `className` and `data-*` go on the list item, for fragments and steps. */
+export function Tile({ name, className, ...data }: { name: TileName; className?: string } & Record<`data-${string}`, string | number | undefined>) {
+  const { icon: Icon, label, detail } = TILES[name];
+  return (
+    <li className={className} {...data}>
+      <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
+        <Icon />
+      </svg>
+      <div>
+        <strong>{label}</strong>
+        <span>{detail}</span>
+      </div>
+    </li>
+  );
+}
+
 /**
  * Two groups: what the problem was like, which called for a tight loop, and
  * what this project had, which let the loop run safely and fast.
  */
-const CONDITIONS = [
-  {
-    heading: 'Why it needed a loop',
-    tiles: [
-      { icon: IterateIcon, label: 'Easier to judge than to write down', detail: 'Experts could tell a draft was wrong; nobody could list every case up front' },
-    ],
-  },
-  {
-    heading: 'Why it could run here',
-    tiles: [
-      { icon: BlastIcon, label: 'Small blast radius', detail: 'No draft reached a customer unchecked' },
-      { icon: OnePlaceIcon, label: 'Small, local fixes', detail: 'Each rejection meant one new branch; a two-sentence plan was enough for the coding agent' },
-      { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
-    ],
-  },
+const CONDITIONS: { heading: string; tiles: TileName[] }[] = [
+  { heading: 'Why it needed a loop', tiles: ['judge'] },
+  { heading: 'Why it could run here', tiles: ['blast', 'local', 'verdict'] },
 ];
 
 /**
  * The two groups, one tile per click: each tile is a fragment with its own
  * index (the slide's `build` would make it one anyway), and a group's heading
- * comes in with its first tile.
+ * comes in with its first tile. The next slide (TestSuiteWhyAgent.astro)
+ * keeps the second row's grid, so the tiles that also argue for an agent
+ * stay where they are.
  */
 export function Conditions() {
   let index = 0;
@@ -192,16 +250,8 @@ export function Conditions() {
             {heading}
           </h3>
           <ul className={`tiles n${tiles.length}`}>
-            {tiles.map(({ icon: Icon, label, detail }) => (
-              <li key={label} className="fragment" data-fragment-index={index++}>
-                <svg viewBox="0 0 180 120" role="img" aria-hidden="true">
-                  <Icon />
-                </svg>
-                <div>
-                  <strong>{label}</strong>
-                  <span>{detail}</span>
-                </div>
-              </li>
+            {tiles.map((name) => (
+              <Tile key={name} name={name} className="fragment" data-fragment-index={index++} />
             ))}
           </ul>
         </div>
