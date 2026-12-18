@@ -56,3 +56,17 @@
 .bn-stage .bn-pill.is-on {
   transform: translateX(-600px);
 }
+
+/* Me, coding, stands between my two steps; with the coding agent I split:
+   I slide to Specify, the agent comes out from behind me to Code. */
+.bn-stage .bn-split {
+  transition:
+    transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.5s ease;
+}
+.bn-stage .bn-split:not(.is-on) {
+  transform: translateX(var(--from));
+}
+.bn-stage .bn-split.coder:not(.is-on) {
+  opacity: 0;
+}

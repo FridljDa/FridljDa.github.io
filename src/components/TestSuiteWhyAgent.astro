@@ -121,6 +121,18 @@ const ONE_BRANCH = 'anthropic.png';
       scale 0.5s ease,
       translate 0.5s ease;
   }
+  /* The first click runs in order: the big posts go at once, so only the
+     ones flying to the pile are seen; once they land, the one-branch post
+     lifts out and its tile comes in. */
+  .slide .why-agent .why-collage.fade {
+    transition-duration: 0.15s;
+  }
+  .why-agent .why-mini img.is-on {
+    transition-delay: 0.9s;
+  }
+  .slide .why-agent ul.tiles.n2 > .fade.is-on:first-child {
+    transition-delay: 0.8s;
+  }
   .why-agent .why-mini img.mute.is-on {
     opacity: 0.35;
     filter: grayscale(1);
