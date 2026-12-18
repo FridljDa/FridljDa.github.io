@@ -125,31 +125,43 @@ const notes = print && Astro.url.searchParams.has('notes');
         // of messages the customer's message (after the customer, with
         // data-flip-delay).
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        // Moves `el` from `src` (a screen rect) to its place, `delay` ms late.
+        const flyFrom = (el: HTMLElement, src: DOMRect, delay = 0) => {
+          // The part's own box, before any transform of its step.
+          el.style.transform = 'none';
+          const box = el.getBoundingClientRect();
+          el.style.transform = '';
+          if (!box.width) return;
+          const end = getComputedStyle(el).transform;
+          const k = deck.getScale();
+          const fit = Math.max(Math.min(src.width / box.width, src.height / box.height), 0.08);
+          const dx = (src.x + src.width / 2 - (box.x + box.width / 2)) / k;
+          const dy = (src.y + src.height / 2 - (box.y + box.height / 2)) / k;
+          const start = `translate(${dx}px, ${dy}px) scale(${fit})`;
+          el.animate(
+            delay
+              ? [{ transform: start, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: end, opacity: 1 }]
+              : [{ transform: start }, { transform: end }],
+            { duration: 900, delay, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'backwards' },
+          );
+        };
         const flyIn = (from: Element, to: Element) => {
           if (reduced.matches) return;
           for (const el of to.querySelectorAll<HTMLElement>('[data-flip-from]')) {
             const key = el.dataset.flipFrom;
             const src = [...from.querySelectorAll(`[data-flip="${key}"]`)].map((part) => part.getBoundingClientRect()).find((r) => r.width > 0);
-            if (!src) continue;
-            // The part's own box, before any transform of its step.
-            el.style.transform = 'none';
-            const box = el.getBoundingClientRect();
-            el.style.transform = '';
-            if (!box.width) continue;
-            const end = getComputedStyle(el).transform;
-            const k = deck.getScale();
-            const fit = Math.max(Math.min(src.width / box.width, src.height / box.height), 0.08);
-            const dx = (src.x + src.width / 2 - (box.x + box.width / 2)) / k;
-            const dy = (src.y + src.height / 2 - (box.y + box.height / 2)) / k;
             // data-flip-delay: start after the others, hidden until then.
-            const delay = Number(el.dataset.flipDelay ?? 0);
-            const start = `translate(${dx}px, ${dy}px) scale(${fit})`;
-            el.animate(
-              delay
-                ? [{ transform: start, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: end, opacity: 1 }]
-                : [{ transform: start }, { transform: end }],
-              { duration: 900, delay, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'backwards' },
-            );
+            if (src) flyFrom(el, src, Number(el.dataset.flipDelay ?? 0));
+          }
+        };
+        // On a stage, what a step adds (data-from-actor) comes out of whoever
+        // acts in it, so it's clear who added it.
+        const fromActor = (section: Element, before: Set<Element>) => {
+          if (reduced.matches) return;
+          const actor = section.querySelector('.stage-actor.is-on svg');
+          if (!actor) return;
+          for (const el of section.querySelectorAll<HTMLElement>('[data-from-actor].is-on')) {
+            if (!before.has(el)) flyFrom(el, actor.getBoundingClientRect());
           }
         };
         deck.on('slidechanged', (event) => {
@@ -161,7 +173,13 @@ const notes = print && Astro.url.searchParams.has('notes');
           const section = (event as unknown as { fragment: Element }).fragment.closest('section');
           if (section) showStep(section);
         };
-        deck.on('fragmentshown', onFragment);
+        deck.on('fragmentshown', (event) => {
+          const section = (event as unknown as { fragment: Element }).fragment.closest('section');
+          if (!section) return;
+          const before = new Set(section.querySelectorAll('[data-from-actor].is-on'));
+          showStep(section);
+          fromActor(section, before);
+        });
         deck.on('fragmenthidden', onFragment);
         arrive(deck.getCurrentSlide());
       } else {

@@ -15,7 +15,7 @@
  * - `loop`: Alex's message, zoomed in, moves into the review screen with the
  *   support agent's draft; the expert's grade and comment, and my comment
  *   arrive; then the tree shows, only now that it matters, and the coding
- *   agent grows Account locked in it. Six steps, so five <Step> clicks.
+ *   agent grows Account locked in it. Seven steps, so six <Step> clicks.
  * - `rounds`: the same tree, Account locked already grown; two more rejected
  *   tickets grow Password reset and a second parent for Account locked; then
  *   a message with two requests goes down one branch, half of it unanswered.
@@ -167,14 +167,16 @@ const ACTORS: Record<string, { label: string; icon: ReactNode }> = {
 interface Beat {
   title: string;
   actor?: keyof typeof ACTORS;
-  caption: ReactNode;
+  /** One line; or, for a beat of several steps, one per step. */
+  caption: ReactNode | ReactNode[];
   /** How many steps the beat stays for; one if left out. */
   steps?: number;
 }
 
 const LOOP: Beat[] = [
   { title: 'Step 1: a customer is locked out', actor: 'customer', caption: '' },
-  { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: 'What’s wrong with it?' },
+  // The message moves into the review screen, then the support agent's draft joins it.
+  { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: ['', 'What’s wrong with it?'], steps: 2 },
   { title: 'Step 4: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
   { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does.' },
@@ -182,7 +184,7 @@ const LOOP: Beat[] = [
 ];
 
 /** The step the tree first shows in: when the coding agent grows its branch. */
-const LOOP_GROWS = LOOP.length - 1;
+const LOOP_GROWS = LOOP.reduce((n, { steps = 1 }) => n + steps, 0) - 1;
 
 const ROUNDS_BEATS: Beat[] = [
   { title: 'Each rejection grows the tree by a branch', caption: 'The tree grows from rejections. Nobody designed it up front.', steps: 3 },
@@ -224,11 +226,24 @@ function Beats({ beats }: { beats: Beat[] }) {
             <span data-flip-from={`map-${ACTOR_NODES[actor] ?? ''}-label`}>{ACTORS[actor].label}</span>
           </div>
         ))}
-        {beats.map(({ caption }, i) => (
-          <p key={i} {...part(range(i), 'stage-caption fade')}>
-            {caption}
-          </p>
-        ))}
+        {beats.flatMap(({ caption }, i) =>
+          Array.isArray(caption)
+            ? caption.map((line, j) => {
+                const [first, end] = range(i);
+                const at = first + j;
+                const last = j === caption.length - 1;
+                return (
+                  <p key={`${i}-${j}`} {...part(last ? [at, end] : [at, at], 'stage-caption fade')}>
+                    {line}
+                  </p>
+                );
+              })
+            : [
+                <p key={i} {...part(range(i), 'stage-caption fade')}>
+                  {caption}
+                </p>,
+              ],
+        )}
       </div>
     </>
   );
@@ -242,9 +257,9 @@ const Icon = ({ children, viewBox }: { children: ReactNode; viewBox: string }) =
   </svg>
 );
 
-function Card({ icon, who, children, range, lit, className = 'card fade', flipFrom }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string; flipFrom?: string }) {
+function Card({ icon, who, children, range, lit, className = 'card fade', flipFrom, fromActor = true }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string; flipFrom?: string; fromActor?: boolean }) {
   return (
-    <div {...part(range, className, lit)} data-flip-from={flipFrom} data-flip-delay={flipFrom ? 700 : undefined}>
+    <div {...part(range, className, lit)} data-flip-from={flipFrom} data-flip-delay={flipFrom ? 700 : undefined} data-from-actor={fromActor ? '' : undefined}>
       {icon}
       <div>
         <div className="card-who">{who}</div>
@@ -268,9 +283,10 @@ function ReviewScreen() {
         {/* Off at step 0: zoomed in to the middle of the stage. */}
         <Card
           range={[1]}
-          lit={[[0, 1]]}
+          lit={[[0, 2]]}
           className="card message"
           flipFrom="map-messages"
+          fromActor={false}
           icon={
             <Icon viewBox="-18 -18 36 36">
               <Envelope x={0} y={0} />
@@ -285,10 +301,10 @@ function ReviewScreen() {
           My account NSB01234 is locked and I can’t get in. Can you help?
         </Card>
 
-        <h3 {...part([1], 'fade reply')}>Suggested reply</h3>
+        <h3 {...part([2], 'fade reply')}>Suggested reply</h3>
         <Card
-          range={[1]}
-          lit={[[1, 1]]}
+          range={[2]}
+          lit={[[2, 2]]}
           className="card fade reply"
           icon={
             <Icon viewBox="-18 -18 36 36">
@@ -300,7 +316,7 @@ function ReviewScreen() {
           Dear Alex Carter, to help with your login, please reply with the email address on your account.
         </Card>
 
-        <div {...part([2], 'verdict fade', [[2, 2]])}>
+        <div {...part([3], 'verdict fade', [[3, 3]])} data-from-actor="">
           <h3>Verdict</h3>
           <span className="chip ok">✓ Approve</span>
           <span className="chip bad selected">✗ Reject</span>
@@ -308,10 +324,10 @@ function ReviewScreen() {
           <span className="chip selected">Wrong process</span>
         </div>
 
-        <h3 {...part([3], 'fade')}>Comments</h3>
+        <h3 {...part([4], 'fade')}>Comments</h3>
         <Card
-          range={[3]}
-          lit={[[3, 3]]}
+          range={[4]}
+          lit={[[4, 4]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} />
@@ -326,8 +342,8 @@ function ReviewScreen() {
           We have the account number: never ask for what we can find. Locked: unlock link, or security if flagged.
         </Card>
         <Card
-          range={[4]}
-          lit={[[4]]}
+          range={[5]}
+          lit={[[5]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} stroke={color('added')} />
@@ -409,7 +425,7 @@ function Rounds() {
  */
 function ShortcutTried() {
   return (
-    <div {...part([4, 4], 'stage-shortcut fade')}>
+    <div {...part([5, 5], 'stage-shortcut fade')}>
       <svg viewBox="0 0 460 150" role="img" aria-label="Tried: the expert’s comment going straight to the coding agent, without me. Its fixes were rejected.">
         <defs>
           <marker id="shortcut-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -463,4 +479,4 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
 }
 
 /** How many <Step> clicks each mode's slide needs: one fewer than its steps. */
-export const STEP_COUNT = { loop: LOOP.length - 1, rounds: ROUNDS.length + 1 };
+export const STEP_COUNT = { loop: LOOP_GROWS, rounds: ROUNDS.length + 1 };
