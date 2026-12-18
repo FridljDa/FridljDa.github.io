@@ -177,7 +177,7 @@ const LOOP: Beat[] = [
   { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 4: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
-  { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does. I don’t write the code.' },
+  { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does.' },
   { title: 'Step 6: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
 

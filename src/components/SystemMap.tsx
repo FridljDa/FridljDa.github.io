@@ -575,9 +575,11 @@ function MapSvg({ layout, preset, id, className, customerFirst, walk }: { layout
 
       {/* The coding agent's own loop: the verdict it gets for free. The slides make it flow on step 4. */}
       <Dim on={on('checks')}>
-        {layout.checks.map((d) => (
-          <path key={d} className="map-checks" d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
-        ))}
+        <g data-flip="map-checks">
+          {layout.checks.map((d) => (
+            <path key={d} className="map-checks" d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
+          ))}
+        </g>
       </Dim>
 
       {(Object.keys(N) as NodeId[]).filter(shown).map((n) => {

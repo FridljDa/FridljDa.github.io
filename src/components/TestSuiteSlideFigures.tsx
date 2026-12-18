@@ -244,9 +244,12 @@ export function Guards() {
             <path d="M0,0 L10,5 L0,10 Z" fill={color('ok')} />
           </marker>
         </defs>
-        <rect x={368} y={10} width={400} height={220} rx={22} fill="#1f2937" />
-        <path className="factory-loop" d="M510,82 Q568,40 626,82" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
-        <path className="factory-loop" d="M626,158 Q568,200 510,158" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
+        {/* The panel grows out of the map's loop between the two. */}
+        <g data-flip-from="map-checks" style={flip}>
+          <rect x={368} y={10} width={400} height={220} rx={22} fill="#1f2937" />
+          <path className="factory-loop" d="M510,82 Q568,40 626,82" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
+          <path className="factory-loop" d="M626,158 Q568,200 510,158" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
+        </g>
         <g data-flip-from="map-coder" style={flip}>
           <Agent x={478} y={120} scale={1.7} typing={1} />
         </g>
@@ -271,7 +274,7 @@ export const TILES = {
   'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Customers often asked two things at once, or something no intent quite covered' },
   memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The support agent reads the experts’ comments itself and turns them into skills overnight' },
   'growing-evals': { icon: GrowingEvalsIcon, label: 'The eval set keeps growing', detail: 'Every rejected ticket leaves an eval case behind, so old fixes stay fixed' },
-  'still-there': { icon: StillThereIcon, label: 'I stay in the loop', detail: 'I still read what the agent changed and readjust where it drifts' },
+  'still-there': { icon: StillThereIcon, label: 'I stay in the loop', detail: 'I still look in on the results and readjust where they drift' },
 } as const;
 
 export type TileName = keyof typeof TILES;
