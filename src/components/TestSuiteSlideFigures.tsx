@@ -272,15 +272,23 @@ export const TILES = {
   local: { icon: OnePlaceIcon, label: 'Small, local fixes', detail: 'Each rejection meant one new branch; a two-sentence plan was enough for the coding agent' },
   verdict: { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
   'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Customers often asked two things at once, or something no intent quite covered' },
-  memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The support agent reads the experts’ comments itself and turns them into skills overnight' },
+  memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The experts’ comments go into a memory the support agent reads, not into code' },
   'growing-evals': { icon: GrowingEvalsIcon, label: 'The eval set keeps growing', detail: 'Every rejected ticket leaves an eval case behind, so old fixes stay fixed' },
   'still-there': { icon: StillThereIcon, label: 'I stay in the loop', detail: 'I still look in on the results and readjust where they drift' },
 } as const;
 
 export type TileName = keyof typeof TILES;
 
-/** One tile. `className` and `data-*` go on the list item, for fragments and steps. */
-export function Tile({ name, className, ...data }: { name: TileName; className?: string } & Record<`data-${string}`, string | number | undefined>) {
+/**
+ * One tile. `then` gives it a second line that takes over from the first at
+ * a <Step> click, for a point that means something new on this slide.
+ */
+export function Tile({
+  name,
+  className,
+  then,
+  ...data
+}: { name: TileName; className?: string; then?: { detail: string; at: number } } & Record<`data-${string}`, string | number | undefined>) {
   const { icon: Icon, label, detail } = TILES[name];
   return (
     <li className={className} {...data}>
@@ -289,7 +297,18 @@ export function Tile({ name, className, ...data }: { name: TileName; className?:
       </svg>
       <div>
         <strong>{label}</strong>
-        <span>{detail}</span>
+        {then ? (
+          <span className="tile-then">
+            <span className="fade is-on" data-on={`0-${then.at - 1}`}>
+              {detail}
+            </span>
+            <span className="fade" data-on={`${then.at}-`}>
+              {then.detail}
+            </span>
+          </span>
+        ) : (
+          <span>{detail}</span>
+        )}
       </div>
     </li>
   );
