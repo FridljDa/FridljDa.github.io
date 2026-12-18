@@ -434,6 +434,16 @@ const notes = print && Astro.url.searchParams.has('notes');
       body.print .slide .intro {
         display: none;
       }
+      /* The closing line goes over the posts, which dim behind it. */
+      .slide .intro.outro {
+        z-index: 1;
+      }
+      .slide .body:has(> .intro) .collage {
+        transition: opacity 0.6s ease;
+      }
+      .slide .body:has(> .outro.visible) .collage {
+        opacity: 0.12;
+      }
       .slide .line {
         margin: 0;
         font-size: 32px;
