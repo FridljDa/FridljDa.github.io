@@ -18,7 +18,7 @@ import Mark from '../../components/Mark.astro';
 import ThemedImage from '../../components/ThemedImage.astro';
 
 ## TL;DR
-API keys, OAuth and JWT come up together whenever an API needs authentication, but they sit on three different layers. An **API key** is a credential: a long-lived secret sent with every request. **OAuth 2.0** is a protocol for *getting* a credential: you trade a secret you hold for a short-lived access token with limited scopes, either as yourself (client credentials) or for a person who consented to it (authorization code). A **JWT** is a *format* a token can take: signed JSON the API can check without asking anyone. OAuth access tokens are often JWTs, which is why the three get mixed up. Signing people in is one more layer on top: OpenID Connect, run by an identity provider such as Keycloak, which is where single sign-on comes from. As the one calling an API, I need to know which credential it wants, how to get and renew it, and where to keep it.
+API keys, OAuth and JWT come up together whenever an API needs authentication, but they sit on three different layers. An **API key** is a credential: a long-lived secret sent with every request. **OAuth 2.0** is a protocol for *getting* a credential: you trade a secret you hold for a short-lived access token with limited scopes, either as yourself (client credentials) or for a person who consented to it (authorization code). A **JWT** is a *format* a token can take: signed JSON the API can check without asking anyone. OAuth access tokens are often JWTs, which is why the three get mixed up. Signing people in is one more layer on top: OpenID Connect, run by an identity provider such as Keycloak, which is where single sign-on comes from. As the one calling an API, I need to know which credential it wants, how to get and renew it, and where to keep it. The server side, an MCP server that AI apps call, is in [When the Agent Calls You](/post/mcp-server-authorization).
 
 ## One app, three systems
 
@@ -30,7 +30,7 @@ The running example is the invented Northstar Bank from my posts on support auto
 
 Each wants a different credential, and the sections below go through them in that order.
 
-Our app holds every credential, in a secrets store, and attaches the right one to each call. In an agent, this code sits behind the tools, so the model never sees a credential; that is a topic of its own.
+Our app holds every credential, in a secrets store, and attaches the right one to each call. In an agent, this code sits behind the tools, so the model never sees a credential.
 
 <AuthMap preset="overview" />
 
@@ -55,7 +55,7 @@ Content-Type: application/json
 {"subject": "Locked account, security flag set", "customer_id": "NSB01234", "priority": "high"}
 ```
 
-Some APIs want it in a custom header (`X-API-Key`) or as the username of HTTP Basic auth; the docs say which. The server looks the key up (3) and opens the ticket (4). Nothing to fetch, nothing expires mid-conversation, and a `curl` with one header works. The costs come from the same simplicity:
+Some APIs want it in a custom header (`X-API-Key`) or as the username of HTTP Basic auth; the docs say which. The server looks the key up (3) and opens the ticket (4). A `curl` with one header works. The costs come from the same simplicity:
 
 - **It identifies an application, not a person.** The ticket is created "by the integration", whichever customer or advisor it concerns.
 - **It lives until someone rotates it.** A key leaked into a log or a Git commit keeps working until someone notices.
@@ -66,7 +66,7 @@ Whether those costs matter depends on whom the call acts for.
 
 Opening an escalation is something our app does as itself. Nobody has to authorize it, and a credential that identifies only the integration is exactly right.
 
-Booking into an advisor's calendar is different: the calendar belongs to a person, and the call should work only for advisors who consented. An API key identifies the application, not the person, so the calendar uses OAuth [below](#authorization-code-the-agent-on-someones-behalf).
+Booking into an advisor's calendar is different: the calendar belongs to a person, and the call should work only for advisors who consented. So the calendar uses OAuth, [below](#authorization-code-our-app-on-someones-behalf).
 
 Use an API key when the application acts as itself, the key lives in a secrets store rather than in code or on a laptop, and the API offers nothing better.
 
@@ -110,7 +110,7 @@ grant_type=client_credentials&scope=contacts.read%20cases.write
 
 </CodeMarks>
 
-Base64 is there for transport, not secrecy: a header may only carry plain ASCII characters, and base64 turns any ID and secret into those, in a form the server decodes back. It is an encoding, not encryption: whoever sees that header has the secret. That is why it only ever travels over HTTPS, and only to the token endpoint.
+Base64 is there for transport, not secrecy: a header may only carry plain ASCII, and base64 turns any ID and secret into that, in a form the server decodes back. Whoever sees the header has the secret, so it only ever travels over HTTPS, and only to the token endpoint.
 
 The answer (2) holds the <Mark c="blue">access token</Mark> and how long it lasts, <Mark c="amber">expires_in</Mark>:
 
@@ -237,7 +237,7 @@ Checking without asking anyone has consequences for everyone who handles the tok
 
 - **Signed, not encrypted.** Anyone holding the token can read the claims. No secrets go in them, and until `exp` the token is as good as a password to whoever holds it.
 - **Can't be taken back.** A leaked JWT stays valid until `exp`. That is why access tokens are short-lived, and the long-lived trust sits in something the auth server checks on every use: the client secret here, the refresh token in the calendar flow below. An **opaque** token, a random string the API checks by asking the auth server ([introspection](https://datatracker.ietf.org/doc/html/rfc7662)), is revocable at once, at the cost of a lookup per request. The calendar's tokens below are opaque.
-- **Not meant for the caller.** Our app doesn't need to decode its token: it is addressed to the API, and the provider may change its format. Decoding it is still the fastest way to debug a `403`: the `scope` or `aud` is usually wrong.
+- **Not meant for the caller.** Our app doesn't need to decode its token: it is addressed to the API, and the provider may change its format. Decoding it is still the fastest way to debug a rejected call: the `scope` or `aud` is usually wrong.
 
 #### Where else JWTs show up
 
@@ -330,7 +330,7 @@ https://auth.calendar.example.com/authorize
 
 </CodeMarks>
 
-The advisor logs in and consents (4) at the calendar provider, never at our app. We never see their password. With [single sign-on](#logging-in-openid-connect-and-sso), they may not even have to type it.
+The advisor logs in and consents (4) at the calendar provider, never at our app, so our app never sees their password. With [single sign-on](#logging-in-openid-connect-and-sso), they may not even have to type it.
 
 The auth server sends the browser back to our `redirect_uri` with a <Mark c="pink">code</Mark> and the same <Mark c="teal">state</Mark> (5):
 
@@ -342,7 +342,7 @@ https://support.northstar.example.com/oauth/callback?code=SplxlOBeZQQYbYS6WxSbIA
 
 </CodeMarks>
 
-Our app checks the <Mark c="teal">state</Mark> against the one in the session (6) and drops it: it was only good for these few minutes.
+Our app checks the <Mark c="teal">state</Mark> against the one in the session (6) and discards it: it is good for this one login.
 
 The <Mark c="pink">code</Mark> is worth nothing on its own. Our app trades it (7) at the token endpoint, together with its own <Mark c="orange">client_id</Mark> and <Mark c="purple">client_secret</Mark> and the PKCE <Mark c="blue">code_verifier</Mark>:
 
@@ -417,7 +417,7 @@ Many providers **rotate** it: the answer (12) holds a <Mark c="amber">new refres
 
 </CodeMarks>
 
-An integration that forgets to store the new one works for exactly one hour.
+An integration that forgets to store the new one breaks at its second refresh.
 
 </AuthSteps>
 
@@ -425,13 +425,31 @@ Two more grants are in the original spec, and current best practice ([RFC 9700](
 
 ### What state and PKCE stop
 
-The code travels through the browser, which our app doesn't control. Each of the two values stops one way of abusing that: an attacker's code in the advisor's session, and the advisor's code in the attacker's session.
+The code travels through the browser, which our app doesn't control. That opens two attacks, mirror images of each other: an attacker's code ends up in the advisor's session, or the advisor's code in the attacker's.
+
+#### Swapped code: the attacker's calendar under the advisor
 
 <AuthSteps name="swapped-code" caption="The attacker's code in the advisor's session. The state check in step 5 rejects it.">
 
-The attacker logs in at the calendar provider with their own account and consents to access to *their own* calendar (1). They keep the code it sends back (2) rather than let their browser redeem it.
+The attacker opens the calendar provider's authorization URL with our app's `client_id` and `redirect_uri`, which are both public, logs in with their own account and consents to access to *their own* calendar (1). They stop their browser before it reaches our callback and keep the code (2), so our app never trades it.
 
-They get the advisor, who is logged in to our app, to open a link to our callback with that code (3), in an email or on a web page. The advisor's browser follows it (4).
+They get the advisor, who is logged in to our app, to open our callback with that code (3). For example, an email:
+
+<CodeMarks marks={{ 'code=Rk3vT8wQpZ1mYcLs': 'pink' }}>
+
+```text
+From: Calendar Sync <no-reply@calendar-sync.example.net>
+Subject: Action needed: your calendar was disconnected
+
+Bookings from Northstar Support can't reach your calendar.
+Reconnect it here:
+
+https://support.northstar.example.com/oauth/callback?code=Rk3vT8wQpZ1mYcLs
+```
+
+</CodeMarks>
+
+The link really does point to our app, so it passes a glance at the address. A web page can do the same without a click, with the URL in an invisible `<img>`. Either way the advisor's browser opens our callback, with the advisor's session cookie (4).
 
 Without a state check, our app would trade the code and store tokens for the attacker's calendar under the advisor. Every call our app books, "Alex Carter, locked account" included, would land in the attacker's calendar.
 
@@ -439,11 +457,13 @@ With it, our app finds no matching state in the advisor's session (5): the advis
 
 </AuthSteps>
 
-PKCE stops this one too: the attacker's code was issued against the attacker's challenge, and the advisor's session holds no verifier for it. That is why [current best practice](https://datatracker.ietf.org/doc/html/rfc9700#section-4.7.1) lets a client rely on PKCE alone when the auth server supports it. The mirror image is the attack only PKCE stops.
+PKCE stops this one too: the attacker's code was issued against the attacker's challenge, and the advisor's session holds no verifier for it. That is why [current best practice](https://datatracker.ietf.org/doc/html/rfc9700#section-4.7.1) lets a client rely on PKCE alone when the auth server supports it.
+
+#### Stolen code: the advisor's calendar under the attacker
 
 <AuthSteps name="stolen-code" caption="The advisor's code in the attacker's session. The state check passes; the verifier check in step 7 rejects it.">
 
-The advisor connects their calendar as usual, but the code leaks to the attacker (1), from a log or a malicious browser extension, before our app redeems it. Codes are single-use, so the attacker has to be quicker.
+The advisor connects their calendar as usual, but the code leaks to the attacker (1) before our app trades it. The callback URL carries it in plain sight, `https://support.northstar.example.com/oauth/callback?code=SplxlOBeZQQYbYS6WxSbIA&state=Xq7pV2mL9sKw`, so anything that sees that URL sees the code: a browser extension allowed to read every page's address, a proxy that logs full URLs, a crash report. Codes are single-use, so the attacker has to be quicker.
 
 The attacker, who has an account in our app, clicks "Connect calendar" themselves (2). Our app makes a state and a verifier for *the attacker's* session and answers with the redirect (3).
 
@@ -476,7 +496,7 @@ The rest is the authorization code flow from above, state and PKCE included, wit
 
 The `openid` scope switches on [**OpenID Connect**](https://openid.net/specs/openid-connect-core-1_0.html) (OIDC), a thin layer on OAuth that adds authentication. Next to the access token, Keycloak returns (7) an **ID token**: a JWT addressed to our app (its `aud` is our `client_id`), with claims like `sub`, a stable ID for the advisor, and `email`. "Sign in with Google" works the same way, with Google as the IdP.
 
-Our app checks the ID token like any JWT (8) and starts its own session for the advisor. The rule of thumb: the access token is for the API, the ID token for the app; sending an ID token to an API is a classic mix-up.
+Our app checks the ID token like any JWT (8) and starts its own session for the advisor. The rule of thumb: the access token is for the API, the ID token for the app; sending an ID token to an API is a common mistake.
 
 Later the advisor clicks "Connect calendar", and the calendar's auth server wants them to log in (9). If the bank set it up to trust its IdP, it shows no password field and sends them on to Keycloak (10). One auth server handing its login to another like this is **federation**.
 
@@ -485,13 +505,3 @@ Keycloak finds the session from the morning (11) and tells the calendar's auth s
 That is **single sign-on** (SSO): not a protocol, but what you get when many apps hand their login to one IdP. Older enterprise apps often do the same over [SAML](https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf), an XML-based predecessor of OIDC; Keycloak speaks both.
 
 </AuthSteps>
-
-## Three systems, three credentials
-
-- **Ticketing:** an API key, sent with every call. Our app acts as itself, and the key lives until someone rotates it.
-- **CRM:** client credentials. Our app trades its secret for an hour-long token, a JWT the API checks on its own.
-- **Calendar:** authorization code. The advisor consents once, and our app keeps a refresh token per advisor to get short-lived, opaque tokens for their calendar.
-
-So the question for a new API is not which of the three to use. It is whose data the call touches, which decides the grant, and which secret our app has to keep, which decides where it is stored.
-
-This post looks at it from the caller's side. [When the Agent Calls You](/post/mcp-server-authorization) turns it around: an MCP server whose callers are AI apps it has never met.
