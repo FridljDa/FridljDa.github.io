@@ -153,6 +153,9 @@ function SupportAgent() {
   );
 }
 
+/** The system map's node for each actor: coming from the map, an actor moves in from there. */
+const ACTOR_NODES: Record<string, string> = { customer: 'customers', support: 'support', expert: 'expert', me: 'me', coder: 'coder' };
+
 const ACTORS: Record<string, { label: string; icon: ReactNode }> = {
   customer: { label: 'Customer', icon: <Person x={0} y={0} scale={1.7} fill={ALEX} /> },
   support: { label: 'Support agent', icon: <SupportAgent /> },
@@ -170,7 +173,7 @@ interface Beat {
 }
 
 const LOOP: Beat[] = [
-  { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
+  { title: 'The running example: a locked account', actor: 'customer', caption: '' },
   { title: 'Every ticket gets a draft, but none is sent', actor: 'support', caption: 'What’s wrong with it?' },
   { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
@@ -215,7 +218,7 @@ function Beats({ beats }: { beats: Beat[] }) {
       <div className="stage-actors">
         {runs.map(({ actor, range }) => (
           <div key={`${actor}${range[0]}`} {...part(range, 'stage-actor fade')}>
-            <svg viewBox="-42 -32 84 64" aria-hidden="true">
+            <svg viewBox="-42 -32 84 64" aria-hidden="true" data-flip-from={`map-${ACTOR_NODES[actor] ?? ''}`}>
               {ACTORS[actor].icon}
             </svg>
             <span>{ACTORS[actor].label}</span>
@@ -239,9 +242,9 @@ const Icon = ({ children, viewBox }: { children: ReactNode; viewBox: string }) =
   </svg>
 );
 
-function Card({ icon, who, children, range, lit, className = 'card fade' }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string }) {
+function Card({ icon, who, children, range, lit, className = 'card fade', flipFrom }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string; flipFrom?: string }) {
   return (
-    <div {...part(range, className, lit)}>
+    <div {...part(range, className, lit)} data-flip-from={flipFrom}>
       {icon}
       <div>
         <div className="card-who">{who}</div>
@@ -267,6 +270,7 @@ function ReviewScreen() {
           range={[1]}
           lit={[[0, 1]]}
           className="card message"
+          flipFrom="map-messages"
           icon={
             <Icon viewBox="-18 -18 36 36">
               <Envelope x={0} y={0} />

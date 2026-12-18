@@ -487,6 +487,7 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         return (
           <Dim key={e} on={on(e)}>
             <path
+              data-flip={`map-${e}`}
               d={edge.d}
               fill="none"
               stroke={color('node-border')}
@@ -531,7 +532,10 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         const badge = layout.badges[n];
         return (
           <Dim key={n} on={on(n)}>
-            <NodeIcon id={n} at={N[n]} agentTranslates={p.agentTranslates} meCodes={p.meCodes} />
+            {/* data-flip: where a slide after this one can move the node from. */}
+            <g data-flip={`map-${n}`}>
+              <NodeIcon id={n} at={N[n]} agentTranslates={p.agentTranslates} meCodes={p.meCodes} />
+            </g>
             {text && (
               <text x={label.x} y={label.y} textAnchor={label.anchor ?? 'middle'} fontSize={layout.labelSize ?? 21} fontWeight={600} fill={color('text')}>
                 {text}

@@ -40,6 +40,11 @@ Motion stays small: slides fade into each other, a step rises a few pixels
 into place, and a screenshot drops onto its pile. reveal.js's other effects
 (slide, zoom and 3D transitions, Auto-Animate, dimming earlier steps) were
 tried against this deck and left out as more distracting than helpful.
+One exception: moving on from a slide to the next, a part marked
+`data-flip-from="key"` flies in from where the slide before drew the part
+marked `data-flip="key"` (the system map marks every node `map-<id>` and
+every edge `map-<edge>`), so the stage's customer and message come out of
+the map.
 A figure may move when the motion is its point: a loop that runs flows while
 its slide is up, and a figure that changes does so a click at a time, never as
 a clip that plays on its own.
@@ -106,8 +111,8 @@ three short lines.
   site, title, author or date. Link each to its source. The Missing Test
   Suite's is `src/components/TestSuiteCollage.astro`, shown again, all at
   once, where the talk comes back to the sources' case.
-- **The running example is said to be invented**, on the slide where it first
-  appears (see the root `AGENTS.md`). The notes describe the project in
+- **The running example is said to be invented** where it first appears (see
+  the root `AGENTS.md`): out loud, from the notes, is enough. The notes describe the project in
   generic terms, like the post.
 - **No occasion.** Like posts, a deck never names who it is for or why it was
   given, in the slides, the notes or the file name.
