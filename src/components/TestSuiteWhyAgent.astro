@@ -6,7 +6,10 @@
  *
  * - Bottom row: the reasons the loop could run here. Small blast radius and
  *   a daily verdict hold for an agent too and stay where they were; small,
- *   local fixes, which only a tree needs, fades back.
+ *   local fixes, as a tree needs them, fades back. With Memory, not code
+ *   it comes back, linked to it: a fix that fits in two sentences fits in
+ *   a memory. On the last click the daily verdict says what its volume
+ *   means here: too many to open a PR for each.
  * - Top row: the posts from the start (TestSuiteCollage.astro), then, one
  *   per <Step> click, the two reasons for an agent: a tree takes one branch,
  *   and comments go into a memory, not code. The posts shrink into a
@@ -27,8 +30,10 @@ const ONE_BRANCH = 'anthropic.png';
 <figure class="slide-figure lv-theme why-agent">
   <div class="tile-groups">
     <div class="tile-group">
+      {/* Headings without words: the title says it. They keep the slide
+          before's grid, and the first holds the pile. */}
       <h3>
-        Why an agent
+        &nbsp;
         <span class="why-mini" data-on="1-" aria-hidden="true">
           {MINI.map((src) => (
             <img
@@ -47,16 +52,21 @@ const ONE_BRANCH = 'anthropic.png';
         </div>
         <ul class="tiles n2">
           <Tile name="one-branch" className="fade" data-on="1-" />
-          <Tile name="memory" className="fade" data-on="2-" />
+          <Tile name="memory" className="fade linked" data-on="2-" />
         </ul>
       </div>
     </div>
     <div class="tile-group">
-      <h3>Still true for an agent</h3>
+      <h3>&nbsp;</h3>
       <ul class="tiles n3">
         <Tile name="blast" />
-        <Tile name="local" className="dropped" />
-        <Tile name="verdict" />
+        <Tile
+          name="local"
+          className="dropped linked"
+          data-on="2-"
+          then={{ detail: 'Each fix fit in two sentences: short enough to keep in a memory', at: 2 }}
+        />
+        <Tile name="verdict" then={{ detail: 'Many verdicts a day: too many to open a PR for each', at: 3 }} />
       </ul>
     </div>
   </div>
@@ -88,8 +98,8 @@ const ONE_BRANCH = 'anthropic.png';
   }
   .why-agent .why-mini {
     position: absolute;
-    left: 190px;
-    top: -19px;
+    left: 4px;
+    top: -6px;
     display: flex;
   }
   .why-agent .why-mini img {
@@ -161,10 +171,33 @@ const ONE_BRANCH = 'anthropic.png';
   .why-agent ul.tiles.n2 span {
     font-size: 20px;
   }
-  /* Only a tree needs small, local fixes. */
+  /* A tile's line that changes at a click: both lines in one cell. */
+  .slide .why-agent ul.tiles span.tile-then {
+    display: grid;
+  }
+  .slide .why-agent ul.tiles span.tile-then > span {
+    grid-area: 1 / 1;
+    margin-top: 0;
+  }
+  /* Small, local fixes, as a tree needs them, fade back; with Memory, not
+     code they come back: a fix that fits in two sentences fits in a memory.
+     The two tiles share an outline while that holds. */
   .why-agent li.dropped {
     opacity: 0.3;
     filter: grayscale(1);
+    transition:
+      opacity 0.5s ease,
+      filter 0.5s ease,
+      border-color 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+  .why-agent li.dropped.is-on {
+    opacity: 1;
+    filter: none;
+  }
+  .slide .why-agent ul.tiles li.linked.is-on {
+    border-color: var(--lv-added);
+    box-shadow: 0 0 0 1px var(--lv-added);
   }
   /* The change plays out once the slide is in, so the grid it shares with
      the slide before reads as one slide changing: the posts rise in where
