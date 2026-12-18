@@ -64,12 +64,33 @@ TNG Technology Consulting<br />18 December 2026
 </Slide>
 
 <Slide title="The result: a draft for every ticket, a fix by morning">
-<SystemMap preset="loop" customerFirst />
+<SystemMap preset="loop" customerFirst walk />
 
 <Notes>
-- Nothing is sent: drafts land in the review tool.
-- Step 4 is the factory: nobody writes or reads that code.
+- The finished system: follow one message.
+- A customer writes in.
 </Notes>
+
+<Step>
+- The support agent drafts a reply.
+</Step>
+
+<Step>
+- The draft lands in the review tool. Nothing is sent.
+</Step>
+
+<Step>
+- The experts grade it there.
+</Step>
+
+<Step>
+- I read the grade and comment how to fix it.
+</Step>
+
+<Step>
+- Nightly, the coding agent pulls my comment from the review tool.
+- That step is the factory: nobody writes or reads that code.
+</Step>
 </Slide>
 
 {/* One ticket through the loop, a step per click (TestSuiteStage.tsx holds
@@ -133,7 +154,7 @@ TNG Technology Consulting<br />18 December 2026
 </Step>
 </Slide>
 
-<Slide title="Step 5: evals and CI check it">
+<Slide title="Step 7: evals and CI check it">
 <div class="layers">
 <div class="fade is-on" data-on="0-0"><SystemMap preset="check" customerFirst /></div>
 <div class="fade" data-on="1-"><SystemMap preset="grade" customerFirst /></div>

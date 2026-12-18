@@ -15,7 +15,7 @@
  * the rest greyed out, so the post reads as one system seen from different
  * angles. Static: rendered on the server, no JavaScript.
  */
-import { color, PALETTE, Me, Person, Experts, Agent, Developer, Evals, Comment, Reply, type Point } from '../remotion/shared';
+import { color, PALETTE, Me, Person, Experts, Agent, Developer, Evals, Comment, Envelope, Reply, type Point } from '../remotion/shared';
 import { Dim, Badge, Tag, ArrowMarker } from './map-parts';
 
 type NodeId = 'customers' | 'tickets' | 'support' | 'store' | 'tool' | 'expert' | 'me' | 'coder' | 'tests' | 'it' | 'endpoints';
@@ -248,6 +248,8 @@ const WIDE: Layout = (() => {
     },
     badges: {
       customers: { x: N.customers.x + 52, y: N.customers.y - 36 },
+      support: { x: N.support.x + 84, y: N.support.y - 50 },
+      tool: { x: N.tool.x + 62, y: N.tool.y - 42 },
       expert: { x: 36, y: 100 },
       me: { x: N.me.x + 48, y: N.me.y + 32 },
       // Top right, so the nightly run can come in at the top left.
@@ -355,8 +357,55 @@ const LABELS: Partial<Record<NodeId, string>> = {
 };
 
 const STEPS: Partial<Record<NodeId, string>> = { expert: '1', me: '2', coder: '3', tests: '4' };
-/** The slides count the customer writing in as step 1, so the rest move up one. */
-const STEPS_CUSTOMER_FIRST: Partial<Record<NodeId, string>> = { customers: '1', expert: '2', me: '3', coder: '4', tests: '5' };
+/**
+ * The slides follow one message through the whole loop, from the customer
+ * writing in, so they count every hop.
+ */
+const STEPS_CUSTOMER_FIRST: Partial<Record<NodeId, string>> = { customers: '1', support: '2', tool: '3', expert: '4', me: '5', coder: '6', tests: '7' };
+
+/**
+ * The walk: where the message sits at each hop of the slides' first map, in
+ * the wide layout's units, in step order. Beside its node, clear of the
+ * label and the badge. The last hop goes back through the review tool, since
+ * the coding agent pulls its work from there.
+ */
+const WALK: { node: NodeId; at: Point }[] = [
+  { node: 'customers', at: { x: 86, y: 244 } },
+  { node: 'support', at: { x: 216, y: 252 } },
+  { node: 'tool', at: { x: 236, y: 188 } },
+  { node: 'expert', at: { x: 138, y: 104 } },
+  { node: 'me', at: { x: 572, y: 52 } },
+  { node: 'coder', at: { x: 562, y: 256 } },
+];
+/** Where the last hop passes through the review tool on its way to the coding agent. */
+const WALK_VIA = { x: 380, y: 150 };
+const px = ({ x, y }: Point) => `${x}px ${y}px`;
+
+/**
+ * The message on its walk, moved by the presentation page: each hop has a
+ * marker that is on from its step, and the CSS in system-map-walk.css puts
+ * the message where the last marker that is on says. An envelope, then a
+ * draft once the support agent has answered it.
+ */
+function WalkToken() {
+  const vars = Object.fromEntries([...WALK.map(({ at }, i) => [`--walk-${i + 1}`, px(at)]), ['--walk-via', px(WALK_VIA)]]);
+  return (
+    <>
+      {WALK.map((_, i) => (
+        <g key={i} className={`walk-at walk-at-${i + 1}${i === 0 ? ' is-on' : ''}`} data-on={`${i}-`} />
+      ))}
+      <g className="walk-token" style={vars}>
+        <circle r={24} fill={color('surface')} stroke={color('added')} strokeWidth={2.5} />
+        <g className="walk-envelope">
+          <Envelope x={0} y={0} scale={0.95} />
+        </g>
+        <g className="walk-draft">
+          <Reply x={0} y={0} stroke={color('added')} scale={1.05} />
+        </g>
+      </g>
+    </>
+  );
+}
 
 function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point; agentTranslates?: boolean; meCodes?: boolean }) {
   const { x, y } = at;
@@ -457,7 +506,7 @@ function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point;
   }
 }
 
-function MapSvg({ layout, preset, id, className, customerFirst }: { layout: Layout; preset: Preset; id: string; className: string; customerFirst?: boolean }) {
+function MapSvg({ layout, preset, id, className, customerFirst, walk }: { layout: Layout; preset: Preset; id: string; className: string; customerFirst?: boolean; walk?: boolean }) {
   const p = preset;
   const steps = customerFirst ? STEPS_CUSTOMER_FIRST : STEPS;
   const { N } = layout;
@@ -546,10 +595,26 @@ function MapSvg({ layout, preset, id, className, customerFirst }: { layout: Layo
                 {text}
               </text>
             )}
-            {steps[n] && badge && <Badge {...badge} text={steps[n]!} />}
+            {steps[n] &&
+              badge &&
+              (walk && WALK.some((hop) => hop.node === n) ? (
+                // On the walk, a hop's number comes up as the message gets there.
+                (() => {
+                  const hop = WALK.findIndex((h) => h.node === n);
+                  return (
+                    <g className={`fade${hop === 0 ? ' is-on' : ''}`} data-on={`${hop}-`}>
+                      <Badge {...badge} text={steps[n]!} />
+                    </g>
+                  );
+                })()
+              ) : (
+                <Badge {...badge} text={steps[n]!} />
+              ))}
           </Dim>
         );
       })}
+
+      {walk && <WalkToken />}
 
       {(p.tags ?? []).map((t) => (
         <Tag key={t.on} {...layout.tags[t.on]!} text={t.text} size={layout.tagSize ?? 19} />
@@ -570,11 +635,11 @@ const WIDE_SMALL: Layout = {
 };
 
 /** Both layouts; SystemMap.astro shows the one that fits the figure's width. */
-export default function SystemMap({ preset, id, customerFirst }: { preset: PresetName; id: string; customerFirst?: boolean }) {
+export default function SystemMap({ preset, id, customerFirst, walk }: { preset: PresetName; id: string; customerFirst?: boolean; walk?: boolean }) {
   const p: Preset = PRESETS[preset];
   return (
     <>
-      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" customerFirst={customerFirst} />
+      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" customerFirst={customerFirst} walk={walk} />
       <MapSvg layout={TALL} preset={p} id={`${id}-tall`} className="map-tall" customerFirst={customerFirst} />
     </>
   );
