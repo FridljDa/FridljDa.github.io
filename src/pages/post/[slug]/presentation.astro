@@ -173,12 +173,25 @@ const notes = print && Astro.url.searchParams.has('notes');
           const section = (event as unknown as { fragment: Element }).fragment.closest('section');
           if (section) showStep(section);
         };
+        // A part with data-step-from="key", shown by a step, moves from the
+        // part with data-flip="key" on the same slide, as it was before.
+        const stepFrom = (section: Element) => {
+          const parts = [...section.querySelectorAll<HTMLElement>('[data-step-from]:not(.is-on)')];
+          return parts.map((el) => {
+            const src = section.querySelector(`[data-flip="${el.dataset.stepFrom}"]`)?.getBoundingClientRect();
+            return () => {
+              if (src?.width && el.classList.contains('is-on') && !reduced.matches) flyFrom(el, src);
+            };
+          });
+        };
         deck.on('fragmentshown', (event) => {
           const section = (event as unknown as { fragment: Element }).fragment.closest('section');
           if (!section) return;
           const before = new Set(section.querySelectorAll('[data-from-actor].is-on'));
+          const moves = stepFrom(section);
           showStep(section);
           fromActor(section, before);
+          for (const move of moves) move();
         });
         deck.on('fragmenthidden', onFragment);
         arrive(deck.getCurrentSlide());

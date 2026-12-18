@@ -9,8 +9,9 @@
  *   local fixes, which only a tree needs, fades back.
  * - Top row: the posts from the start (TestSuiteCollage.astro), then, one
  *   per <Step> click, the two reasons for an agent: a tree takes one branch,
- *   and comments go into a memory, not code. The posts then stay as a
- *   small pile beside the heading, so the reasons read as theirs.
+ *   and comments go into a memory, not code. The posts shrink into a
+ *   small pile beside the heading, so the reasons read as theirs; while
+ *   the first reason is up, the post that argues it stands out.
  *
  * The example is the posts' invented one.
  */
@@ -19,6 +20,8 @@ import { Tile } from './TestSuiteSlideFigures';
 
 /** The collage's screenshots, as a small pile beside the heading once the reasons are up. */
 const MINI = ['cognition.png', 'larson.png', 'anthropic.png', 'freehand.png'];
+/** The post that makes the first reason, one branch, lifted out of the pile while it's up. */
+const ONE_BRANCH = 'anthropic.png';
 ---
 
 <figure class="slide-figure lv-theme why-agent">
@@ -26,8 +29,16 @@ const MINI = ['cognition.png', 'larson.png', 'anthropic.png', 'freehand.png'];
     <div class="tile-group">
       <h3>
         Why an agent
-        <span class="why-mini fade" data-on="1-" aria-hidden="true">
-          {MINI.map((src) => <img src={`/images/blog/the-missing-test-suite/presentation/${src}`} alt="" />)}
+        <span class="why-mini" data-on="1-" aria-hidden="true">
+          {MINI.map((src) => (
+            <img
+              src={`/images/blog/the-missing-test-suite/presentation/${src}`}
+              alt=""
+              class={src === ONE_BRANCH ? 'pick' : 'mute'}
+              data-on="1-1"
+              data-step-from={`shot-${src}`}
+            />
+          ))}
         </span>
       </h3>
       <div class="why-top">
@@ -71,6 +82,10 @@ const MINI = ['cognition.png', 'larson.png', 'anthropic.png', 'freehand.png'];
     position: relative;
   }
   /* Out of the flow, so the grid stays where the slide before had it. */
+  /* No fade: its screenshots fly in from the big ones. */
+  .why-agent .why-mini:not(.is-on) {
+    visibility: hidden;
+  }
   .why-agent .why-mini {
     position: absolute;
     left: 190px;
@@ -95,6 +110,26 @@ const MINI = ['cognition.png', 'larson.png', 'anthropic.png', 'freehand.png'];
   }
   .why-agent .why-mini img:nth-child(even) {
     rotate: 5deg;
+  }
+  /* While "A tree takes one branch" is up, the post that argues it stands
+     out of the pile; the others dim. */
+  .why-agent .why-mini img {
+    position: relative;
+    transition:
+      opacity 0.5s ease,
+      filter 0.5s ease,
+      scale 0.5s ease,
+      translate 0.5s ease;
+  }
+  .why-agent .why-mini img.mute.is-on {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .why-agent .why-mini img.pick.is-on {
+    z-index: 1;
+    scale: 1.35;
+    translate: 0 6px;
+    box-shadow: 0 6px 16px rgb(15 23 42 / 0.3);
   }
   .why-agent .why-collage .collage {
     height: 100%;
