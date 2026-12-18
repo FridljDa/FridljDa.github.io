@@ -60,6 +60,13 @@ export const PRESETS = {
     description:
       'The whole system: customers write to the support agent; in shadow its drafts land in the review tool I built, a review screen with a store behind it. A team of experts, the support staff who answer those tickets, grades each draft there as they pick up its ticket, and I read their comments there in batches and add my own on how to fix each one; nobody messages anybody directly. Each night the coding agent implements the tickets I commented on, checks itself against evals and CI and ships into the support agent. For a new read tool, the coding agent writes a spec that I hand to IT, the one handoff outside the review tool, and IT build the endpoint.',
   },
+  // The slides' first look at the system: the loop, with evals and CI and the
+  // endpoints greyed out until their own slides.
+  loop: {
+    focus: ['customers', 'messages', 'support', 'drafts', 'tool', 'store', 'expert', 'graded', 'comment', 'me', 'nightly', 'coder', 'ships'],
+    description:
+      'The whole system, with the loop highlighted: customers write to the support agent; its drafts land in the review tool; the experts grade them there; I comment on how to fix each one; each night the coding agent implements the fixes and ships them into the support agent. Evals and CI, IT and the endpoints are greyed out.',
+  },
   'coding-agents': {
     focus: ['coder', 'checks', 'tests'],
     small: true,
