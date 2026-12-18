@@ -8,15 +8,17 @@ import './loop-animation.css';
 
 interface Props {
   preset: PresetName;
+  /** Number the steps from the customer writing in, as the slides do. */
+  customerFirst?: boolean;
 }
 
-const { preset } = Astro.props;
+const { preset, customerFirst = false } = Astro.props;
 const { description, small }: Preset = PRESETS[preset];
 ---
 
 <figure class:list={['system-map lv-theme not-prose my-8', { small }]} data-figure={`map-${preset}`}>
   <div class="frame">
-    <SystemMapSvg preset={preset} id={`map-${preset}`} />
+    <SystemMapSvg preset={preset} id={`map-${preset}`} customerFirst={customerFirst} />
   </div>
 </figure>
 
