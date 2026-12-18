@@ -46,8 +46,8 @@ const SHOTS = [
 
 <div class="collage">
   {
-    SHOTS.map((shot) => (
-      <a class:list={['shot', { fragment: build }]} style={shot.style} href={shot.href}>
+    SHOTS.map((shot, i) => (
+      <a class:list={['shot', { fragment: build }]} data-fragment-index={build ? i : undefined} style={shot.style} href={shot.href}>
         <div class="bar">
           <i />
           <i />

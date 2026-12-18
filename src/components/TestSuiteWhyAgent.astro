@@ -9,18 +9,27 @@
  *   local fixes, which only a tree needs, fades back.
  * - Top row: the posts from the start (TestSuiteCollage.astro), then, one
  *   per <Step> click, the two reasons for an agent: a tree takes one branch,
- *   and comments go into a memory, not code.
+ *   and comments go into a memory, not code. The posts then stay as a
+ *   small pile beside the heading, so the reasons read as theirs.
  *
  * The example is the posts' invented one.
  */
 import Collage from './TestSuiteCollage.astro';
 import { Tile } from './TestSuiteSlideFigures';
+
+/** The collage's screenshots, as a small pile beside the heading once the reasons are up. */
+const MINI = ['cognition.png', 'larson.png', 'anthropic.png', 'freehand.png'];
 ---
 
 <figure class="slide-figure lv-theme why-agent">
   <div class="tile-groups">
     <div class="tile-group">
-      <h3>Why an agent</h3>
+      <h3>
+        Why an agent
+        <span class="why-mini fade" data-on="1-" aria-hidden="true">
+          {MINI.map((src) => <img src={`/images/blog/the-missing-test-suite/presentation/${src}`} alt="" />)}
+        </span>
+      </h3>
       <div class="why-top">
         <div class="why-collage fade is-on" data-on="0-0">
           <Collage />
@@ -55,6 +64,37 @@ import { Tile } from './TestSuiteSlideFigures';
   /* The posts, smaller, so the pile fits the row. */
   .why-agent .why-collage {
     overflow: hidden;
+  }
+  /* Once the reasons are up, the posts stay as a small pile by the heading:
+     the thread back to the start. */
+  .why-agent h3 {
+    position: relative;
+  }
+  /* Out of the flow, so the grid stays where the slide before had it. */
+  .why-agent .why-mini {
+    position: absolute;
+    left: 190px;
+    top: -19px;
+    display: flex;
+  }
+  .why-agent .why-mini img {
+    width: 74px;
+    height: 50px;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid var(--lv-edge);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgb(15 23 42 / 0.2);
+  }
+  .why-agent .why-mini img + img {
+    margin-left: -30px;
+  }
+  .why-agent .why-mini img:nth-child(odd) {
+    rotate: -6deg;
+  }
+  .why-agent .why-mini img:nth-child(even) {
+    rotate: 5deg;
   }
   .why-agent .why-collage .collage {
     height: 100%;

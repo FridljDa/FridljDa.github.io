@@ -11,6 +11,7 @@ import Stage from '../../../components/TestSuiteStage.astro';
 import Bottleneck from '../../../components/BottleneckStage.astro';
 import Collage from '../../../components/TestSuiteCollage.astro';
 import WhyAgent from '../../../components/TestSuiteWhyAgent.astro';
+import { Timeline } from '../../../components/TestSuiteSlideFigures';
 
 {/* The second slide names TNG on the owner's request: the talk was given
     there, and many people there are building dark factories. */}
@@ -49,11 +50,13 @@ TNG Technology Consulting<br />18 December 2026
 
 <Slide title="Today I'd start with an agent, not a workflow">
 <Collage build />
+<Timeline />
 
-<p class="fragment line">Early 2026, we built a workflow. Take it as given.</p>
+<p class="fragment line" data-fragment-index="4">Early 2026, we built a workflow. Take it as given.</p>
 
 <Notes>
 - Built a workflow: templates, guaranteed security check.
+- Timeline: we built in Q1 2026; the posts kept coming until now.
 - Today: an agent. Cognition, Larson, Anthropic, Freehand.
 - Grading and overnight fixes hold either way.
 </Notes>

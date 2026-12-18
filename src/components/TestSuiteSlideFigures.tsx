@@ -7,12 +7,15 @@
  *   (.factory-loop, styled in the presentation page).
  * - Conditions: why the project needed a tight loop, and why one could run
  *   here, as two rows of tiles.
+ * - Timeline: under the posts' screenshots, a line from mid-2025 to now, the
+ *   end of 2026: the project in its first quarter, a dot per post as its
+ *   screenshot comes in, and me at the end. No words.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
  */
 import type { ReactNode } from 'react';
-import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Person, PALETTE, Reply, Store, type Point } from '../remotion/shared';
+import { color, Agent, Comment, Envelope, Evals, Expert, Experts, Grade, Me, Person, PALETTE, Reply, Store, type Point } from '../remotion/shared';
 import { ArrowMarker } from './map-parts';
 
 function Svg({ viewBox, label, children }: { viewBox: string; label: string; children: ReactNode }) {
@@ -257,6 +260,72 @@ export function Conditions() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Months from May 2025 to the end of December 2026, across the slide. */
+const TIMELINE = { width: 1136, start: 2025 * 12 + 4, months: 20, axis: 1080 };
+const monthX = (year: number, month: number) => ((year * 12 + month - 1 - TIMELINE.start) / TIMELINE.months) * TIMELINE.axis;
+
+/** When each post in the collage came out, in its order there (mid-month). */
+const POSTS: [number, number][] = [
+  [2025, 6.5],
+  [2025, 12.5],
+  [2026, 10.5],
+  [2026, 12.5],
+];
+
+const TreeGlyph = ({ x, y }: Point) => {
+  const leaves = [-8, -3, 3, 8];
+  const nodes = [{ x: -18, y: 0 }, { x: 0, y: -5.5 }, { x: 0, y: 5.5 }, ...leaves.map((ly) => ({ x: 18, y: ly }))];
+  return (
+    <g transform={`translate(${x} ${y})`} stroke={color('added')} strokeWidth={1.6}>
+      <rect x={-26} y={-12} width={52} height={24} rx={5} fill={color('node-bg')} />
+      {[-5.5, 5.5].map((ny) => (
+        <line key={ny} x1={-18} y1={0} x2={0} y2={ny} />
+      ))}
+      {leaves.map((ly, i) => (
+        <line key={ly} x1={0} y1={i < 2 ? -5.5 : 5.5} x2={18} y2={ly} />
+      ))}
+      {nodes.map((n, i) => (
+        <circle key={i} cx={n.x} cy={n.y} r={i === 0 ? 2.8 : 2.2} fill={i === 0 ? color('added') : color('surface')} />
+      ))}
+    </g>
+  );
+};
+
+/**
+ * The timeline under the collage on the slide that opens the case for an
+ * agent. Its dots are fragments with the same indices as the collage's
+ * screenshots, so each comes in with its post.
+ */
+export function Timeline() {
+  const y = 30;
+  return (
+    <svg
+      className="timeline"
+      viewBox={`0 0 ${TIMELINE.width} 44`}
+      role="img"
+      aria-label="A timeline from mid-2025 to the end of 2026: the project ran in the first quarter of 2026; the posts came out before and after it, up to now."
+      style={{ display: 'block', width: '100%', height: 'auto', flex: 'none', overflow: 'visible' }}
+    >
+      {/* The project: January to March 2026. */}
+      <rect x={monthX(2026, 1)} y={y - 13} width={monthX(2026, 4) - monthX(2026, 1)} height={26} rx={6} fill={color('added-bg')} stroke={color('added')} strokeWidth={2.5} />
+      <line x1={0} y1={y} x2={TIMELINE.axis} y2={y} stroke={color('node-border')} strokeWidth={2.5} />
+      {Array.from({ length: TIMELINE.months + 1 }, (_, i) => {
+        const newYear = (TIMELINE.start + i) % 12 === 0;
+        return <line key={i} x1={(i / TIMELINE.months) * TIMELINE.axis} x2={(i / TIMELINE.months) * TIMELINE.axis} y1={y - (newYear ? 10 : 4)} y2={y + (newYear ? 10 : 4)} stroke={color('node-border')} strokeWidth={newYear ? 2.5 : 1.5} />;
+      })}
+      {/* The workflow we built: a small intent tree, as in the support agent's box. */}
+      <TreeGlyph x={(monthX(2026, 1) + monthX(2026, 4)) / 2} y={y} />
+      {POSTS.map(([year, month], i) => (
+        <g key={i} className="fragment" data-fragment-index={i}>
+          <circle cx={monthX(year, month)} cy={y} r={8} fill={color('text')} stroke={color('surface')} strokeWidth={2.5} />
+        </g>
+      ))}
+      {/* Now. */}
+      <Me x={TIMELINE.axis + 30} y={y - 4} scale={0.95} />
+    </svg>
   );
 }
 
