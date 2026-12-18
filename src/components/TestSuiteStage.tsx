@@ -402,6 +402,33 @@ function Rounds() {
   );
 }
 
+/**
+ * On my step, the shortcut I tried: the expert's comment straight to the
+ * coding agent, with me left out. Its fixes came back rejected, so I stayed
+ * in. No words; the notes tell it.
+ */
+function ShortcutTried() {
+  return (
+    <div {...part([4, 4], 'stage-shortcut fade')}>
+      <svg viewBox="0 0 460 150" role="img" aria-label="Tried: the expert’s comment going straight to the coding agent, without me. Its fixes were rejected.">
+        <defs>
+          <marker id="shortcut-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 Z" fill={color('node-border')} />
+          </marker>
+        </defs>
+        <g opacity={0.3}>
+          <Me x={240} y={30} scale={1.3} />
+        </g>
+        <path d="M150,96 C200,126 290,126 330,100" fill="none" stroke={color('node-border')} strokeWidth={2.5} strokeDasharray="7 6" markerEnd="url(#shortcut-arrow)" />
+        <Expert x={46} y={96} scale={1.5} headset />
+        <Comment x={112} y={84} />
+        <Agent x={386} y={96} scale={1.4} />
+        <Grade x={428} y={60} ok={false} r={15} />
+      </svg>
+    </div>
+  );
+}
+
 export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
   const loop = mode === 'loop';
   const hidden = loop
@@ -429,6 +456,7 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
         )}
       </svg>
       {loop && <ReviewScreen />}
+      {loop && <ShortcutTried />}
       <Beats beats={loop ? LOOP : ROUNDS_BEATS} />
     </div>
   );
