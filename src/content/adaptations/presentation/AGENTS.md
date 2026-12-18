@@ -45,6 +45,10 @@ One exception: moving on from a slide to the next, a part marked
 marked `data-flip="key"` (the system map marks every node `map-<id>` and
 every edge `map-<edge>`), so the stage's customer and message come out of
 the map.
+The first system map walks one message round the loop, a hop a click
+(`<SystemMap walk>`, with a `<Step>` per hop): it moves, and the hop's
+number comes up. The deck numbers every hop from the customer
+(`customerFirst`), and the stage titles use the same numbers.
 A figure may move when the motion is its point: a loop that runs flows while
 its slide is up, and a figure that changes does so a click at a time, never as
 a clip that plays on its own.

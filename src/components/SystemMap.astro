@@ -5,20 +5,23 @@
  */
 import SystemMapSvg, { PRESETS, type Preset, type PresetName } from './SystemMap';
 import './loop-animation.css';
+import './system-map-walk.css';
 
 interface Props {
   preset: PresetName;
   /** Number the steps from the customer writing in, as the slides do. */
   customerFirst?: boolean;
+  /** On a slide with a <Step> per hop: one message walks the loop, a hop a click. */
+  walk?: boolean;
 }
 
-const { preset, customerFirst = false } = Astro.props;
+const { preset, customerFirst = false, walk = false } = Astro.props;
 const { description, small }: Preset = PRESETS[preset];
 ---
 
 <figure class:list={['system-map lv-theme not-prose my-8', { small }]} data-figure={`map-${preset}`}>
   <div class="frame">
-    <SystemMapSvg preset={preset} id={`map-${preset}`} customerFirst={customerFirst} />
+    <SystemMapSvg preset={preset} id={`map-${preset}`} customerFirst={customerFirst} walk={walk} />
   </div>
 </figure>
 
