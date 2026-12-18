@@ -15,7 +15,7 @@
  * - `loop`: Alex's message, zoomed in, moves into the review screen with the
  *   support agent's draft; the expert's grade and comment, and my comment
  *   arrive; then the tree shows, only now that it matters, and the coding
- *   agent grows Account locked in it. Eight steps, so seven <Step> clicks.
+ *   agent grows Account locked in it. Nine steps, so eight <Step> clicks.
  * - `rounds`: the same tree, Account locked already grown; two more rejected
  *   tickets grow Password reset and a second parent for Account locked; then
  *   a message with two requests goes down one branch, half of it unanswered.
@@ -177,7 +177,13 @@ const LOOP: Beat[] = [
   { title: 'Step 1: a customer is locked out', actor: 'customer', caption: '' },
   // The message moves into the review screen, then the support agent's draft joins it.
   { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: ['', 'It drafts a reply for review.'], steps: 2 },
-  { title: 'Step 4: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
+  // Approve or reject first, then what kind of problem it was.
+  {
+    title: 'Step 4: experts grade every draft',
+    actor: 'expert',
+    caption: ['Experts grade the draft while answering the ticket themselves.', 'And say what kind of problem it was.'],
+    steps: 2,
+  },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
   { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does.' },
   // First the tree as the coding agent finds it, then the branch it grows.
@@ -319,18 +325,18 @@ function ReviewScreen() {
           Dear Alex Carter, to help with your login, please reply with the email address on your account.
         </Card>
 
-        <div {...part([3], 'verdict fade', [[3, 3]])} data-from-actor="">
+        <div {...part([3], 'verdict fade', [[3, 4]])} data-from-actor="">
           <h3>Verdict</h3>
           <span className="chip ok">✓ Approve</span>
           <span className="chip bad selected">✗ Reject</span>
-          <span className="chip">Wording</span>
-          <span className="chip selected">Wrong process</span>
+          <span {...part([4], 'chip fade')}>Wording</span>
+          <span {...part([4], 'chip selected fade')}>Wrong process</span>
         </div>
 
-        <h3 {...part([4], 'fade')}>Comments</h3>
+        <h3 {...part([5], 'fade')}>Comments</h3>
         <Card
-          range={[4]}
-          lit={[[4, 4]]}
+          range={[5]}
+          lit={[[5, 5]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} />
@@ -345,8 +351,8 @@ function ReviewScreen() {
           We have the account number: never ask for what we can find. Locked: unlock link, or security if flagged.
         </Card>
         <Card
-          range={[5]}
-          lit={[[5]]}
+          range={[6]}
+          lit={[[6]]}
           icon={
             <Icon viewBox="-27 -16 54 37">
               <Comment x={0} y={0} stroke={color('added')} />
