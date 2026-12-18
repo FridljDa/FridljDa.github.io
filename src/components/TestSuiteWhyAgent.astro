@@ -2,71 +2,56 @@
 /**
  * The last argument of The Missing Test Suite's deck: why, done again, I'd
  * start with an agent. It keeps the grid of the slide before (Conditions in
- * TestSuiteSlideFigures.tsx), so a slide change reads as a click:
+ * TestSuiteSlideFigures.tsx), so a slide change reads as a click. Its
+ * headings lose their words: the title says it.
  *
- * - Bottom row: the reasons the loop could run here. Small blast radius and
- *   a daily verdict hold for an agent too and stay where they were; small,
- *   local fixes, as a tree needs them, fades back. With Memory, not code
- *   it comes back, linked to it: a fix that fits in two sentences fits in
- *   a memory. On the last click the daily verdict says what its volume
- *   means here: too many to open a PR for each.
- * - Top row: the posts from the start (TestSuiteCollage.astro), then, one
- *   per <Step> click, the two reasons for an agent: a tree takes one branch,
- *   and comments go into a memory, not code. The posts shrink into a
- *   small pile beside the heading, so the reasons read as theirs; while
- *   the first reason is up, the post that argues it stands out.
+ * Arriving, the reasons the loop could run here stay where they were, all
+ * dimmed, and the top row is empty. One <Step> click each:
+ *
+ * 1. Small blast radius lights up: it holds for an agent too.
+ * 2. Small, local fixes turns into Memory, not code: a fix that fits in two
+ *    sentences fits in a memory as well as in a branch.
+ * 3. A daily verdict lights up.
+ * 4. Its line turns to what that volume means here: too many verdicts to
+ *    open a PR for each.
+ * 5. Top row: a tree takes one branch.
+ * 6. Beside it, the posts from the start, the one that argues it
+ *    (Anthropic's) lifted, the others dimmed.
  *
  * The example is the posts' invented one.
  */
-import Collage from './TestSuiteCollage.astro';
 import { Tile } from './TestSuiteSlideFigures';
 
-/** The collage's screenshots, as a small pile beside the heading once the reasons are up. */
-const MINI = ['cognition.png', 'anthropic.png', 'freehand.png'];
-/** The post that makes the first reason, one branch, lifted out of the pile while it's up. */
+/** The posts from the start (TestSuiteCollage.astro), and the one that argues for one branch. */
+const POSTS = ['cognition.png', 'anthropic.png', 'freehand.png'];
 const ONE_BRANCH = 'anthropic.png';
 ---
 
 <figure class="slide-figure lv-theme why-agent">
   <div class="tile-groups">
     <div class="tile-group">
-      {/* Headings without words: the title says it. They keep the slide
-          before's grid, and the first holds the pile. */}
-      <h3>
-        &nbsp;
-        <span class="why-mini" data-on="1-" aria-hidden="true">
-          {MINI.map((src) => (
-            <img
-              src={`/images/blog/the-missing-test-suite/presentation/${src}`}
-              alt=""
-              class={src === ONE_BRANCH ? 'pick' : 'mute'}
-              data-on="1-1"
-              data-step-from={`shot-${src}`}
-            />
-          ))}
-        </span>
-      </h3>
+      <h3>&nbsp;</h3>
       <div class="why-top">
-        <div class="why-collage fade is-on" data-on="0-0">
-          <Collage />
-        </div>
         <ul class="tiles n2">
-          <Tile name="one-branch" className="fade" data-on="1-" />
-          <Tile name="memory" className="fade linked" data-on="2-" />
+          <Tile name="one-branch" className="fade" data-on="5-" />
+          <li class="why-posts fade" data-on="6-" aria-hidden="true">
+            {
+              POSTS.map((src) => (
+                <img src={`/images/blog/the-missing-test-suite/presentation/${src}`} alt="" class={src === ONE_BRANCH ? 'pick' : 'mute'} />
+              ))
+            }
+          </li>
         </ul>
       </div>
     </div>
     <div class="tile-group">
       <h3>&nbsp;</h3>
       <ul class="tiles n3">
-        <Tile name="blast" />
-        <Tile
-          name="local"
-          className="dropped linked"
-          data-on="2-"
-          then={{ detail: 'Each fix fit in two sentences: short enough to keep in a memory', at: 2 }}
-        />
-        <Tile name="verdict" then={{ detail: 'Many verdicts a day: too many to open a PR for each', at: 3 }} />
+        <Tile name="blast" className="dim" data-lit="1-" />
+        {/* Local fixes and the memory share a cell: one becomes the other. */}
+        <Tile name="local" className="dim fade is-on" data-on="0-1" />
+        <Tile name="memory" className="fade" data-on="2-" />
+        <Tile name="verdict" className="dim" data-lit="3-" then={{ detail: 'Many verdicts a day: too many to open a PR for each', at: 4 }} />
       </ul>
     </div>
   </div>
@@ -78,144 +63,34 @@ const ONE_BRANCH = 'anthropic.png';
     min-height: 0;
     display: grid;
   }
-  .why-agent .why-top > * {
-    grid-area: 1 / 1;
-    min-height: 0;
+  /* Local fixes, then the memory, in the middle cell. */
+  .slide .why-agent ul.tiles.n3 > li:nth-child(2),
+  .slide .why-agent ul.tiles.n3 > li:nth-child(3) {
+    grid-area: 1 / 2;
   }
-  /* The posts, smaller, so the pile fits the row. */
-  .why-agent .why-collage {
-    overflow: hidden;
+  .slide .why-agent ul.tiles.n3 > li:nth-child(4) {
+    grid-area: 1 / 3;
   }
-  /* Once the reasons are up, the posts stay as a small pile by the heading:
-     the thread back to the start. */
-  .why-agent h3 {
-    position: relative;
-  }
-  /* Out of the flow, so the grid stays where the slide before had it. */
-  /* No fade: its screenshots fly in from the big ones. */
-  .why-agent .why-mini:not(.is-on) {
-    visibility: hidden;
-  }
-  .why-agent .why-mini {
-    position: absolute;
-    left: 4px;
-    top: -6px;
-    display: flex;
-  }
-  .why-agent .why-mini img {
-    width: 74px;
-    height: 50px;
-    object-fit: cover;
-    object-position: top left;
-    border: 1px solid var(--lv-edge);
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 3px 8px rgb(15 23 42 / 0.2);
-  }
-  .why-agent .why-mini img + img {
-    margin-left: -30px;
-  }
-  .why-agent .why-mini img:nth-child(odd) {
-    rotate: -6deg;
-  }
-  .why-agent .why-mini img:nth-child(even) {
-    rotate: 5deg;
-  }
-  /* While "A tree takes one branch" is up, the post that argues it stands
-     out of the pile; the others dim. */
-  .why-agent .why-mini img {
-    position: relative;
+
+  /* Still dimmed from the slide before, until its click. */
+  .why-agent li.dim {
     transition:
       opacity 0.5s ease,
-      filter 0.5s ease,
-      scale 0.5s ease,
-      translate 0.5s ease;
+      filter 0.5s ease;
   }
-  /* The first click runs in order: the big posts go at once, so only the
-     ones flying to the pile are seen; once they land, the one-branch post
-     lifts out and its tile comes in. */
-  .slide .why-agent .why-collage.fade {
-    transition-duration: 0.15s;
-  }
-  .why-agent .why-mini img.is-on {
-    transition-delay: 0.9s;
-  }
-  .slide .why-agent ul.tiles.n2 > .fade.is-on:first-child {
-    transition-delay: 0.8s;
-  }
-  .why-agent .why-mini img.mute.is-on {
-    opacity: 0.35;
-    filter: grayscale(1);
-  }
-  .why-agent .why-mini img.pick.is-on {
-    z-index: 1;
-    scale: 1.35;
-    translate: 0 6px;
-    box-shadow: 0 6px 16px rgb(15 23 42 / 0.3);
-  }
-  .why-agent .why-collage .collage {
-    height: 100%;
-    scale: 0.62;
-    transform-origin: top center;
-  }
-  .why-agent ul.tiles.n2 li {
-    gap: 18px;
-    padding: 12px 22px;
-  }
-  .why-agent ul.tiles.n2 svg {
-    width: 140px;
-  }
-  .why-agent ul.tiles.n2 strong {
-    font-size: 28px;
-  }
-  .why-agent ul.tiles.n2 span {
-    font-size: 20px;
-  }
-  /* A tile's line that changes at a click: both lines in one cell. */
-  .slide .why-agent ul.tiles span.tile-then {
-    display: grid;
-  }
-  .slide .why-agent ul.tiles span.tile-then > span {
-    grid-area: 1 / 1;
-    margin-top: 0;
-  }
-  /* Small, local fixes, as a tree needs them, fade back; with Memory, not
-     code they come back: a fix that fits in two sentences fits in a memory.
-     The two tiles share an outline while that holds. */
-  .why-agent li.dropped {
+  .slide .why-agent ul.tiles li.dim:not(.is-lit) {
     opacity: 0.3;
     filter: grayscale(1);
-    transition:
-      opacity 0.5s ease,
-      filter 0.5s ease,
-      border-color 0.5s ease,
-      box-shadow 0.5s ease;
   }
-  .why-agent li.dropped.is-on {
-    opacity: 1;
-    filter: none;
+  /* Local fixes is dimmed while it shows, then gives way to the memory. */
+  .slide .why-agent ul.tiles li.dim.fade:not(.is-on) {
+    opacity: 0;
   }
-  .slide .why-agent ul.tiles li.linked.is-on {
-    border-color: var(--lv-added);
-    box-shadow: 0 0 0 1px var(--lv-added);
+  /* Arriving, they dim once the slide is in, so the change reads as one. */
+  section.present .why-agent li.dim:not(.is-lit) {
+    animation: why-dim 0.8s ease 0.5s backwards;
   }
-  /* The change plays out once the slide is in, so the grid it shares with
-     the slide before reads as one slide changing: the posts rise in where
-     the loop's tile was, then local fixes fades back. Fill backwards only,
-     so the steps' fades take over once it's done. */
-  section.present .why-agent .why-collage {
-    animation: why-posts-in 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s backwards;
-  }
-  section.present .why-agent li.dropped {
-    animation: why-drop 0.9s ease 1.1s backwards;
-  }
-  @keyframes why-posts-in {
-    from {
-      opacity: 0;
-      translate: 0 24px;
-    }
-  }
-  @keyframes why-drop {
+  @keyframes why-dim {
     from {
       opacity: 1;
       filter: none;
@@ -229,5 +104,67 @@ const ONE_BRANCH = 'anthropic.png';
     .why-agent * {
       animation: none !important;
     }
+  }
+
+  /* A tile's line that changes at a click: both lines in one cell. */
+  .slide .why-agent ul.tiles span.tile-then {
+    display: grid;
+  }
+  .slide .why-agent ul.tiles span.tile-then > span {
+    grid-area: 1 / 1;
+    margin-top: 0;
+  }
+
+  .why-agent ul.tiles.n2 li {
+    gap: 18px;
+    padding: 12px 22px;
+  }
+  .why-agent ul.tiles.n2 svg {
+    width: 140px;
+  }
+  .why-agent ul.tiles.n2 strong {
+    font-size: 28px;
+  }
+  .why-agent ul.tiles.n2 span {
+    font-size: 20px;
+  }
+
+  /* The posts, as a pile beside the one-branch tile: the one that argues it
+     lifted out, the others dimmed. */
+  .slide .why-agent ul.tiles li.why-posts {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .why-agent .why-posts img {
+    position: relative;
+    width: 230px;
+    height: 154px;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid var(--lv-edge);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgb(15 23 42 / 0.2);
+  }
+  .why-agent .why-posts img + img {
+    margin-left: -70px;
+  }
+  .why-agent .why-posts img:nth-child(odd) {
+    rotate: -5deg;
+  }
+  .why-agent .why-posts img:nth-child(even) {
+    rotate: 3deg;
+  }
+  .why-agent .why-posts img.mute {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .why-agent .why-posts img.pick {
+    z-index: 1;
+    scale: 1.15;
+    box-shadow: 0 12px 28px rgb(15 23 42 / 0.32);
   }
 </style>
