@@ -15,7 +15,7 @@
  * - `loop`: Alex's message, zoomed in, moves into the review screen with the
  *   support agent's draft; the expert's grade and comment, and my comment
  *   arrive; then the tree shows, only now that it matters, and the coding
- *   agent grows Account locked in it. Seven steps, so six <Step> clicks.
+ *   agent grows Account locked in it. Eight steps, so seven <Step> clicks.
  * - `rounds`: the same tree, Account locked already grown; two more rejected
  *   tickets grow Password reset and a second parent for Account locked; then
  *   a message with two requests goes down one branch, half of it unanswered.
@@ -180,11 +180,14 @@ const LOOP: Beat[] = [
   { title: 'Step 4: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
   { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does.' },
-  { title: 'Step 6: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
+  // First the tree as the coding agent finds it, then the branch it grows.
+  { title: 'Step 6: a coding agent implements it overnight', actor: 'coder', caption: ['', 'Ready by morning, with an eval case and green CI.'], steps: 2 },
 ];
 
 /** The step the tree first shows in: when the coding agent grows its branch. */
 const LOOP_GROWS = LOOP.reduce((n, { steps = 1 }) => n + steps, 0) - 1;
+/** The step the tree shows in, one before it grows. */
+const LOOP_TREE = LOOP_GROWS - 1;
 
 const ROUNDS_BEATS: Beat[] = [
   { title: 'Each rejection grows the tree by a branch', caption: 'The tree grows from rejections. Nobody designed it up front.', steps: 3 },
@@ -418,33 +421,6 @@ function Rounds() {
   );
 }
 
-/**
- * On my step, the shortcut I tried: the expert's comment straight to the
- * coding agent, with me left out. Its fixes came back rejected, so I stayed
- * in. No words; the notes tell it.
- */
-function ShortcutTried() {
-  return (
-    <div {...part([5, 5], 'stage-shortcut fade')}>
-      <svg viewBox="0 0 460 150" role="img" aria-label="Tried: the expert’s comment going straight to the coding agent, without me. Its fixes were rejected.">
-        <defs>
-          <marker id="shortcut-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 Z" fill={color('node-border')} />
-          </marker>
-        </defs>
-        <g opacity={0.3}>
-          <Me x={240} y={30} scale={1.3} />
-        </g>
-        <path d="M150,96 C200,126 290,126 330,100" fill="none" stroke={color('node-border')} strokeWidth={2.5} strokeDasharray="7 6" markerEnd="url(#shortcut-arrow)" />
-        <Expert x={46} y={96} scale={1.5} headset />
-        <Comment x={112} y={84} />
-        <Agent x={386} y={96} scale={1.4} />
-        <Grade x={428} y={60} ok={false} r={15} />
-      </svg>
-    </div>
-  );
-}
-
 export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
   const loop = mode === 'loop';
   const hidden = loop
@@ -462,7 +438,7 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
             : 'The intent tree grows one branch per rejected ticket: Password reset, then Card services as a second parent of Account locked. A message asking about a locked account and a blocked card goes down Account locked only.'
         }
       >
-        <g {...(loop ? part([LOOP_GROWS], 'fade tree-base') : part([0], 'fade tree-base', [[0]]))}>
+        <g {...(loop ? part([LOOP_TREE], 'fade tree-base') : part([0], 'fade tree-base', [[0]]))}>
           <Tree hidden={hidden} />
         </g>
         {loop ? (
@@ -472,7 +448,6 @@ export function TestSuiteStage({ mode }: { mode: 'loop' | 'rounds' }) {
         )}
       </svg>
       {loop && <ReviewScreen />}
-      {loop && <ShortcutTried />}
       <Beats beats={loop ? LOOP : ROUNDS_BEATS} />
     </div>
   );
