@@ -11,7 +11,7 @@ const slugs = (dir: string, ext: RegExp) =>
     .map((file) => file.replace(ext, ''));
 
 // AGENTS.md holds the notes on writing a repost, not a repost.
-const reposts = slugs('src/content/reposts/linkedin', /\.md$/).filter((slug) => slug !== 'AGENTS');
+const reposts = slugs('src/content/adaptations/linkedin', /\.md$/).filter((slug) => slug !== 'AGENTS');
 const withoutRepost = slugs('src/content/blog', /\.mdx?$/).find((slug) => !reposts.includes(slug));
 
 test.describe('LinkedIn copy of a post', () => {

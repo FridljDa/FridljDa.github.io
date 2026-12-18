@@ -20,7 +20,7 @@ import SystemMap from '../../../components/SystemMap.astro';
 <SystemMap preset="overview" />
 
 <Notes>
-- What I say over the slide.
+- A cue for what to say.
 </Notes>
 </Slide>
 ```
@@ -107,6 +107,19 @@ three short lines.
 - **No occasion.** Like posts, a deck never names who it is for or why it was
   given, in the slides, the notes or the file name.
 - **Links on the words**, as in posts.
+
+## Speaker notes: cues, not a script
+
+The notes are glanced at mid-sentence, so they are prompts, not prose to read
+out. Keep them minimal:
+
+- **At most three bullets** a slide or step; the conditions slide, with one
+  per figure part, is the exception.
+- **One short line each**, a fragment where it reads: "Blast radius: one
+  discarded draft." Not the sentence you will say around it.
+- **Only what the slide doesn't show**: the point to make, a fact or number to
+  get right, a question to ask the room, a link. Never repeat the title.
+- Cut anything you would say anyway without the note.
 
 ## QR code on the closing slide
 

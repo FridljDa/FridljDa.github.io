@@ -1,0 +1,228 @@
+---
+minutes: 20
+---
+
+import Slide from '../../../components/presentation/Slide.astro';
+import Notes from '../../../components/presentation/Notes.astro';
+import SystemMap from '../../../components/SystemMap.astro';
+import Step from '../../../components/presentation/Step.astro';
+import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
+import Stage from '../../../components/TestSuiteStage.astro';
+import Bottleneck from '../../../components/BottleneckStage.astro';
+import Collage from '../../../components/TestSuiteCollage.astro';
+import WhyAgent from '../../../components/TestSuiteWhyAgent.astro';
+
+{/* The second slide names TNG on the owner's request: the talk was given
+    there, and many people there are building dark factories. */}
+
+<Slide layout="title">
+<div>
+<h1>The Missing Test Suite</h1>
+
+Where the bottleneck goes when code is cheap
+
+Daniel Fridljand · [danielfridljand.de](https://danielfridljand.de/post/the-missing-test-suite)
+
+TNG Technology Consulting<br />18 December 2026
+</div>
+
+![](/images/blog/the-missing-test-suite/featured.png)
+
+<Notes>
+- ~20 min, then discussion.
+- Real project, early 2026: LLM first-level support, discovery to shadow.
+- Topic: the part that ran like a factory.
+</Notes>
+</Slide>
+
+<Slide title="Many of us at TNG are building dark factories">
+<SlideFigure name="dark-factory" />
+
+<p class="caption">The term: [Dan Shapiro's five levels of AI coding](https://simonwillison.net/2026/Jan/28/the-five-levels/)</p>
+
+<Notes>
+- Shapiro level 5: spec in, tested software out.
+- Mine: expert comment in, tested fix by morning.
+- Plan: result, steps, why it worked here.
+</Notes>
+</Slide>
+
+<Slide title="Today I'd start with an agent, not a workflow">
+<Collage build />
+
+<p class="fragment line">Early 2026, we built a workflow. Take it as given.</p>
+
+<Notes>
+- Built a workflow: templates, guaranteed security check.
+- Today: an agent. Cognition, Larson, Anthropic, Freehand.
+- Grading and overnight fixes hold either way.
+</Notes>
+</Slide>
+
+<Slide title="The result: a draft for every ticket, a fix by morning">
+<SystemMap preset="overview" />
+
+<Notes>
+- Nothing is sent: drafts land in the review tool.
+- Steps 3–4 are the factory: nobody writes or reads that code.
+- Client IT endpoints from OpenAPI, ~a day.
+</Notes>
+</Slide>
+
+{/* One ticket through the loop, a step per click (TestSuiteStage.tsx holds
+    each step's title and caption). The slide's Notes are for step 0, each
+    Step's for the step it brings in. */}
+
+<Slide layout="stage">
+<Stage mode="loop" />
+
+<Notes>
+- Bank, Alex, account: invented. Project: real.
+- Commonest request; follow this one ticket.
+</Notes>
+
+<Step>
+- Shadow: draft to review screen, never to the customer.
+- Ask: what's wrong? (We have the account number.)
+</Step>
+
+<Step>
+- Experts answer these tickets anyway.
+- Reject, wrong process: seconds.
+</Step>
+
+<Step>
+- Rules can't be written up front; a draft's error is seen at once.
+- Grading = test verdict + how rules get written down.
+</Step>
+
+<Step>
+- Where the fix goes, what it does. The work order.
+- Questions in the tool: one dev, ten experts.
+</Step>
+
+<Step>
+- Nightly run: every specified fix at once.
+- Every parent has an Other, so gaps show. New: Account locked.
+- Small, separate pieces: most fixes touch one place.
+</Step>
+</Slide>
+
+<Slide layout="stage">
+<Stage mode="rounds" />
+
+<Notes>
+- Same tree; Alex's fix is in.
+- Each click: new message → Other → rejected → new branch by morning.
+</Notes>
+
+<Step>
+- Password reset: new leaf.
+</Step>
+
+<Step>
+- Card case: Account locked gets a second parent.
+- Nobody designed this tree. It grows while experts grade.
+</Step>
+
+<Step>
+- Two requests, one branch: half an answer. An agent would answer both.
+</Step>
+</Slide>
+
+<Slide title="Step 4: evals and CI check it">
+<div class="layers">
+<div class="fade is-on" data-on="0-0"><SystemMap preset="check" /></div>
+<div class="fade" data-on="1-"><SystemMap preset="grade" /></div>
+</div>
+
+<p class="line fade" data-on="1-">Green means “as I asked”. Whether it’s right, only an expert can tell.</p>
+
+<Notes>
+- Agent adds Alex's case as an eval; CI reruns all.
+- The verdict became a test.
+- Traces in [Langfuse](https://langfuse.com/); subagents triage failures.
+</Notes>
+
+<Step>
+- Green = "as I asked", not "right".
+- Resubmit; an expert grades the new draft.
+- Leaves the loop only when approved.
+</Step>
+</Slide>
+
+<Slide layout="statement">
+It worked here.<br />Would it work for you?
+
+<Notes>
+- Most projects: this setup doesn't fit. Why here?
+</Notes>
+</Slide>
+
+<Slide title="Why this loop fit here" build>
+<SlideFigure name="conditions" />
+
+<Notes>
+- Top: why a tight loop. Bottom: why it could run.
+- Judging easy, writing down hard.
+- Blast radius: one discarded draft.
+- Local fixes: one new branch.
+- Verdict: experts read every ticket anyway; leadership backed it.
+- Flip any one and I'd build it differently.
+</Notes>
+</Slide>
+
+<Slide title="Next time: start with an agent">
+<WhyAgent />
+
+<Notes>
+- Done again: start with an agent.
+- Control mattered less: in shadow nothing is sent.
+</Notes>
+
+<Step>
+- One branch per message: half answers. An agent answers what was asked.
+</Step>
+
+<Step>
+- Comments into a memory, not code changes.
+- Overnight: consolidate into skills ("dreaming"). Grades still check.
+- More: [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
+</Step>
+</Slide>
+
+<Slide title="The bottleneck moves">
+<Bottleneck />
+
+<Notes>
+- Theory of Constraints: the bottleneck moves.
+- No agents: coding is the slow part.
+</Notes>
+
+<Step>
+- Agent writes code; grades still pile up.
+</Step>
+
+<Step>
+- Fixes by morning: now it's the experts' knowledge.
+- Reviewer time is an input to the estimate.
+- Shadow sooner: waiting cost weeks of grades.
+</Step>
+</Slide>
+
+<Slide layout="statement">
+Every system has a bottleneck. Lift it, and the next one sets the pace.
+
+<div class="closing">
+  <img class="qr" src="/images/qr/the-missing-test-suite.svg" alt="QR code linking to danielfridljand.de/post/the-missing-test-suite" />
+  <p class="small">The post: <a href="https://danielfridljand.de/post/the-missing-test-suite">danielfridljand.de/post/the-missing-test-suite</a><br />After <a href="https://en.wikipedia.org/wiki/Theory_of_constraints">Goldratt’s Theory of Constraints</a></p>
+</div>
+
+<Notes>
+- Thank you; discussion.
+- Lift the code, it moves to the experts.
+- Again: review screen and shadow first; rules from grades.
+- Ask: where's your bottleneck? Who are your experts?
+- Q&A: engagement; approval rate ([≠ savings](https://danielfridljand.de/post/approval-rate-is-not-savings)); personal data; why not Langfuse queues.
+</Notes>
+</Slide>

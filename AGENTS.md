@@ -20,9 +20,9 @@ We intentionally **do not** use `astro:assets` (`<Image />`, `srcset`, WebP conv
 
 Assets live under `src/assets/images/` with `public/images` symlinked for stable `/images/...` URLs in MDX and frontmatter. Do not reintroduce responsive image optimization without explicit owner approval.
 
-## Reposts (LinkedIn, presentations)
+## Adaptations (LinkedIn, presentations)
 
-LinkedIn versions of blog posts are written by hand: read `src/content/reposts/linkedin/AGENTS.md` before writing one. So are slides for a talk on a post: `src/content/reposts/presentation/AGENTS.md`.
+LinkedIn versions of blog posts are written by hand: read `src/content/adaptations/linkedin/AGENTS.md` before writing one. So are slides for a talk on a post: `src/content/adaptations/presentation/AGENTS.md`.
 
 ## Examples: invented, never passed off as the project
 
@@ -47,7 +47,7 @@ Stanford), since the CV makes that public, for example where a talk is
 given. Never name a client, or a company from any other context that isn't
 public knowledge, such as a job application: describe a client only in
 generic terms, as in the section above. The same applies to
-reposts, file names, slugs, frontmatter, figure text, commit messages and PR
+adaptations, file names, slugs, frontmatter, figure text, commit messages and PR
 descriptions, since this repo is public.
 
 ## Links in the text, no source lists

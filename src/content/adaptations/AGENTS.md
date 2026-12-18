@@ -1,4 +1,4 @@
-# Reposts of blog posts
+# Adaptations of blog posts
 
 Versions of blog posts for other channels. They are never listed on the site:
 nothing that builds the site's pages, sitemap, `llms.txt` or chat context reads
