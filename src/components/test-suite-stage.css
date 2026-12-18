@@ -275,3 +275,18 @@
     translate 0.4s ease-out,
     filter 0.4s ease;
 }
+
+/* On my step, the shortcut I tried, over the empty left side the tree
+   later fills. */
+.review-stage .stage-shortcut {
+  position: absolute;
+  left: 20px;
+  top: 250px;
+  width: 440px;
+}
+.review-stage .stage-shortcut svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
