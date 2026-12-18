@@ -7,10 +7,10 @@
  * Three steps, so two <Step> clicks, as on TestSuiteStage.tsx: parts carry
  * `data-on="first-last"` and the presentation page sets `is-on` on them.
  *
- * 0. I write the code: one actor, me coding, stands over both my steps; the
- *    code step is a pinch, specified fixes pile up.
- * 1. A coding agent writes it: I split in two, me sliding to Specify and
- *    the coding agent coming out from behind to Code. The pinch widens,
+ * 0. I write the code: one actor, me coding, and one step for both, as
+ *    narrow as the code; fixes pile up in front of it.
+ * 1. A coding agent writes it: my step splits in two, me sliding with
+ *    Specify and the coding agent coming out from behind with Code. The pinch widens,
  *    but it is still the narrowest; fewer fixes wait.
  * 2. Fixes are ready by morning: the code step opens wide, its pile drains,
  *    the pill slides over to the experts and ungraded drafts pile up there.
@@ -32,6 +32,13 @@ const WALL_H = 156;
 const X = { expert: 300, me: 600, coder: 900 };
 /** The code step's slot while I write the code; the coding agent widens it (bottleneck-stage.css). */
 const CODE_SLOT = 20;
+/** Where my one step stands while I still write the code, between the two it splits into. */
+const MINE = (X.me + X.coder) / 2;
+/** Moves a part from my one step to its own when I split (bn-split in bottleneck-stage.css). */
+const split = (x: number, className = 'bn-split') => ({
+  ...on([[1]], className),
+  style: { '--from': `${MINE - x}px` } as CSSProperties,
+});
 const TICKET = { w: 24, h: 32, gap: 34 };
 /** Where a coded fix leaves the pipe, and how far the queue moves up when two leave. */
 const EXIT = PIPE.to - 24;
@@ -107,7 +114,7 @@ export function BottleneckStage() {
       <svg
         viewBox="0 0 1136 440"
         role="img"
-        aria-label="The loop as a pipe through three steps: the experts grade, I specify, the code gets written. While I write the code, the code step is the narrowest and fixes pile up in front of it, marked as the bottleneck. A coding agent widens it, but at first it stays the narrowest. Once fixes are ready by morning it opens wide, its pile drains, and the bottleneck moves to the experts, where ungraded drafts now pile up."
+        aria-label="The loop as a pipe: the experts grade, then I specify and write the code. My step is the narrowest and fixes pile up in front of it, marked as the bottleneck. A coding agent takes the code over, splitting my step in two: I specify, it codes. It widens the code step, but at first it stays the narrowest. Once fixes are ready by morning it opens wide, its pile drains, and the bottleneck moves to the experts, where ungraded drafts now pile up."
       >
         <defs>
           <marker id="bn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -127,33 +134,47 @@ export function BottleneckStage() {
           Fixes out
         </text>
 
-        {/* The steps, each as wide as what it gets through. */}
+        {/* The steps, each as wide as what it gets through. Mine start as one,
+            as narrow as the code; with the coding agent it splits in two. */}
         <Gate x={X.expert} h={52} />
-        <Gate x={X.me} h={96} />
-        <Gate
-          x={X.coder}
-          h={CODE_SLOT}
-          slot={(rect) => (
-            <g {...on([[1]], 'bn-widen one')}>
-              <g {...on([[2]], 'bn-widen two')}>{rect}</g>
-            </g>
-          )}
-        />
         <Step x={X.expert}>Grade</Step>
-        <Step x={X.me}>Specify</Step>
-        <Step x={X.coder}>Code</Step>
+        <g {...split(X.me)}>
+          <Gate x={X.me} h={96} />
+          <g {...on([[1]], 'fade')}>
+            <Step x={X.me}>Specify</Step>
+          </g>
+        </g>
+        <g {...split(X.coder)}>
+          <Gate
+            x={X.coder}
+            h={CODE_SLOT}
+            slot={(rect) => (
+              <g {...on([[1]], 'bn-widen one')}>
+                <g {...on([[2]], 'bn-widen two')}>{rect}</g>
+              </g>
+            )}
+          />
+          <g {...on([[1]], 'fade')}>
+            <Step x={X.coder}>Code</Step>
+          </g>
+        </g>
+        <g {...on([[0, 0]], 'fade')}>
+          <Step x={MINE}>Specify & code</Step>
+        </g>
 
         {/* What waits. */}
         {/* The front two fixes leave first, through the code step and out;
             the two behind move up, and leave on the last step. */}
-        {fixes.slice(0, 2).map((x, i) => (
-          <Ticket key={x} x={x} tone="fix" ranges={[[0, 0]]} shift={EXIT - x} delay={i * 0.15} />
-        ))}
-        {fixes.slice(2).map((x, i) => (
-          <g key={x} {...on([[1]], 'bn-advance')}>
-            <Ticket x={x} tone="fix" ranges={[[0, 1]]} shift={EXIT - x - ADVANCE} delay={i * 0.15} />
-          </g>
-        ))}
+        <g {...split(X.coder)}>
+          {fixes.slice(0, 2).map((x, i) => (
+            <Ticket key={x} x={x} tone="fix" ranges={[[0, 0]]} shift={EXIT - x} delay={i * 0.15} />
+          ))}
+          {fixes.slice(2).map((x, i) => (
+            <g key={x} {...on([[1]], 'bn-advance')}>
+              <Ticket x={x} tone="fix" ranges={[[0, 1]]} shift={EXIT - x - ADVANCE} delay={i * 0.15} />
+            </g>
+          ))}
+        </g>
         {drafts.map((x, i) => (
           <Ticket key={x} x={x} tone="draft" ranges={[[2]]} shift={PIPE.from + 16 - x} delay={0.8 + i * 0.15} />
         ))}
@@ -165,13 +186,13 @@ export function BottleneckStage() {
         </Label>
         {/* Me, coding, over both my steps; then the coding agent splits off
             from behind, and I keep Specify. */}
-        <g {...on([[1]], 'bn-split coder')} style={{ '--from': `${(X.me + X.coder) / 2 - X.coder}px` } as CSSProperties}>
+        <g {...split(X.coder, 'bn-split coder')}>
           <Agent x={X.coder} y={118} scale={1.6} typing={1} />
           <Label x={X.coder} y={182}>
             Coding agent
           </Label>
         </g>
-        <g {...on([[1]], 'bn-split me')} style={{ '--from': `${(X.me + X.coder) / 2 - X.me}px` } as CSSProperties}>
+        <g {...split(X.me)}>
           <g {...on([[0, 0]], 'fade')}>
             <Developer x={X.me} y={118} scale={1.6} />
             <Label x={X.me} y={182}>
@@ -187,8 +208,11 @@ export function BottleneckStage() {
         </g>
 
         {/* The bottleneck: one bottle, and it moves. */}
-        <g {...on([[2]], 'bn-pill')}>
-          <Bottle x={X.coder + 6} y={37} />
+        <g {...split(X.coder)}>
+          <g {...on([[2]], 'bn-pill')}>
+            {/* Its label, 30 left of its centre, right over the actor. */}
+            <Bottle x={X.coder + 30} y={37} />
+          </g>
         </g>
       </svg>
     </div>
