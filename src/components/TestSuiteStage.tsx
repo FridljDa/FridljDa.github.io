@@ -176,7 +176,7 @@ interface Beat {
 const LOOP: Beat[] = [
   { title: 'Step 1: a customer is locked out', actor: 'customer', caption: '' },
   // The message moves into the review screen, then the support agent's draft joins it.
-  { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: ['', 'What’s wrong with it?'], steps: 2 },
+  { title: 'Steps 2–3: every ticket gets a draft, but none is sent', actor: 'support', caption: ['', 'It drafts a reply for review.'], steps: 2 },
   { title: 'Step 4: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
   { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
   { title: 'Step 5: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does.' },
