@@ -20,11 +20,11 @@ const blog = defineCollection({
 /**
  * LinkedIn versions of blog posts, written by hand and never listed on the
  * site. The filename is the post's slug and the body is the post text, kept
- * as plain text. See src/content/reposts/linkedin/AGENTS.md, which the
+ * as plain text. See src/content/adaptations/linkedin/AGENTS.md, which the
  * pattern leaves out.
  */
 const linkedin = defineCollection({
-  loader: glob({ pattern: ['*.md', '!AGENTS.md'], base: './src/content/reposts/linkedin' }),
+  loader: glob({ pattern: ['*.md', '!AGENTS.md'], base: './src/content/adaptations/linkedin' }),
   // Strict, so a field LinkedIn has no place for fails the build instead of
   // being dropped without a word.
   schema: z
@@ -54,10 +54,10 @@ const linkedin = defineCollection({
  * Slides for a talk on a blog post, written by hand and never listed on the
  * site. The filename is the post's slug and the body is MDX: one <Slide> per
  * slide, with its speaker notes in <Notes>. See
- * src/content/reposts/presentation/AGENTS.md.
+ * src/content/adaptations/presentation/AGENTS.md.
  */
 const presentation = defineCollection({
-  loader: glob({ pattern: ['*.mdx'], base: './src/content/reposts/presentation' }),
+  loader: glob({ pattern: ['*.mdx'], base: './src/content/adaptations/presentation' }),
   schema: z
     .object({
       // Roughly how long the talk runs, without questions.
