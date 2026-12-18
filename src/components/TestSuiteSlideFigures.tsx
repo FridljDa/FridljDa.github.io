@@ -338,7 +338,6 @@ const monthX = (year: number, month: number) => ((year * 12 + month - 1 - TIMELI
 /** When each post in the collage came out, in its order there (mid-month). */
 const POSTS: [number, number][] = [
   [2025, 6.5],
-  [2025, 12.5],
   [2026, 10.5],
   [2026, 12.5],
 ];
@@ -412,7 +411,7 @@ export function Timeline() {
         </g>
       ))}
       {/* What moves the project to now: no click of its own, it comes with
-          the slide's closing line (index 4 in the deck). */}
+          the slide's closing line (index 3 in the deck). */}
       <g className="fragment tl-now" data-fragment-index={POSTS.length} />
       {/* Now. */}
       <Me x={TIMELINE.axis + 30} y={y - 4} scale={0.95} />
