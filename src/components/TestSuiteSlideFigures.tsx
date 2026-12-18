@@ -9,8 +9,8 @@
  *   here, as two rows of tiles.
  * - Timeline: under the posts' screenshots, a line from mid-2025 to now, the
  *   end of 2026: the project in its first quarter, a dot per post as its
- *   screenshot comes in, and me at the end. On the last click the project
- *   slides to now, its workflow turned agent. No words.
+ *   screenshot comes in, and me at the end. With the slide's closing line
+ *   the project slides to now, its workflow turned agent. No words.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
@@ -344,8 +344,9 @@ export function Timeline() {
           <circle cx={monthX(year, month)} cy={y} r={8} fill={color('text')} stroke={color('surface')} strokeWidth={2.5} />
         </g>
       ))}
-      {/* What moves the project to now: a step with nothing of its own. */}
-      <g className="fragment tl-now" data-fragment-index={POSTS.length + 1} />
+      {/* What moves the project to now: no click of its own, it comes with
+          the slide's closing line (index 4 in the deck). */}
+      <g className="fragment tl-now" data-fragment-index={POSTS.length} />
       {/* Now. */}
       <Me x={TIMELINE.axis + 30} y={y - 4} scale={0.95} />
     </svg>
