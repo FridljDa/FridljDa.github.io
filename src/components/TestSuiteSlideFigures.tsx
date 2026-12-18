@@ -7,6 +7,8 @@
  *   (.factory-loop, styled in the presentation page).
  * - Conditions: why the project needed a tight loop, and why one could run
  *   here, as two rows of tiles.
+ * - Guards: the coding agent and its evals in one dark panel, the factory,
+ *   with the two guards against drift under it.
  * - Timeline: under the posts' screenshots, a line from mid-2025 to now, the
  *   end of 2026: the project in its first quarter, a dot per post as its
  *   screenshot comes in, and me at the end. With the slide's closing line
@@ -200,6 +202,66 @@ const SupportAgentIcon = ({ x, y }: Point) => (
   </g>
 );
 
+/* The guards against drift: a growing pile of eval cases, and me still reading the agent's work. */
+
+function GrowingEvalsIcon() {
+  return (
+    <>
+      <Evals x={58} y={70} scale={1.25} />
+      <Evals x={84} y={62} scale={1.25} />
+      <Evals x={110} y={54} scale={1.25} />
+      <circle cx={150} cy={30} r={14} fill={color('ok')} />
+      <path d="M150,22 v16 M142,30 h16" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+    </>
+  );
+}
+
+function StillThereIcon() {
+  return (
+    <>
+      <Me x={40} y={66} scale={1.35} />
+      <path d="M68,66 H112" stroke={color('node-border')} strokeWidth={2.5} />
+      <path d="M106,60 L114,66 L106,72" fill="none" stroke={color('node-border')} strokeWidth={2.5} strokeLinejoin="round" />
+      <Comment x={90} y={36} scale={0.7} stroke={color('added')} />
+      <Agent x={146} y={66} scale={1} />
+    </>
+  );
+}
+
+/**
+ * The factory, after the map: the coding agent and its evals and CI in one
+ * dark panel, flying in from where the map drew them (data-flip-from), with
+ * the two guards against drift under it, one tile per click.
+ */
+export function Guards() {
+  // Each flies in from its node on the map; about its own centre.
+  const flip = { transformBox: 'fill-box', transformOrigin: 'center' } as const;
+  return (
+    <div className="guards">
+      <svg viewBox="0 0 1136 240" role="img" aria-label="The coding agent and its evals and CI in a loop, inside one dark box: the factory." style={{ display: 'block', width: '100%', height: 'auto', flex: 'none' }}>
+        <defs>
+          <marker id="guards-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 Z" fill={color('ok')} />
+          </marker>
+        </defs>
+        <rect x={368} y={10} width={400} height={220} rx={22} fill="#1f2937" />
+        <path className="factory-loop" d="M510,82 Q568,40 626,82" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
+        <path className="factory-loop" d="M626,158 Q568,200 510,158" fill="none" stroke={color('ok')} strokeWidth={3} markerEnd="url(#guards-loop)" />
+        <g data-flip-from="map-coder" style={flip}>
+          <Agent x={478} y={120} scale={1.7} typing={1} />
+        </g>
+        <g data-flip-from="map-tests" style={flip}>
+          <Evals x={658} y={120} scale={1.7} />
+        </g>
+      </svg>
+      <ul className="tiles n2">
+        <Tile name="growing-evals" className="fragment" />
+        <Tile name="still-there" className="fragment" />
+      </ul>
+    </div>
+  );
+}
+
 /** Every tile, by name: its icon, label and one line under it. */
 export const TILES = {
   judge: { icon: IterateIcon, label: 'Easier to judge than to write down', detail: 'Experts could tell a draft was wrong; nobody could list every case up front' },
@@ -208,6 +270,8 @@ export const TILES = {
   verdict: { icon: VerdictIcon, label: 'A daily verdict', detail: 'Experts graded tickets they answered anyway' },
   'one-branch': { icon: OneBranchIcon, label: 'A tree takes one branch', detail: 'Customers often asked two things at once, or something no intent quite covered' },
   memory: { icon: MemoryIcon, label: 'Memory, not code', detail: 'The support agent reads the experts’ comments itself and turns them into skills overnight' },
+  'growing-evals': { icon: GrowingEvalsIcon, label: 'The eval set keeps growing', detail: 'Every rejected ticket leaves an eval case behind, so old fixes stay fixed' },
+  'still-there': { icon: StillThereIcon, label: 'I stay in the loop', detail: 'I still read what the agent changed and readjust where it drifts' },
 } as const;
 
 export type TileName = keyof typeof TILES;
@@ -356,6 +420,7 @@ export function Timeline() {
 export const FIGURES = {
   'dark-factory': { component: DarkFactory, width: 900 },
   conditions: { component: Conditions, width: 1136 },
+  guards: { component: Guards, width: 1136 },
 } as const;
 
 export type FigureName = keyof typeof FIGURES;

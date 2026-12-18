@@ -221,7 +221,7 @@ function Beats({ beats }: { beats: Beat[] }) {
             <svg viewBox="-42 -32 84 64" aria-hidden="true" data-flip-from={`map-${ACTOR_NODES[actor] ?? ''}`}>
               {ACTORS[actor].icon}
             </svg>
-            <span>{ACTORS[actor].label}</span>
+            <span data-flip-from={`map-${ACTOR_NODES[actor] ?? ''}-label`}>{ACTORS[actor].label}</span>
           </div>
         ))}
         {beats.map(({ caption }, i) => (
@@ -244,7 +244,7 @@ const Icon = ({ children, viewBox }: { children: ReactNode; viewBox: string }) =
 
 function Card({ icon, who, children, range, lit, className = 'card fade', flipFrom }: { icon: ReactNode; who: ReactNode; children: ReactNode; range: Range; lit: Range[]; className?: string; flipFrom?: string }) {
   return (
-    <div {...part(range, className, lit)} data-flip-from={flipFrom}>
+    <div {...part(range, className, lit)} data-flip-from={flipFrom} data-flip-delay={flipFrom ? 700 : undefined}>
       {icon}
       <div>
         <div className="card-who">{who}</div>

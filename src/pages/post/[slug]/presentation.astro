@@ -122,7 +122,8 @@ const notes = print && Astro.url.searchParams.has('notes');
         // Moving on to the next slide, a part with data-flip-from="key" flies
         // in from where the slide before drew the part with data-flip="key":
         // the system map's customers become the stage's customer, its arrow
-        // of messages the customer's message.
+        // of messages the customer's message (after the customer, with
+        // data-flip-delay).
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         const flyIn = (from: Element, to: Element) => {
           if (reduced.matches) return;
@@ -140,10 +141,15 @@ const notes = print && Astro.url.searchParams.has('notes');
             const fit = Math.max(Math.min(src.width / box.width, src.height / box.height), 0.08);
             const dx = (src.x + src.width / 2 - (box.x + box.width / 2)) / k;
             const dy = (src.y + src.height / 2 - (box.y + box.height / 2)) / k;
-            el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${fit})` }, { transform: end === 'none' ? 'none' : end }], {
-              duration: 900,
-              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            });
+            // data-flip-delay: start after the others, hidden until then.
+            const delay = Number(el.dataset.flipDelay ?? 0);
+            const start = `translate(${dx}px, ${dy}px) scale(${fit})`;
+            el.animate(
+              delay
+                ? [{ transform: start, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: end, opacity: 1 }]
+                : [{ transform: start }, { transform: end }],
+              { duration: 900, delay, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'backwards' },
+            );
           }
         };
         deck.on('slidechanged', (event) => {
@@ -424,6 +430,15 @@ const notes = print && Astro.url.searchParams.has('notes');
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 32px;
+      }
+      /* The guards against drift: the factory panel, its two tiles under it. */
+      .slide .guards {
+        width: 100%;
+        height: 100%;
+        padding: 0 0 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
       }
       .slide ul.tiles.n1 {
         grid-template-columns: 1fr;

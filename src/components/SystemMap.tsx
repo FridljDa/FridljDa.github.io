@@ -591,7 +591,7 @@ function MapSvg({ layout, preset, id, className, customerFirst, walk }: { layout
               <NodeIcon id={n} at={N[n]} agentTranslates={p.agentTranslates} meCodes={p.meCodes} />
             </g>
             {text && (
-              <text x={label.x} y={label.y} textAnchor={label.anchor ?? 'middle'} fontSize={layout.labelSize ?? 21} fontWeight={600} fill={color('text')}>
+              <text data-flip={`map-${n}-label`} x={label.x} y={label.y} textAnchor={label.anchor ?? 'middle'} fontSize={layout.labelSize ?? 21} fontWeight={600} fill={color('text')}>
                 {text}
               </text>
             )}
