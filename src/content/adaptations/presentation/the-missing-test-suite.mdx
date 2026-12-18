@@ -156,22 +156,23 @@ TNG Technology Consulting<br />18 December 2026
 </Slide>
 
 <Slide title="Step 7: evals and CI check it">
-<div class="layers">
-<div class="fade is-on" data-on="0-0"><SystemMap preset="check" customerFirst /></div>
-<div class="fade" data-on="1-"><SystemMap preset="grade" customerFirst /></div>
-</div>
+<SystemMap preset="check" customerFirst />
 
 <Notes>
 - Agent adds Alex's case as an eval; CI reruns all.
 - The verdict became a test.
-- Traces in [Langfuse](https://langfuse.com/); subagents triage failures.
+- Then I resubmit the ticket; it leaves the loop only when an expert approves.
 </Notes>
+</Slide>
 
-<Step>
-- Green = "as I asked", not "right".
-- Resubmit; an expert grades the new draft.
-- Leaves the loop only when approved.
-</Step>
+<Slide title="Two guards against drift">
+<SlideFigure name="guards" />
+
+<Notes>
+- Nobody reads the code. So what keeps it from drifting?
+- Evals: every rejection adds a case; CI reruns them all, so old fixes stay fixed. Traces in [Langfuse](https://langfuse.com/).
+- Me: I read what the agent changed and readjust where it drifts.
+</Notes>
 </Slide>
 
 <Slide layout="statement">

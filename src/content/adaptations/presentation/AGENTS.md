@@ -43,8 +43,10 @@ tried against this deck and left out as more distracting than helpful.
 One exception: moving on from a slide to the next, a part marked
 `data-flip-from="key"` flies in from where the slide before drew the part
 marked `data-flip="key"` (the system map marks every node `map-<id>` and
-every edge `map-<edge>`), so the stage's customer and message come out of
-the map.
+every edge `map-<edge>`, every label `map-<id>-label`), so the stage's
+customer, its label and its message come out of the map, and the guards
+slide's factory out of step 7's. `data-flip-delay` (ms) lets a part go
+after the others on the same click: the message follows the customer.
 The first system map walks one message round the loop, a hop a click
 (`<SystemMap walk>`, with a `<Step>` per hop): it moves, and the hop's
 number comes up. The deck numbers every hop from the customer
