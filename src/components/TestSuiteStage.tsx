@@ -171,10 +171,10 @@ interface Beat {
 
 const LOOP: Beat[] = [
   { title: 'The running example: a locked account', actor: 'customer', caption: 'Invented to protect the client. The project is real.' },
-  { title: 'Every ticket gets a draft. None is sent.', actor: 'support', caption: 'What’s wrong with it?' },
-  { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Graded while answering the ticket anyway.' },
-  { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Nobody wrote these down. A draft brought them out.' },
-  { title: 'Step 2: I specify the fix', actor: 'me', caption: 'Where the fix goes, what it does. Not the code.' },
+  { title: 'Every ticket gets a draft, but none is sent', actor: 'support', caption: 'What’s wrong with it?' },
+  { title: 'Step 1: experts grade every draft', actor: 'expert', caption: 'Experts grade the draft while answering the ticket themselves.' },
+  { title: 'One rejection, two unwritten rules', actor: 'expert', caption: 'Rules are hard to write down up front, but easy to spot in a draft.' },
+  { title: 'Step 2: I specify the fix', actor: 'me', caption: 'I say where the fix goes and what it does. I don’t write the code.' },
   { title: 'Step 3: a coding agent implements it overnight', actor: 'coder', caption: 'Ready by morning, with an eval case and green CI.' },
 ];
 
@@ -182,8 +182,8 @@ const LOOP: Beat[] = [
 const LOOP_GROWS = LOOP.length - 1;
 
 const ROUNDS_BEATS: Beat[] = [
-  { title: 'Each rejection grows the tree by a branch', caption: 'Nobody designed this tree up front.', steps: 3 },
-  { title: 'But a message takes one branch', caption: 'One branch per message: half an answer.' },
+  { title: 'Each rejection grows the tree by a branch', caption: 'The tree grows from rejections. Nobody designed it up front.', steps: 3 },
+  { title: 'A message can only take one branch', caption: 'With two requests in one message, only one gets answered.' },
 ];
 
 /** The titles, actors and captions of each step, cross-fading in place. */
