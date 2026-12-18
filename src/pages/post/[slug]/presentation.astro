@@ -415,6 +415,25 @@ const notes = print && Astro.url.searchParams.has('notes');
         max-height: none;
         margin: 0;
       }
+      /* A slide's opening line, over the figure until the first click takes
+         it away (the posts' slide). The print view shows the figure. */
+      .slide .body:has(> .intro) {
+        position: relative;
+      }
+      .slide .intro {
+        position: absolute;
+        top: 34%;
+        left: 0;
+        right: 0;
+        margin: 0;
+        font-size: 48px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+      }
+      body.print .slide .intro {
+        display: none;
+      }
       .slide .line {
         margin: 0;
         font-size: 32px;
