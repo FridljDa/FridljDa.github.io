@@ -119,7 +119,38 @@ const notes = print && Astro.url.searchParams.has('notes');
           showStep(section);
           requestAnimationFrame(() => requestAnimationFrame(() => section.classList.remove('instant')));
         };
-        deck.on('slidechanged', (event) => arrive((event as unknown as { currentSlide: Element }).currentSlide));
+        // Moving on to the next slide, a part with data-flip-from="key" flies
+        // in from where the slide before drew the part with data-flip="key":
+        // the system map's customers become the stage's customer, its arrow
+        // of messages the customer's message.
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const flyIn = (from: Element, to: Element) => {
+          if (reduced.matches) return;
+          for (const el of to.querySelectorAll<HTMLElement>('[data-flip-from]')) {
+            const key = el.dataset.flipFrom;
+            const src = [...from.querySelectorAll(`[data-flip="${key}"]`)].map((part) => part.getBoundingClientRect()).find((r) => r.width > 0);
+            if (!src) continue;
+            // The part's own box, before any transform of its step.
+            el.style.transform = 'none';
+            const box = el.getBoundingClientRect();
+            el.style.transform = '';
+            if (!box.width) continue;
+            const end = getComputedStyle(el).transform;
+            const k = deck.getScale();
+            const fit = Math.max(Math.min(src.width / box.width, src.height / box.height), 0.08);
+            const dx = (src.x + src.width / 2 - (box.x + box.width / 2)) / k;
+            const dy = (src.y + src.height / 2 - (box.y + box.height / 2)) / k;
+            el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${fit})` }, { transform: end === 'none' ? 'none' : end }], {
+              duration: 900,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            });
+          }
+        };
+        deck.on('slidechanged', (event) => {
+          const { currentSlide, previousSlide } = event as unknown as { currentSlide: Element; previousSlide?: Element };
+          arrive(currentSlide);
+          if (previousSlide && previousSlide.nextElementSibling === currentSlide) flyIn(previousSlide, currentSlide);
+        });
         const onFragment = (event: Event) => {
           const section = (event as unknown as { fragment: Element }).fragment.closest('section');
           if (section) showStep(section);
