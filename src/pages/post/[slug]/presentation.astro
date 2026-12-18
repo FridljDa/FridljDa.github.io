@@ -583,6 +583,28 @@ const notes = print && Astro.url.searchParams.has('notes');
         scale: 1;
       }
 
+      /* The timeline under the posts: on its last click the project slides
+         to now and its workflow becomes an agent (TestSuiteSlideFigures.tsx). */
+      .timeline .tl-project {
+        transition: translate 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .timeline .tl-workflow,
+      .timeline .tl-agent {
+        transition: opacity 0.5s ease 0.4s;
+      }
+      .timeline .tl-agent {
+        opacity: 0;
+      }
+      .timeline:has(.tl-now.visible) .tl-project {
+        translate: var(--tl-shift) 0;
+      }
+      .timeline:has(.tl-now.visible) .tl-workflow {
+        opacity: 0;
+      }
+      .timeline:has(.tl-now.visible) .tl-agent {
+        opacity: 1;
+      }
+
       /* The dark factory runs: its loop flows while the slide is up, and so
          does the same loop on step 4's map, the factory part of the system. */
       body.live .reveal section.present .factory-loop,
@@ -605,6 +627,9 @@ const notes = print && Astro.url.searchParams.has('notes');
           translate: none;
           scale: none;
           transition: opacity 0.2s ease;
+        }
+        .timeline .tl-project {
+          transition: none;
         }
         .slide [data-on],
         .slide [data-on] * {

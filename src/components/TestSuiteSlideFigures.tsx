@@ -9,7 +9,8 @@
  *   here, as two rows of tiles.
  * - Timeline: under the posts' screenshots, a line from mid-2025 to now, the
  *   end of 2026: the project in its first quarter, a dot per post as its
- *   screenshot comes in, and me at the end. No words.
+ *   screenshot comes in, and me at the end. On the last click the project
+ *   slides to now, its workflow turned agent. No words.
  *
  * Drawn with the post's icons and palette (src/remotion/shared.tsx). Static:
  * rendered on the server, no JavaScript. TestSuiteSlideFigure.astro wraps them.
@@ -294,6 +295,15 @@ const TreeGlyph = ({ x, y }: Point) => {
   );
 };
 
+/** An agent, as on the next slides' tiles: a box with two eyes, in the band's blue. */
+const AgentGlyph = ({ x, y }: Point) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-17} y={-11} width={34} height={22} rx={5} fill={color('node-bg')} stroke={color('added')} strokeWidth={1.8} />
+    <circle cx={-6} cy={0} r={2.8} fill={color('added')} />
+    <circle cx={6} cy={0} r={2.8} fill={color('added')} />
+  </g>
+);
+
 /**
  * The timeline under the collage on the slide that opens the case for an
  * agent. Its dots are fragments with the same indices as the collage's
@@ -309,20 +319,33 @@ export function Timeline() {
       aria-label="A timeline from mid-2025 to the end of 2026: the project ran in the first quarter of 2026; the posts came out before and after it, up to now."
       style={{ display: 'block', width: '100%', height: 'auto', flex: 'none', overflow: 'visible' }}
     >
-      {/* The project: January to March 2026. */}
-      <rect x={monthX(2026, 1)} y={y - 13} width={monthX(2026, 4) - monthX(2026, 1)} height={26} rx={6} fill={color('added-bg')} stroke={color('added')} strokeWidth={2.5} />
+      {/* The project: January to March 2026, the workflow we built. On the
+          last click it slides to now and holds an agent instead (the
+          .tl-project rules in the presentation page). */}
+      <g className="tl-project" style={{ ['--tl-shift' as string]: `${TIMELINE.axis - monthX(2026, 4)}px` }}>
+        <rect x={monthX(2026, 1)} y={y - 13} width={monthX(2026, 4) - monthX(2026, 1)} height={26} rx={6} fill={color('added-bg')} stroke={color('added')} strokeWidth={2.5} />
+      </g>
       <line x1={0} y1={y} x2={TIMELINE.axis} y2={y} stroke={color('node-border')} strokeWidth={2.5} />
       {Array.from({ length: TIMELINE.months + 1 }, (_, i) => {
         const newYear = (TIMELINE.start + i) % 12 === 0;
         return <line key={i} x1={(i / TIMELINE.months) * TIMELINE.axis} x2={(i / TIMELINE.months) * TIMELINE.axis} y1={y - (newYear ? 10 : 4)} y2={y + (newYear ? 10 : 4)} stroke={color('node-border')} strokeWidth={newYear ? 2.5 : 1.5} />;
       })}
-      {/* The workflow we built: a small intent tree, as in the support agent's box. */}
-      <TreeGlyph x={(monthX(2026, 1) + monthX(2026, 4)) / 2} y={y} />
+      {/* Its symbol, over the axis: the workflow's tree, then an agent. */}
+      <g className="tl-project" style={{ ['--tl-shift' as string]: `${TIMELINE.axis - monthX(2026, 4)}px` }}>
+        <g className="tl-workflow">
+          <TreeGlyph x={(monthX(2026, 1) + monthX(2026, 4)) / 2} y={y} />
+        </g>
+        <g className="tl-agent">
+          <AgentGlyph x={(monthX(2026, 1) + monthX(2026, 4)) / 2} y={y} />
+        </g>
+      </g>
       {POSTS.map(([year, month], i) => (
         <g key={i} className="fragment" data-fragment-index={i}>
           <circle cx={monthX(year, month)} cy={y} r={8} fill={color('text')} stroke={color('surface')} strokeWidth={2.5} />
         </g>
       ))}
+      {/* What moves the project to now: a step with nothing of its own. */}
+      <g className="fragment tl-now" data-fragment-index={POSTS.length + 1} />
       {/* Now. */}
       <Me x={TIMELINE.axis + 30} y={y - 4} scale={0.95} />
     </svg>
