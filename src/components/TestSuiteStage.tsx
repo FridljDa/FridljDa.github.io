@@ -329,8 +329,12 @@ function ReviewScreen() {
           <h3>Verdict</h3>
           <span className="chip ok">✓ Approve</span>
           <span className="chip bad selected">✗ Reject</span>
-          <span {...part([4], 'chip fade')}>Wording</span>
-          <span {...part([4], 'chip selected fade')}>Wrong process</span>
+          <span {...part([4], 'chip fade')} data-from-actor="">
+            Wording
+          </span>
+          <span {...part([4], 'chip selected fade')} data-from-actor="">
+            Wrong process
+          </span>
         </div>
 
         <h3 {...part([5], 'fade')}>Comments</h3>
