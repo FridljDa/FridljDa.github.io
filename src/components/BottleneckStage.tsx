@@ -7,9 +7,11 @@
  * Three steps, so two <Step> clicks, as on TestSuiteStage.tsx: parts carry
  * `data-on="first-last"` and the presentation page sets `is-on` on them.
  *
- * 0. I write the code: the code step is a pinch, specified fixes pile up.
- * 1. A coding agent writes it: the pinch widens, but it is still the
- *    narrowest; fewer fixes wait.
+ * 0. I write the code: one actor, me coding, stands over both my steps; the
+ *    code step is a pinch, specified fixes pile up.
+ * 1. A coding agent writes it: I split in two, me sliding to Specify and
+ *    the coding agent coming out from behind to Code. The pinch widens,
+ *    but it is still the narrowest; fewer fixes wait.
  * 2. Fixes are ready by morning: the code step opens wide, its pile drains,
  *    the pill slides over to the experts and ungraded drafts pile up there.
  *
@@ -161,21 +163,27 @@ export function BottleneckStage() {
         <Label x={X.expert} y={182}>
           Experts
         </Label>
-        <Me x={X.me} y={118} scale={1.6} />
-        <Label x={X.me} y={182}>
-          Me
-        </Label>
-        <g {...on([[0, 0]], 'fade')}>
-          <Developer x={X.coder} y={118} scale={1.6} />
-          <Label x={X.coder} y={182}>
-            Me, coding
-          </Label>
-        </g>
-        <g {...on([[1]], 'fade')}>
+        {/* Me, coding, over both my steps; then the coding agent splits off
+            from behind, and I keep Specify. */}
+        <g {...on([[1]], 'bn-split coder')} style={{ '--from': `${(X.me + X.coder) / 2 - X.coder}px` } as CSSProperties}>
           <Agent x={X.coder} y={118} scale={1.6} typing={1} />
           <Label x={X.coder} y={182}>
             Coding agent
           </Label>
+        </g>
+        <g {...on([[1]], 'bn-split me')} style={{ '--from': `${(X.me + X.coder) / 2 - X.me}px` } as CSSProperties}>
+          <g {...on([[0, 0]], 'fade')}>
+            <Developer x={X.me} y={118} scale={1.6} />
+            <Label x={X.me} y={182}>
+              Me, coding
+            </Label>
+          </g>
+          <g {...on([[1]], 'fade')}>
+            <Me x={X.me} y={118} scale={1.6} />
+            <Label x={X.me} y={182}>
+              Me
+            </Label>
+          </g>
         </g>
 
         {/* The bottleneck: one bottle, and it moves. */}
