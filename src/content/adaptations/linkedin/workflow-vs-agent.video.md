@@ -13,8 +13,8 @@ The workflow looked safest where the rules were strict. For a locked account, co
 
 But a workflow only answers what someone wrote a branch for: every kind of request, in every state its account can be in. Each new branch answered fewer new tickets than the last.
 
-And the guarantee was never the tree. It was the flag check, and that fits inside the unlock tool: asked to unlock a flagged account, the tool refuses and tells the agent why. Anthropic now argues the same: hard limits move into the tools.
+A workflow doesn't make a model reliable, though. The guarantee was never the workflow. It was the flag check, and that fits inside the unlock tool: asked to unlock a flagged account, the tool refuses and tells the agent why. Anthropic now argues the same: hard limits move into the tools.
 
-So I'd give one agent only the tools I'm comfortable with it having, with the checks inside them. A rejection from the experts then becomes a line in the agent's prompt rather than a new branch, and the experts start grading real drafts sooner.
+How to handle a request goes in a skill, the written instructions the agent loads for that kind of request, and a good model follows a well-written one. So I'd give one agent only the tools I'm comfortable with it having, with the checks inside them. A rejection from the experts then becomes a line in that skill rather than a new branch, and the experts start grading real drafts sooner.
 
 The video walks through it in a minute.

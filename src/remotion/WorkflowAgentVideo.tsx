@@ -12,9 +12,11 @@
  *    branches answer fewer new tickets each (its coverage figure).
  * 4. The posts arguing for one agent, before the project and since, and the
  *    project moving to today as an agent.
- * 5. That agent, drawn large, with its tools: the flag check inside the
- *    unlock tool, which refuses and says why, and no tool I wouldn't give it.
- * 6. Where the experts' feedback goes then: a line in the agent's prompt.
+ * 5. That agent, drawn large, with its tools: what must always happen inside
+ *    them (the unlock tool checks the flag, refuses and says why), and no
+ *    tool I wouldn't give it.
+ * 6. How to handle a request goes in a skill, and the experts' feedback
+ *    becomes a line in it.
  *
  * Scenes hand an element on where they can (Scene.carry), rather than
  * fading through white. Told as what I think now, with the first design as
@@ -28,12 +30,12 @@ import { Agent, Comment, Envelope, Experts, Grade, Person, Reply, color, lerp, p
 import { H, HANDOVER, SITE, STAGE, Video, W, pop, rise, sequence, type Scene } from './video';
 
 // Beats, in frames from the start of their scene.
-const DEFINE = { frames: 240, words: 110 };
+const DEFINE = { frames: 220, words: 100 };
 const WORKFLOW = { frames: 270, flag: 100 };
-const GRID = { frames: 320, gaps: 100, coverage: 220 };
-const POSTS_BEATS = { frames: 300, today: 190 };
+const GRID = { frames: 300, gaps: 95, coverage: 205 };
+const POSTS_BEATS = { frames: 280, today: 175 };
 const TOOLS = { frames: 390, refuse: 140, trust: 280 };
-const CLOSE = { frames: 270, shadow: 140 };
+const CLOSE = { frames: 330, rules: 105, shadow: 215 };
 
 const show = (frame: number, at: number, length = 10) => progress(frame, at, at + length);
 const move = (frame: number, length = 26) => progress(frame, 0, length, Easing.bezier(0.4, 0, 0.2, 1));
@@ -484,7 +486,7 @@ function CloseScene({ frame }: { frame: number }) {
       <g opacity={card}>
         <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx={28} fill={color('node-bg')} stroke={color('edge')} strokeWidth={3} />
         <Text x={CARD.x + 140} y={CARD.y + 86} size={34} anchor="start">
-          The agent’s prompt
+          Skill: locked accounts
         </Text>
         {[0, 1, 2].map((k) => (
           <rect key={k} x={CARD.x + 50} y={CARD.y + 150 + 44 * k} width={[620, 700, 520][k]} height={18} rx={9} fill={color('edge')} />
@@ -494,7 +496,7 @@ function CloseScene({ frame }: { frame: number }) {
       {RULES.map((rule, k) => {
         const y = CARD.y + 300 + 84 * k;
         return (
-          <g key={rule} style={rise(show(frame, 44 + 26 * k, 14))}>
+          <g key={rule} style={rise(show(frame, CLOSE.rules + 10 + 26 * k, 14))}>
             <rect x={CARD.x + 36} y={y - 44} width={CARD.w - 72} height={70} rx={12} fill="#fde8c8" />
             <Comment x={CARD.x + 76} y={y - 9} scale={1.3} />
             <Text x={CARD.x + 120} y={y + 2} size={32} anchor="start">
@@ -556,7 +558,7 @@ const SCENES: Scene[] = [
     draw: (frame) => <ToolsScene frame={frame} />,
     carry: true,
     captions: [
-      [0, 'The workflow’s real guarantee was the flag check, and that fits inside the unlock tool.'],
+      [0, 'A workflow doesn’t make a model reliable. What must always happen goes inside the tool.'],
       [TOOLS.refuse, 'Asked to unlock a flagged account, the tool refuses and tells the agent why.'],
       [TOOLS.trust, 'And the agent only gets tools I’d trust it with.'],
     ],
@@ -566,7 +568,8 @@ const SCENES: Scene[] = [
     draw: (frame) => <CloseScene frame={frame} />,
     carry: true,
     captions: [
-      [0, 'A rejection then becomes a line in the agent’s prompt, not a new branch.'],
+      [0, 'How to handle a request goes in a skill, and a good model follows a well-written one.'],
+      [CLOSE.rules, 'An expert’s rejection becomes a line in that skill, not a new branch.'],
       [CLOSE.shadow, 'And one agent is the quickest way to get experts grading real drafts.'],
     ],
   },
