@@ -393,6 +393,12 @@ ITEMS.push({
 
 const lastGrade = Math.max(...VISITS.map((v) => v.gradeAt));
 export const SHADOW_LOOP_FRAMES = lastGrade + 30 + HOLD;
+/**
+ * When its parts begin, for a video that captions them (TestSuiteVideo.tsx):
+ * I take the pile of comments, the night, the sparks leave the coding agent,
+ * the DAG has grown, day 2.
+ */
+export const SHADOW_LOOP_BEATS = { take: TAKE, night: NIGHT, spark: SPARK_AT, grown: Math.max(...GROW_AT) + GROW, day2: DAY_2_AT };
 
 /** Frame a grown node or edge appears; base parts are there from the start. */
 const grownAt = (key: string) => {

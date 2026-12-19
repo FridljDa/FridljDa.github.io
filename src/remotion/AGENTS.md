@@ -12,3 +12,22 @@ text inside them to short labels.
 After changing a composition, regenerate its PNG with
 `npm run animation:stills` (dev server running) and commit only the PNGs that
 changed on purpose.
+
+## Videos
+
+A video of a talk, for LinkedIn, is a composition here too, such as
+`TestSuiteVideo.tsx`, registered in `scripts/video/entry.tsx`. It reuses the
+post's figures, from their parts or exported timings (`SHADOW_LOOP_BEATS`),
+so a figure changed in the post changes in the video.
+
+Make it for a phone, not a screen: 4:5 (1080×1350), under a minute, a few
+large figures, and the words as captions, since feeds play it muted. A
+caption says one thing and stays up long enough to read. Leave out what
+needs the talk's voice to make sense; the slides go in a comment.
+
+`npm run video` renders every video and its cover to `tmp/video/`;
+`npm run video -- <id>` renders one. The MP4 is not committed, since each
+render would add megabytes to the history: render it again from the
+composition. The renderer lives in `scripts/video/`, apart from the site's
+dependencies, and is pinned to the site's `remotion` version: bump both
+together.

@@ -2,21 +2,23 @@
 /**
  * The LinkedIn version of a blog post, for copying into LinkedIn's composer.
  *
- * Only posts with src/content/adaptations/linkedin/<slug>.md have one; the rest are
- * a 404. The text is the entry's raw body, since LinkedIn takes plain text.
- * The page shows the character count against LinkedIn's limit and where "see
- * more" cuts the text, then the comments to post under it. The post and each
- * comment take one image, uploaded by hand.
+ * /post/<slug>/linkedin shows src/content/adaptations/linkedin/<slug>.md, and
+ * /post/<slug>/linkedin/<name> a later post on it, <slug>.<name>.md; without
+ * that file it is a 404. The text is the entry's raw body, since LinkedIn
+ * takes plain text. The page shows the character count against LinkedIn's
+ * limit and where "see more" cuts the text, then the comments to post under
+ * it. The post takes one image or video and each comment one image, uploaded
+ * by hand.
  *
  * Unlisted and noindex, like the presentation.
  */
 import { getCollection, getEntry } from 'astro:content';
-import { SITE } from '../../../data/site';
-import { LINKEDIN, countCharacters } from '../../../utils/linkedin';
+import { SITE } from '../../../../data/site';
+import { LINKEDIN, countCharacters } from '../../../../utils/linkedin';
 
-const { slug } = Astro.params;
+const { slug, name } = Astro.params;
 const post = (await getCollection('blog')).find((p) => p.id === slug);
-const repost = slug ? await getEntry('linkedin', slug) : undefined;
+const repost = slug ? await getEntry('linkedin', name ? `${slug}.${name}` : slug) : undefined;
 
 if (!post || !repost) {
   return Astro.redirect('/404', 404);
@@ -25,7 +27,7 @@ if (!post || !repost) {
 const postUrl = `${SITE.url}/post/${post.id}`;
 const text = (repost.body ?? '').trim();
 const length = countCharacters(text);
-const { status, postedAt, url, image, comments } = repost.data;
+const { status, postedAt, url, image, video, comments } = repost.data;
 
 // Split on code points so the fold markers sit where LinkedIn counts them.
 const chars = [...text];
@@ -105,6 +107,15 @@ const segments = [
               <img src={image} alt="" />
             </a>
           </>
+        )
+      }
+
+      {
+        video && (
+          <p class="note">
+            Attach the video <code>tmp/video/{video}.mp4</code> and set <code>tmp/video/{video}-cover.png</code> as its
+            thumbnail. They are not committed: render both with <code>npm run video -- {video}</code>.
+          </p>
         )
       }
 

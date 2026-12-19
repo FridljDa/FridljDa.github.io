@@ -10,15 +10,21 @@ const slugs = (dir: string, ext: RegExp) =>
     .filter((file) => ext.test(file))
     .map((file) => file.replace(ext, ''));
 
-// AGENTS.md holds the notes on writing a repost, not a repost.
-const reposts = slugs('src/content/adaptations/linkedin', /\.md$/).filter((slug) => slug !== 'AGENTS');
-const withoutRepost = slugs('src/content/blog', /\.mdx?$/).find((slug) => !reposts.includes(slug));
+// AGENTS.md holds the notes on writing a repost, not a repost. <slug>.<name>.md
+// is a later repost of the same post, at /post/<slug>/linkedin/<name>.
+const reposts = slugs('src/content/adaptations/linkedin', /\.md$/)
+  .filter((file) => file !== 'AGENTS')
+  .map((file) => {
+    const [slug, name] = file.split('.');
+    return { slug, url: name ? `/post/${slug}/linkedin/${name}` : `/post/${slug}/linkedin` };
+  });
+const withoutRepost = slugs('src/content/blog', /\.mdx?$/).find((slug) => !reposts.some((r) => r.slug === slug));
 
 test.describe('LinkedIn copy of a post', () => {
-  for (const slug of reposts) {
-    test(`${slug}: fits LinkedIn and links back`, async ({ page }) => {
+  for (const { slug, url } of reposts) {
+    test(`${url}: fits LinkedIn and links back`, async ({ page }) => {
       // A 200 also means the filename matches a blog post.
-      const response = await page.goto(`/post/${slug}/linkedin`);
+      const response = await page.goto(url);
       expect(response?.status()).toBe(200);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 
@@ -57,7 +63,7 @@ test.describe('LinkedIn copy of a post', () => {
     for (const url of ['/', '/sitemap.xml', '/index.md']) {
       const response = await page.request.get(url);
       const body = await response.text();
-      for (const slug of reposts) {
+      for (const { slug } of reposts) {
         expect(body, url).not.toContain(`/post/${slug}/linkedin`);
       }
     }
