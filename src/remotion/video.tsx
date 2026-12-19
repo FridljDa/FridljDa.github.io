@@ -18,6 +18,9 @@ export const STAGE = { top: 356, height: 944 };
 const FADE = 16;
 
 /** Grows from nothing to full size, with a little overshoot, from frame `at`. */
+/** How long a scene takes to hand an element over: the rest fades out, then it moves. */
+export const HANDOVER = 16;
+
 export const pop = (frame: number, at: number) => (frame < at ? 0 : spring({ frame: frame - at, fps: FPS, config: { damping: 14, mass: 0.6 } }));
 /** Fades in while rising into place. */
 export const rise = (t: number, by = 18): CSSProperties => ({ opacity: t, transform: `translateY(${(1 - t) * by}px)` });
@@ -27,6 +30,12 @@ export interface Scene {
   draw: (frame: number) => ReactNode;
   /** Each caption from the frame it comes in at, counted from the scene's start. */
   captions: [number, string][];
+  /**
+   * Picks up where the scene before left off, with no fade through white:
+   * that scene has faded out all but what it hands over, and this one starts
+   * by drawing that where it was, then moves it and brings in the rest.
+   */
+  carry?: boolean;
 }
 
 /** The scenes laid end to end: where each starts, every caption's frame, and the length. */
@@ -76,12 +85,16 @@ export function Video({ title, video, frame }: { title: string; video: Sequence;
         <span>Daniel Fridljand</span>
       </div>
       <Captions frame={frame} captions={captions} />
-      {timeline.map(({ start, frames: length, draw }, i) => {
+      {timeline.map(({ start, frames: length, draw, carry }, i) => {
         const local = frame - start;
         const last = i === timeline.length - 1;
-        if (local < 0 || (!last && local >= length + FADE / 2)) return null;
+        const handsOver = timeline[i + 1]?.carry ?? false;
+        if (local < 0 || (!last && local >= length + (handsOver ? 0 : FADE / 2))) return null;
         // Out through white: this scene leaves, then the next one comes in.
-        const opacity = (i === 0 ? 1 : progress(local, FADE / 2, FADE)) * (last ? 1 : 1 - progress(local, length, length + FADE / 2));
+        // A scene that carries something over skips the white both ways.
+        const fadeIn = i === 0 || carry ? 1 : progress(local, FADE / 2, FADE);
+        const fadeOut = last || handsOver ? 1 : 1 - progress(local, length, length + FADE / 2);
+        const opacity = fadeIn * fadeOut;
         return (
           <div key={start} style={{ position: 'absolute', top: STAGE.top, left: 0, width: W, height: STAGE.height, opacity }}>
             {draw(local)}

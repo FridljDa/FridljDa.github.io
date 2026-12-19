@@ -23,7 +23,7 @@ import { ArrowMarker } from '../components/map-parts';
 import { Bottle, EXIT, GATE_W, Gate, MINE, PIPE, TICKET, X } from '../components/BottleneckStage';
 import { LAYOUTS, SHADOW_LOOP_BEATS, SHADOW_LOOP_FRAMES, ShadowLoop } from './ShadowLoop';
 import { Agent, Comment, Developer, Envelope, Evals, Experts, Grade, Me, Reply, color, lerp, progress } from './shared';
-import { H, SITE, STAGE, Video, W, pop, rise, sequence, type Scene } from './video';
+import { H, HANDOVER, SITE, STAGE, Video, W, pop, rise, sequence, type Scene } from './video';
 
 
 // Beats, in frames from the start of their scene.
@@ -269,6 +269,15 @@ const Ticket = ({ x, tone, opacity = 1 }: { x: number; tone: 'fix' | 'draft'; op
   );
 };
 
+/** Where the pipe figure sits on the stage, and its scale: the close takes the bottle from there. */
+const PIPE_TOP = 236;
+const PIPE_SCALE = W / 1136;
+/** The bottle at the end of the bottleneck scene, on the stage, and where the close puts it. */
+const BOTTLE = {
+  from: { x: (X.expert + 30) * PIPE_SCALE, y: PIPE_TOP + (30 + 10) * PIPE_SCALE, scale: PIPE_SCALE },
+  to: { x: W / 2, y: 380, scale: 2.4 },
+};
+
 function BottleneckScene({ frame }: { frame: number }) {
   const M = BOTTLENECK.move;
   // The coding agent splits off from me and opens the code step wide; the
@@ -290,8 +299,11 @@ function BottleneckScene({ frame }: { frame: number }) {
       {children}
     </text>
   );
+  // Everything but the bottle leaves at the end: the close picks it up.
+  const leave = 1 - progress(frame, BOTTLENECK.frames - 1 - HANDOVER, BOTTLENECK.frames - 1);
   return (
-    <svg viewBox="0 -10 1136 460" width={W} height={(W * 460) / 1136} style={{ display: 'block', position: 'absolute', top: 236 }}>
+    <svg viewBox="0 -10 1136 460" width={W} height={(W * 460) / 1136} style={{ display: 'block', position: 'absolute', top: PIPE_TOP }}>
+      <g opacity={leave}>
       <defs>
         <ArrowMarker id="video-pipe-arrow" />
       </defs>
@@ -338,35 +350,28 @@ function BottleneckScene({ frame }: { frame: number }) {
         <Name x={meX}>Me</Name>
       </g>
 
+      </g>
       <Bottle x={lerp(MINE, X.expert, pill) + 30} y={30} />
     </svg>
   );
 }
 
 /* Scene 5: what follows. The captions carry it; the stage holds the
-   bottleneck, drawn large, and where to read more. */
+   bottleneck, carried over from the scene before and drawn large, and where
+   to read more. */
 
 function CloseScene({ frame }: { frame: number }) {
+  const t = progress(frame, 0, 30, Easing.bezier(0.4, 0, 0.2, 1));
+  const { from, to } = BOTTLE;
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 72,
-        paddingBottom: 80,
-      }}
-    >
-      <svg width={624} height={144} viewBox="-130 -30 260 60" style={rise(progress(frame, 8, 20))}>
+    <svg viewBox={`0 0 ${W} ${STAGE.height}`} width={W} height={STAGE.height} style={{ display: 'block' }}>
+      <g transform={`translate(${lerp(from.x, to.x, t)} ${lerp(from.y, to.y, t)}) scale(${lerp(from.scale, to.scale, t)})`}>
         <Bottle x={0} y={0} />
-      </svg>
-      <div style={{ fontSize: 40, fontWeight: 600, color: color('muted'), ...rise(progress(frame, CLOSE.advice, CLOSE.advice + 12)) }}>
+      </g>
+      <text x={W / 2} y={560} textAnchor="middle" fontSize={40} fontWeight={600} fill={color('muted')} style={rise(progress(frame, CLOSE.advice, CLOSE.advice + 12))}>
         {SITE}
-      </div>
-    </div>
+      </text>
+    </svg>
   );
 }
 
@@ -413,6 +418,7 @@ const SCENES: Scene[] = [
   {
     frames: CLOSE.frames,
     draw: (frame) => <CloseScene frame={frame} />,
+    carry: true,
     captions: [
       [0, 'Every system has a bottleneck. Lift it, and the next one sets the pace.'],
       [CLOSE.advice, 'So get experts grading real drafts early, and make each grade quick to give.'],

@@ -45,7 +45,7 @@ const Text = ({ x, y, anchor = 'middle', size, weight = 600, muted, children }: 
   </text>
 );
 
-export const STATES = ['Verified, no flags', 'Flagged', 'Closed'];
+const STATES = ['Verified, no flags', 'Flagged', 'Closed'];
 export const INTENTS = ['Account locked', 'Missing payment', 'Change of details'];
 
 /** The cells the tree decided, by intent and state: both for a locked account. Every other cell is a rule nobody has written. */
@@ -159,7 +159,7 @@ const DefaultDescription =
   'Request types as bars, most common first, with a long tail of rare ones. The legend: in a workflow, code decides the next step; in an agent, the LLM does; and the agent is the default. The two most common types are in the workflow, marked with a cross: common, and the agent fails them. A rare type is in the workflow too, marked with a lock: its action can’t be undone. Every other type stays with the agent.';
 
 /** The request types, most common first: the share of tickets, and whether code runs it. */
-export const TYPES: { share: number; code?: boolean; irreversible?: boolean }[] = [
+const TYPES: { share: number; code?: boolean; irreversible?: boolean }[] = [
   { share: 1, code: true },
   { share: 0.64, code: true },
   { share: 0.44 },
@@ -221,7 +221,7 @@ const Reason = ({ x, y, size, icon, text }: Point & { size: number; icon: ReactN
   </g>
 );
 
-export function LegendEntry({ at, code, name, what, size, tag }: { at: Point; code?: boolean; name: string; what: string; size: number; tag?: string }) {
+function LegendEntry({ at, code, name, what, size, tag }: { at: Point; code?: boolean; name: string; what: string; size: number; tag?: string }) {
   const nameEnd = at.x + size * 1.5 + name.length * (size + 2) * 0.62;
   const tagWidth = tag ? tag.length * (size - 4) * 0.59 + 44 : 0;
   return (
