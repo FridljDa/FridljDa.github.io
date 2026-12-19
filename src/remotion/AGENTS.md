@@ -15,10 +15,20 @@ changed on purpose.
 
 ## Videos
 
-A video of a talk, for LinkedIn, is a composition here too, such as
-`TestSuiteVideo.tsx`, registered in `scripts/video/entry.tsx`. It reuses the
+A video for LinkedIn is a composition here too, such as
+`TestSuiteVideo.tsx` or `WorkflowAgentVideo.tsx`, registered in
+`scripts/video/entry.tsx`. They share one frame, `video.tsx`: title, caption,
+scenes and progress bar, so every video looks the same. It reuses the
 post's figures, from their parts or exported timings (`SHADOW_LOOP_BEATS`),
 so a figure changed in the post changes in the video.
+
+Scenes fade into each other through white, except where the next scene
+shows something this one does: then the next scene sets `carry`, this one
+fades out everything else in its last frames (`HANDOVER`), and the next one
+starts by drawing that thing exactly where it was, then moves it. The
+bottle into The Missing Test Suite's close and the agent through Workflow
+or Agent's last three scenes work this way. Check a hand-over by comparing
+the frames on either side of the cut: they should match.
 
 Make it for a phone, not a screen: 4:5 (1080×1350), under a minute, a few
 large figures, and the words as captions, since feeds play it muted. A

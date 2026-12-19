@@ -81,6 +81,15 @@ In October 2026 these were Workflow or Agent, The Missing Test Suite and
 Architecture of a First-Level Support Automation. Kernel to Attention has many commits, but most
 are from April, so it is not a reference.
 
+## Slides and videos: carry what the next one shows too
+
+When a slide or a video scene shows something the one before also showed
+(the bottle, a figure's box, the agent), move it from where it was to where
+it goes, rather than fading it out and back in. Viewers then see one thing
+moving, not two things that look alike. Take that whenever it is easy. In a
+deck: `data-flip` (`src/content/adaptations/presentation/AGENTS.md`). In a
+video: `carry` on the scene (`src/remotion/AGENTS.md`).
+
 ## Figures: one style per post
 
 All figures within a blog post share one visual style. Drawn figures, mockups and the section maps: `src/components/AGENTS.md`. Animations: `src/remotion/AGENTS.md`.
