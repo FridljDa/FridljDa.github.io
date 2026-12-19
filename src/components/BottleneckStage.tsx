@@ -26,22 +26,24 @@ const on = (ranges: Range[], className: string) => ({
   className: [className, ranges.some(([a, b = Infinity]) => a <= 0 && 0 <= b) && 'is-on'].filter(Boolean).join(' '),
 });
 
-const PIPE = { y: 310, h: 76, from: 40, to: 1100 };
-const GATE_W = 64;
+// The geometry and the parts below are exported for the LinkedIn video
+// (src/remotion/TestSuiteVideo.tsx), which draws the same figure frame by frame.
+export const PIPE = { y: 310, h: 76, from: 40, to: 1100 };
+export const GATE_W = 64;
 const WALL_H = 156;
-const X = { expert: 300, me: 600, coder: 900 };
+export const X = { expert: 300, me: 600, coder: 900 };
 /** The code step's slot while I write the code; the coding agent widens it (bottleneck-stage.css). */
 const CODE_SLOT = 20;
 /** Where my one step stands while I still write the code, between the two it splits into. */
-const MINE = (X.me + X.coder) / 2;
+export const MINE = (X.me + X.coder) / 2;
 /** Moves a part from my one step to its own when I split (bn-split in bottleneck-stage.css). */
 const split = (x: number, className = 'bn-split') => ({
   ...on([[1]], className),
   style: { '--from': `${MINE - x}px` } as CSSProperties,
 });
-const TICKET = { w: 24, h: 32, gap: 34 };
+export const TICKET = { w: 24, h: 32, gap: 34 };
 /** Where a coded fix leaves the pipe, and how far the queue moves up when two leave. */
-const EXIT = PIPE.to - 24;
+export const EXIT = PIPE.to - 24;
 const ADVANCE = 2 * TICKET.gap;
 
 /**
@@ -68,7 +70,7 @@ function Ticket({ x, ranges, tone, shift, delay }: { x: number; ranges: Range[];
  * what the step gets through. `slot` wraps the slot, for the code step's
  * widening.
  */
-function Gate({ x, h, slot = (r) => r }: { x: number; h: number; slot?: (rect: ReactNode) => ReactNode }) {
+export function Gate({ x, h, slot = (r) => r }: { x: number; h: number; slot?: (rect: ReactNode) => ReactNode }) {
   return (
     <g>
       <rect x={x - GATE_W / 2} y={PIPE.y - WALL_H / 2} width={GATE_W} height={WALL_H} rx={10} fill={color('node-border')} opacity={0.8} />
@@ -83,7 +85,7 @@ function Gate({ x, h, slot = (r) => r }: { x: number; h: number; slot?: (rect: R
  */
 const BOTTLE =
   'M-122,-13 Q-122,-25 -110,-25 L52,-25 Q70,-25 80,-12 Q86,-8 94,-8 L108,-8 L108,8 L94,8 Q86,8 80,12 Q70,25 52,25 L-110,25 Q-122,25 -122,13 Z';
-const Bottle = ({ x, y }: { x: number; y: number }) => (
+export const Bottle = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>
     <path d={BOTTLE} fill={color('warn')} />
     <rect x={108} y={-11} width={14} height={22} rx={3} fill="#1f2937" />

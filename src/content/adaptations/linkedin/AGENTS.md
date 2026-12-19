@@ -5,12 +5,18 @@ without extension. Copy it from `/post/<slug>/linkedin`, which shows the
 character count, where "see more" cuts the text, and the comments and images to
 post.
 
+A later post on the same blog post, such as one with the video of a talk on
+it, is `<slug>.<name>.md`, copied from `/post/<slug>/linkedin/<name>`. It is a
+post of its own: tell the story from the new angle rather than repeat the
+first one.
+
 ```yaml
 ---
 status: draft            # draft | posted
 postedAt: 2026-10-10     # once posted
 url: https://www.linkedin.com/posts/...   # once posted
 image: /images/blog/<slug>/featured.png   # optional, one, uploaded by hand
+video: <id>              # instead of an image: a video in scripts/video/entry.tsx
 comments:                # optional, posted in this order under the post
   - text: |              # at most 1,250 characters
       Full post: https://danielfridljand.de/post/<slug>

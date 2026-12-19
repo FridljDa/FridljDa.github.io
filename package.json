@@ -13,6 +13,7 @@
     "mermaid:png": "node scripts/mermaid-png/render.mjs",
     "mockup:png": "node scripts/mockups/render.mjs",
     "animation:stills": "node scripts/animation-stills/render.mjs",
+    "video": "npm install --prefix scripts/video --no-audit --no-fund --silent && node scripts/video/render.mjs",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",

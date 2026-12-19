@@ -19,12 +19,17 @@ const blog = defineCollection({
 
 /**
  * LinkedIn versions of blog posts, written by hand and never listed on the
- * site. The filename is the post's slug and the body is the post text, kept
- * as plain text. See src/content/adaptations/linkedin/AGENTS.md, which the
- * pattern leaves out.
+ * site. The filename is the post's slug, or `<slug>.<name>` for a later post
+ * on the same blog post, and the body is the post text, kept as plain text.
+ * See src/content/adaptations/linkedin/AGENTS.md, which the pattern leaves out.
  */
 const linkedin = defineCollection({
-  loader: glob({ pattern: ['*.md', '!AGENTS.md'], base: './src/content/adaptations/linkedin' }),
+  loader: glob({
+    pattern: ['*.md', '!AGENTS.md'],
+    base: './src/content/adaptations/linkedin',
+    // The filename as it is: the default slugifies the dot in `<slug>.<name>` away.
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
   // Strict, so a field LinkedIn has no place for fails the build instead of
   // being dropped without a word.
   schema: z
@@ -32,8 +37,11 @@ const linkedin = defineCollection({
       status: z.enum(['draft', 'posted']).default('draft'),
       postedAt: z.coerce.date().optional(),
       url: z.url().optional(),
-      // A post takes one image; more go in comments, one each.
+      // A post takes one image or one video; more images go in comments, one each.
       image: z.string().optional(),
+      // A video's id in scripts/video/entry.tsx, rendered with `npm run video`.
+      // Its MP4 is not committed: see src/remotion/AGENTS.md.
+      video: z.string().optional(),
       comments: z
         .array(
           z
@@ -47,7 +55,8 @@ const linkedin = defineCollection({
         )
         .default([]),
     })
-    .strict(),
+    .strict()
+    .refine((post) => !(post.image && post.video), { message: 'A LinkedIn post takes an image or a video, not both' }),
 });
 
 /**
