@@ -1,5 +1,7 @@
 ---
-status: draft
+status: posted
+postedAt: 2026-11-22
+url: https://www.linkedin.com/feed/update/urn:li:activity:7530205654389514240/
 image: /images/blog/one-agent-many-teams/linkedin/three-ways.png
 comments:
   - text: |

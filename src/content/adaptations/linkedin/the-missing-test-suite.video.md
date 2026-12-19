@@ -4,6 +4,7 @@ video: the-missing-test-suite
 comments:
   - text: |
       The slides from the talk, to click through at your own pace: https://danielfridljand.de/post/the-missing-test-suite/presentation
+      The full post: https://danielfridljand.de/post/the-missing-test-suite
 ---
 A dark factory runs on its test suite: a spec goes in, tested code comes out, and nobody reads the code. On a support automation I built, the test suite was the support staff.
 

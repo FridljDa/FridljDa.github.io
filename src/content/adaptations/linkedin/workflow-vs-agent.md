@@ -1,5 +1,7 @@
 ---
-status: draft
+status: posted
+postedAt: 2026-10-21
+url: https://www.linkedin.com/feed/update/urn:li:activity:7518688016949886976/
 image: /images/blog/workflow-vs-agent/linkedin/agent-by-default.png
 comments:
   - text: |

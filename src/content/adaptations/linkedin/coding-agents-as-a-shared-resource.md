@@ -1,5 +1,7 @@
 ---
-status: draft
+status: posted
+postedAt: 2026-10-24
+url: https://www.linkedin.com/feed/update/urn:li:activity:7519687923441557504/
 image: /images/blog/coding-agents-as-a-shared-resource/featured.png
 comments:
   - text: |

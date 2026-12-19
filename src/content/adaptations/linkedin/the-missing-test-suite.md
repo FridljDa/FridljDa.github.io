@@ -1,5 +1,7 @@
 ---
 status: posted
+postedAt: 2026-10-14
+url: https://www.linkedin.com/feed/update/urn:li:activity:7516188837245677568/
 image: /images/blog/the-missing-test-suite/linkedin/verdict.png
 comments:
   - text: |
