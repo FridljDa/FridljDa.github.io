@@ -15,8 +15,10 @@ changed on purpose.
 
 ## Videos
 
-A video of a talk, for LinkedIn, is a composition here too, such as
-`TestSuiteVideo.tsx`, registered in `scripts/video/entry.tsx`. It reuses the
+A video for LinkedIn is a composition here too, such as
+`TestSuiteVideo.tsx` or `WorkflowAgentVideo.tsx`, registered in
+`scripts/video/entry.tsx`. They share one frame, `video.tsx`: title, caption,
+scenes and progress bar, so every video looks the same. It reuses the
 post's figures, from their parts or exported timings (`SHADOW_LOOP_BEATS`),
 so a figure changed in the post changes in the video.
 

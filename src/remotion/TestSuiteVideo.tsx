@@ -18,17 +18,13 @@
  * the frame number.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { AbsoluteFill, Easing, Freeze, interpolateColors, spring, useCurrentFrame } from 'remotion';
+import { Easing, Freeze, interpolateColors, useCurrentFrame } from 'remotion';
 import { ArrowMarker } from '../components/map-parts';
 import { Bottle, EXIT, GATE_W, Gate, MINE, PIPE, TICKET, X } from '../components/BottleneckStage';
 import { LAYOUTS, SHADOW_LOOP_BEATS, SHADOW_LOOP_FRAMES, ShadowLoop } from './ShadowLoop';
-import { Agent, Comment, Developer, Envelope, Evals, Experts, FPS, Grade, Me, Reply, color, lerp, progress } from './shared';
+import { Agent, Comment, Developer, Envelope, Evals, Experts, Grade, Me, Reply, color, lerp, progress } from './shared';
+import { H, SITE, STAGE, Video, W, pop, rise, sequence, type Scene } from './video';
 
-const W = 1080;
-const H = 1350;
-const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif`;
-/** Where a scene is drawn: the full width, under the caption. */
-const STAGE = { top: 356, height: 944 };
 
 // Beats, in frames from the start of their scene.
 const FACTORY = { frames: 270, define: 90, staff: 180 };
@@ -39,11 +35,6 @@ const LOOP = { frames: Math.ceil(SHADOW_LOOP_FRAMES / LOOP_SPEED) };
 const loopBeat = (frame: number) => Math.round(frame / LOOP_SPEED);
 const BOTTLENECK = { frames: 270, move: 120 };
 const CLOSE = { frames: 225, advice: 105 };
-/** Frames one scene fades out and the next fades in over, through white. */
-const FADE = 16;
-
-const pop = (frame: number, at: number) => (frame < at ? 0 : spring({ frame: frame - at, fps: FPS, config: { damping: 14, mass: 0.6 } }));
-const rise = (t: number, by = 18): CSSProperties => ({ opacity: t, transform: `translateY(${(1 - t) * by}px)` });
 
 /* Scene 1: the dark factory, and whose verdict ran mine. */
 
@@ -373,20 +364,13 @@ function CloseScene({ frame }: { frame: number }) {
         <Bottle x={0} y={0} />
       </svg>
       <div style={{ fontSize: 40, fontWeight: 600, color: color('muted'), ...rise(progress(frame, CLOSE.advice, CLOSE.advice + 12)) }}>
-        danielfridljand.de
+        {SITE}
       </div>
     </div>
   );
 }
 
 /* The video: the scenes in order, each with its captions. */
-
-interface Scene {
-  frames: number;
-  draw: (frame: number) => ReactNode;
-  /** Each caption from the frame it comes in at, counted from the scene's start. */
-  captions: [number, string][];
-}
 
 const SCENES: Scene[] = [
   {
@@ -436,70 +420,20 @@ const SCENES: Scene[] = [
   },
 ];
 
-const TIMELINE = SCENES.map((scene, i) => ({ ...scene, start: SCENES.slice(0, i).reduce((sum, s) => sum + s.frames, 0) }));
-const CAPTIONS = TIMELINE.flatMap(({ start, captions }) => captions.map(([at, text]) => ({ at: start + at, text })));
-const FRAMES = TIMELINE.reduce((sum, s) => sum + s.frames, 0);
+const VIDEO = sequence(SCENES);
 
 export const TEST_SUITE_VIDEO = {
   width: W,
   height: H,
-  frames: FRAMES,
+  frames: VIDEO.frames,
   /** The frame LinkedIn shows before the video plays: the factory built, under the first caption. */
   cover: FACTORY.define - 2,
 };
 
-function Captions({ frame }: { frame: number }) {
-  const i = CAPTIONS.findLastIndex(({ at }) => at <= frame);
-  const style: CSSProperties = {
-    position: 'absolute',
-    top: 124,
-    left: 72,
-    right: 72,
-    margin: 0,
-    fontSize: 52,
-    lineHeight: 1.2,
-    fontWeight: 650,
-    letterSpacing: '-0.01em',
-    textWrap: 'pretty',
-  } as CSSProperties;
-  const current = CAPTIONS[i];
-  const previous = CAPTIONS[i - 1];
-  const t = current.at === 0 ? 1 : progress(frame, current.at + 4, current.at + 14);
-  const gone = progress(frame, current.at, current.at + 6);
-  return (
-    <>
-      {previous && gone < 1 && <p style={{ ...style, opacity: 1 - gone }}>{previous.text}</p>}
-      <p style={{ ...style, ...rise(t, 12) }}>{current.text}</p>
-    </>
-  );
-}
-
 /** `at` shows one frame, for the cover. */
 export const TestSuiteVideo = ({ at }: { at?: number }) => {
   const current = useCurrentFrame();
-  const frame = at ?? current;
-  return (
-    <AbsoluteFill style={{ background: color('surface'), color: color('text'), fontFamily: FONT }}>
-      <div style={{ position: 'absolute', top: 56, left: 72, right: 72, display: 'flex', justifyContent: 'space-between', fontSize: 30, color: color('muted') }}>
-        <b style={{ color: color('text'), fontWeight: 600 }}>The Missing Test Suite</b>
-        <span>Daniel Fridljand</span>
-      </div>
-      <Captions frame={frame} />
-      {TIMELINE.map(({ start, frames, draw }, i) => {
-        const local = frame - start;
-        const last = i === TIMELINE.length - 1;
-        if (local < 0 || (!last && local >= frames + FADE / 2)) return null;
-        // Out through white: this scene leaves, then the next one comes in.
-        const opacity = (i === 0 ? 1 : progress(local, FADE / 2, FADE)) * (last ? 1 : 1 - progress(local, frames, frames + FADE / 2));
-        return (
-          <div key={start} style={{ position: 'absolute', top: STAGE.top, left: 0, width: W, height: STAGE.height, opacity }}>
-            {draw(local)}
-          </div>
-        );
-      })}
-      <div style={{ position: 'absolute', left: 0, bottom: 0, height: 6, width: `${(frame / (FRAMES - 1)) * 100}%`, background: color('added') }} />
-    </AbsoluteFill>
-  );
+  return <Video title="The Missing Test Suite" video={VIDEO} frame={at ?? current} />;
 };
 
 /** The cover LinkedIn shows before the video plays. */
