@@ -41,15 +41,7 @@ A team that has to coordinate with three others before changing its own part cha
 
 ## What others report
 
-| Who | Runtime design | What they report |
-| --- | --- | --- |
-| [Anthropic](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) (Oct 2026) | One loop, skills and tools loaded as needed | Agents split by team copy the org chart; a single loop often matched or beat them on quality, cost and latency |
-| [Shopify Sidekick](https://shopify.engineering/building-production-ready-agentic-systems) (Aug 2025) | One loop | The system prompt grew into conflicting special cases; they moved instructions into the tools |
-| [Cognition](https://cognition.com/blog/dont-build-multi-agents) (Jun 2025) | One agent | With subagents, decisions get dispersed and context isn't shared well enough |
-| [Sierra's MCP gateway](https://sierra.ai/blog/building-sierras-mcp-gateway-an-engineering-iceberg) | One gateway, many owners | A central team configuring every integration became the bottleneck; service owners took over |
-| [monday.com Sidekick](https://langchain.com/blog/building-monday-com-sidekick-why-capable-agents-need-more-than-just-tools) (Aug 2026) | One loop, then an orchestrator with subagents | Adding one tool broke unrelated workflows and testing became combinatorial; subagents gave clearer ownership |
-
-Almost all of these come from vendors or vendor-hosted blogs, Anthropic's included, and I found no independent post-mortem. They agree that a shared gateway works when each team configures its own part. They disagree on what one loop costs: one team's new tool can change which tool the model picks for another team's request, and one team's change can fail another team's evals. Shopify kept the loop and moved instructions into the tools; monday.com split it up. monday.com's post names no model, and tool selection depends heavily on the model, so your own evals on your model are better evidence than either.
+Anthropic, Cognition, Shopify, Sierra and monday.com have each written about one loop versus subagents; [Agents Over Workflows](/post/agents-over-workflows#one-agent-or-several) puts their reports side by side. Almost all come from vendors or vendor-hosted blogs, Anthropic's included, and I found no independent post-mortem. They agree that a shared gateway works when each team configures its own part. They disagree on what one loop costs: one team's new tool can change which tool the model picks for another team's request, and one team's change can fail another team's evals. Shopify kept the loop and moved instructions into the tools; monday.com split it up. monday.com's post names no model, and tool selection depends heavily on the model, so your own evals on your model are better evidence than either.
 
 ## One loop, many owners
 
