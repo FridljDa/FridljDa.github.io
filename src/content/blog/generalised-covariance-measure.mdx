@@ -195,7 +195,7 @@ Three ball types make $\hat f$ and $\hat g$ easy: an average per type. In practi
 
 *Simulated orders over a day. The dashed curve, $\hat g(z)$, is the average temperature of orders that start around time $z$.*
 
-Everything after the residuals stays as above: their products, $T$ and the decision rule. With any regression in place of the averages, the test is known as the generalised covariance measure. [Shah and Peters](https://arxiv.org/abs/1804.07203) show that $T$ stays close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. Each error alone may shrink much more slowly, like $n^{-1/4}$, so flexible models such as random forests or gradient boosting qualify. That is the reason from step 2 again: an error in one regression alone doesn't bias $\bar R$.
+Everything after the residuals stays as above: their products, $T$ and the decision rule. With any regression in place of the averages, the test is known as the generalised covariance measure. [Shah and Peters](https://arxiv.org/abs/1804.07203) show that $T$ stays close to standard normal as long as the errors of $\hat f$ and $\hat g$, multiplied, shrink faster than $1/\sqrt n$. Each error alone may shrink much more slowly, like $n^{-1/4}$, so neither regression has to be precise. That is the reason from step 2 again: an error in one regression alone doesn't bias $\bar R$.
 
 A flexible model can memorise its orders, noise included, and its residuals on those orders then come out too small. So the orders are split into parts, each regression is fitted on all parts but one and gives residuals on the one left out, in turn. Every order gets its residuals from models that never saw it. This is called cross-fitting.
 
