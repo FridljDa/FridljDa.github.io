@@ -18,6 +18,11 @@ We intentionally **do not** use `astro:assets` (`<Image />`, `srcset`, WebP conv
 
 **Tradeoff accepted:** larger downloads and slightly slower loads on slow connections. **Priority:** visual sharpness over bandwidth.
 
+A large PNG may be shown as a **lossless** WebP with the same dimensions
+(identical pixels, fewer bytes; the site's bandwidth allowance is small). Check
+that the pixels match, and in a post's frontmatter keep the PNG as
+`socialImage`, which link previews use.
+
 Assets live under `src/assets/images/` with `public/images` symlinked for stable `/images/...` URLs in MDX and frontmatter. Do not reintroduce responsive image optimization without explicit owner approval.
 
 ## Adaptations (LinkedIn, presentations)

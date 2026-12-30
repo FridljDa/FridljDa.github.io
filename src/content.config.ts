@@ -13,6 +13,8 @@ const blog = defineCollection({
     featured: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     image: z.string().optional(),
+    // For link previews, where `image` is a format some of them handle poorly (WebP).
+    socialImage: z.string().optional(),
     math: z.boolean().default(false),
   }),
 });
