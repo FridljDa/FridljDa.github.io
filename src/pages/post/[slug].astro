@@ -46,8 +46,9 @@ try {
 
 const postUrl = `${SITE.url}/post/${slug}`;
 const postMarkdownUrl = `${SITE.url}/post/${slug}.md`;
-const postImage = post.data.image
-  ? `${SITE.url}${post.data.image}`
+const shareImage = post.data.socialImage ?? post.data.image;
+const postImage = shareImage
+  ? `${SITE.url}${shareImage}`
   : `${SITE.url}/images/avatar.jpg`;
 
 const blogPostingSchema = generateBlogPostingSchema(post, postUrl, postImage);
