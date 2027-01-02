@@ -339,7 +339,7 @@ const DAY_2_AT = Math.max(...GROW_AT) + GROW + 16;
 const SECOND = schedule(DAY_2, DAY_2_AT + 16, DAY_1.length, CROSSES.map((v) => v.color));
 const VISITS = [...FIRST, ...SECOND];
 
-CROSSES.forEach((v, k) => {
+CROSSES.forEach((_, k) => {
   const desk = `desk${k}` as Spot;
   // Each plan goes to the place in the pile its comment came from.
   const pile = `pile${k}` as Spot;

@@ -43,17 +43,14 @@ The live site is available at: **https://danielfridljand.de/**
 
 ## Running Tests
 
-Tests require the Astro dev server to be running first.
-
-1. Start the dev server (in a separate terminal):
-```bash
-npm run dev
-```
-
-2. Run tests:
 ```bash
 npm test
 ```
+
+The tests use the server on port 4321 and start the dev server if there is none.
+One test checks the build's cache headers and is skipped on the dev server; to
+run it too, serve the build first with `npm run build && npm run preview`, as CI
+does. The iPhone tests need WebKit: `npx playwright install webkit`.
 
 Additional test options:
 - `npm run test:ui` - Run tests with Playwright UI

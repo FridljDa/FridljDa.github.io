@@ -17,6 +17,8 @@ Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
   everything else works without it.
 - Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
   The tests use the server on port 4321 and start the dev server if there is none.
+  The type check also fails on unused imports, variables and parameters: delete
+  them rather than silencing it.
 
 ## Three readers: agent, laptop, phone
 

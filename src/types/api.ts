@@ -7,11 +7,6 @@ export interface ChatRequest {
   messages: ChatMessage[];
 }
 
-export interface ChatErrorResponse {
-  error: string;
-  message?: string;
-}
-
 export interface GeminiQuota {
   /** Estimated questions left today across all models, shared by all visitors */
   remaining: number;
