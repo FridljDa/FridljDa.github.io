@@ -1,6 +1,6 @@
 import { BIOGRAPHY, SITE } from '../data/site';
 import { experienceAt } from '../data/experience';
-import { PUBLICATIONS } from '../data/publications';
+import { authorLine, PUBLICATIONS } from '../data/publications';
 import type { CollectionEntry } from 'astro:content';
 import { readBlogPostFile, extractMarkdownContent } from './content-reader';
 import { absoluteUrl, mdxToMarkdown } from './mdx-to-markdown';
@@ -33,7 +33,7 @@ export function biographyToMarkdown(): string {
 
 **${BIOGRAPHY.role}** at [${BIOGRAPHY.organization.name}](${BIOGRAPHY.organization.url})
 
-${BIOGRAPHY.bio}
+${mdxToMarkdown(BIOGRAPHY.bio)}
 
 ${interestsSection}${skillsSection}${educationSection}${socialSection}`;
 }
@@ -68,7 +68,8 @@ export function publicationsToMarkdown(): string {
     const parts: string[] = [`## ${pub.title}`];
 
     if (pub.authors) {
-      parts.push(`**Authors:** ${pub.authors.join(', ')}`);
+      const { names, note } = authorLine(pub);
+      parts.push(`**Authors:** ${names.replaceAll('*', '\\*')}${note ? ` (\\* ${note})` : ''}`);
     }
     if (pub.publicationShort) {
       parts.push(`**Journal:** ${pub.publicationShort}`);

@@ -9,8 +9,6 @@
 import type { ReactNode } from 'react';
 import { interpolate, Easing } from 'remotion';
 
-export const WIDTH = 960;
-export const HEIGHT = 540;
 export const FPS = 30;
 
 const LIGHT = {

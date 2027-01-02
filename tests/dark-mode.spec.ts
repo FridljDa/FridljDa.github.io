@@ -42,7 +42,7 @@ test.describe('Dark Mode Toggle', () => {
     expect(lightModeState.bodyBg).toBe('rgb(255, 255, 255)');
   });
 
-  test('should reset theme to system preference on reload', async ({ page }) => {
+  test('should keep the chosen theme on other pages, and only in that tab', async ({ page }) => {
     await page.waitForLoadState('domcontentloaded');
 
     const toggleButton = page.getByRole('button', { name: /Toggle dark mode/i });
@@ -50,14 +50,14 @@ test.describe('Dark Mode Toggle', () => {
 
     await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
 
-    await page.reload();
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/posts');
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.locator('#theme-toggle-light-icon')).toBeVisible();
 
-    const themeAfterReload = await page.evaluate(() => ({
-      hasDarkClass: document.documentElement.classList.contains('dark'),
-    }));
-
-    expect(themeAfterReload.hasDarkClass).toBe(false);
+    const otherTab = await page.context().newPage();
+    await otherTab.emulateMedia({ colorScheme: 'light' });
+    await otherTab.goto('/');
+    await expect(otherTab.locator('html')).not.toHaveClass(/dark/);
   });
 
   test('should follow system dark preference on load', async ({ page }) => {

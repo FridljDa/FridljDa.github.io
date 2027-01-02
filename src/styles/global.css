@@ -149,6 +149,13 @@
     @apply sticky left-0 bg-white dark:bg-gray-900;
     min-width: 10rem;
   }
+
+  /* On a phone, a long name there wraps, so that it leaves room for the other columns. */
+  @media (width < 48rem) {
+    .prose .table-scroll :is(th, td):first-child code {
+      overflow-wrap: anywhere;
+    }
+  }
   
   /* Regular links in prose (not heading links) */
   .prose a:not(.heading-link) {
@@ -167,6 +174,11 @@
   /* Code block styling */
   .prose code {
     @apply bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-sm;
+  }
+  
+  /* A long name or URL in the text breaks across lines instead of widening the page on a phone. */
+  .prose :not(pre) > code {
+    overflow-wrap: break-word;
   }
   
   .prose pre {

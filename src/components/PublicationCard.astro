@@ -1,5 +1,5 @@
 ---
-import type { Publication } from '../data/publications';
+import { authorLine, type Publication } from '../data/publications';
 import { formatDateLong } from '../utils/date';
 import { METADATA_SEPARATOR } from '../utils/constants';
 
@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { publication } = Astro.props;
+const { names, note } = authorLine(publication);
 ---
 
 <div class="bg-surface rounded-lg p-6 shadow-sm border border-surface">
@@ -15,7 +16,8 @@ const { publication } = Astro.props;
     {publication.title}
   </h3>
   <p class="text-body mb-3">
-    {publication.authors.join(', ')}
+    {names}
+    {note && <span class="block text-sm text-muted">* {note}</span>}
   </p>
   <p class="text-sm text-muted mb-3 text-mobile-center">
     <span class="font-medium">{publication.publicationShort}</span> {METADATA_SEPARATOR}{' '}

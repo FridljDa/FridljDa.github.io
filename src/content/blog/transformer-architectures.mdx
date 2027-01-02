@@ -59,11 +59,15 @@ This is also where the name comes from. [Liu et al. (2018)](https://arxiv.org/ab
 
 ## 4. Side by side
 
+<div className="table-scroll">
+
 | Architecture     | Self-attention   | Cross-attention | Examples                         | Best for                |
 |------------------|------------------|-----------------|----------------------------------|-------------------------|
 | Encoder-only     | Bidirectional    | None            | BERT, RoBERTa, ModernBERT        | Understanding           |
 | Decoder-only     | Causal-masked    | None            | GPT, Llama, Claude               | Open-ended generation   |
 | Encoder–decoder  | Both kinds       | Yes             | T5, BART, original Transformer   | Sequence-to-sequence    |
+
+</div>
 
 Encoder–decoder models like T5 ([Raffel et al., 2019](https://arxiv.org/abs/1910.10683)) and BART ([Lewis et al., 2019](https://arxiv.org/abs/1910.13461)) are still actively used for sequence-to-sequence tasks where the input and output are clearly distinct. But the gravitational center of the field has shifted to decoder-only, because anything you can frame as "continue this text" — which turns out to be a lot — can be done by a decoder-only model with the right prompt.
 

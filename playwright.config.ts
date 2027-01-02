@@ -69,9 +69,9 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
-  webServer: {
-    command: 'npm run dev',
+  /* Run your local dev server before starting the tests, unless they are given one */
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
+    command: 'npm run dev:fake',
     url: 'http://localhost:4321',
     reuseExistingServer: true,
     timeout: 120000,

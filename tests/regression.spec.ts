@@ -235,6 +235,7 @@ test.describe('Regression Tests', () => {
 
     const homeResponse = await request.get('/');
     const homeHtml = await homeResponse.text();
+    test.skip(homeHtml.includes('/@vite/client'), 'The dev server has no fingerprinted assets; CI runs this on the build');
     const assetMatch = homeHtml.match(/\/_astro\/[^"']+\.css/);
     expect(assetMatch).not.toBeNull();
 

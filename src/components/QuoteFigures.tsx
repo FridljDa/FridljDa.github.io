@@ -91,7 +91,7 @@ function Today({ id }: { id: string }) {
 }
 
 /** The running example's request as the system reads it: one row per field, with where its value came from. */
-function Request({ id }: { id: string }) {
+function Request() {
   const rows: { field: string; value: string; source: string; tone: 'ok' | 'bad' | 'muted' | 'added' }[] = [
     { field: 'Product line', value: 'Formed parts', source: 'Classified', tone: 'added' },
     { field: 'Material', value: 'Stainless 1.4310', source: 'Title block', tone: 'ok' },
@@ -200,7 +200,7 @@ function Similar({ id }: { id: string }) {
 }
 
 /** The review screen for the running example: the drawing next to the draft, the edited tooling hours and the reason picked for the change. */
-function Review({ id }: { id: string }) {
+function Review() {
   const fields = [
     { field: 'Material', value: 'Stainless 1.4310' },
     { field: 'Diameter', value: '4 mm', linked: true },
@@ -306,7 +306,7 @@ function Review({ id }: { id: string }) {
 }
 
 /** Total cost over the quantity ordered for the two machines, with the running example's invented numbers. */
-function BreakEven({ id }: { id: string }) {
+function BreakEven() {
   const variants = [
     { name: 'Small machine', tooling: 1200, piece: 0.48, stroke: color('other') },
     { name: 'Large machine', tooling: 13500, piece: 0.19, stroke: color('added') },

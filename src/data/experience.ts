@@ -8,7 +8,7 @@ export interface ExperienceItem {
   title: string;
   /** The title in short, for the site's header and metadata. Defaults to `title`. */
   role?: string;
-  /** What I do there and for whom, in two sentences: the site's introduction while this is the current job. */
+  /** What I do there and for whom, in two sentences, as Markdown: the site's introduction while this is the current job. */
   bio?: string;
   company: string;
   companyUrl: string;
@@ -45,7 +45,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2025-12-01',
     dateEnd: '2027-01-31',
     role: 'AI Engineer',
-    bio: 'I find where AI actually helps a company, prove it in about two months, and often take it to production. One example: I took a customer-support system from discovery to live rollout as the sole AI engineer.',
+    bio: 'I find where AI actually helps a company, prove it in about two months, and often take it to production. One example: I took a [customer-support system](/post/first-level-support-automation) from discovery to live rollout as the sole AI engineer.',
     short: `* **Scrap prediction:** A manufacturer wanted to predict its scrap rate. What is known when an order is booked turned out to [predict it as well as all the sensors](/post/scrap-conditional-independence), so the next data to collect is raw-material batches, not more sensors.
 * **Cashier-fraud detection:** A retail client's anomaly scoring covered a sample of 7 stores. I scaled it to all of them, with no rules to configure per customer.
 * **Sandboxed agent platform:** Lets non-technical colleagues run AI agents on sensitive local files. Three of us built it, and it cleared a 15-person red team.
@@ -94,9 +94,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Palo Alto, USA',
     dateStart: '2023-07-01',
     dateEnd: '2023-12-31',
-    short: `* Co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution.
+    short: `* Co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US from 2000 to 2011 was attributable to air pollution.
 * Built the [open-source pipeline](https://github.com/FridljDa/pm25_inequality) behind it, which joins 63M+ death records with pollution and census data.`,
-    description: `* Led the statistical analysis as co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution. Wrote the initial manuscript and led the revise-and-resubmit.
+    description: `* Led the statistical analysis as co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US from 2000 to 2011 was attributable to air pollution. Wrote the initial manuscript and led the revise-and-resubmit.
 * Engineered a [reproducible pipeline](https://github.com/FridljDa/pm25_inequality) harmonizing 63M+ death records with satellite pollution estimates and census demographics across 3,000+ US counties and 27 years (1990–2016).
 * Built and open-sourced an R Shiny application that lets readers explore the published estimates without writing code.`,
   },

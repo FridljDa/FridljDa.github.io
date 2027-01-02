@@ -29,4 +29,19 @@ test.describe('Recent posts and the page of all posts', () => {
     await expect(page).toHaveURL(new RegExp(`/posts\\?tags=${encodeURIComponent(name)}$`));
     await expect(page.getByTestId(`tag-filter-${name}`)).toHaveClass(/bg-link/);
   });
+
+  test('Back undoes a tag click, then leaves the page', async ({ page }) => {
+    await page.goto('/privacy');
+    await page.goto('/posts?tags=AI');
+    const ai = page.getByTestId('tag-filter-AI');
+    await expect(ai).toHaveClass(/bg-link/);
+    await ai.click();
+    await expect(page).toHaveURL(/\/posts$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/posts\?tags=AI$/);
+    await expect(ai).toHaveClass(/bg-link/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/privacy$/);
+  });
 });

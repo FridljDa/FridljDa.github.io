@@ -1,6 +1,7 @@
 export interface Publication {
   title: string;
   authors: string[];
+  /** One per author, in order; authors with a note get an asterisk. */
   authorNotes?: string[];
   date: string;
   publication: string;
@@ -25,7 +26,7 @@ export const PUBLICATIONS: Publication[] = [
       'Alexander H. Thieme',
       'Tarik Benmarhnia',
     ],
-    authorNotes: ['Equal contribution', 'Equal contribution'],
+    authorNotes: ['Co-first authors, equal contribution', 'Co-first authors, equal contribution'],
     date: '2024-07-01',
     publication: 'Journal article in Nature Medicine',
     publicationShort: 'Nature Medicine',
@@ -37,3 +38,10 @@ export const PUBLICATIONS: Publication[] = [
   },
 ];
 
+/** The authors as one line, those with a note marked by an asterisk, and the notes it stands for. */
+export function authorLine({ authors, authorNotes = [] }: Publication): { names: string; note?: string } {
+  return {
+    names: authors.map((name, i) => (authorNotes[i] ? `${name}*` : name)).join(', '),
+    note: [...new Set(authorNotes.filter(Boolean))].join('; ') || undefined,
+  };
+}

@@ -5,8 +5,10 @@ test.describe('Home page', () => {
     await page.goto('/');
     const home = page.locator('#home');
     const contact = home.getByRole('link', { name: 'Message me on LinkedIn' });
-    await expect(contact).toHaveAttribute('href', /linkedin\.com\/in\//);
+    await expect(contact).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/in\//);
     await expect(contact).toBeInViewport();
+    await expect(home.getByRole('link', { name: 'Résumé (PDF)' })).toBeInViewport();
+    await expect(home.getByRole('link', { name: 'customer-support system' })).toHaveAttribute('href', '/post/first-level-support-automation');
     await expect(page.getByRole('button', { name: 'Open chat' })).toBeVisible();
     await expect(page.getByTestId('chat-consent-panel')).toHaveCount(0);
 
