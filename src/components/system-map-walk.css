@@ -1,0 +1,69 @@
+/*
+ * The message walking the system map on the slides' first map
+ * (SystemMap.tsx, `walk`). Each hop's marker is on from its step; the message
+ * goes where the last marker that is on says, the draft taking over from the
+ * envelope at the support agent. The last hop goes back through the review
+ * tool to the coding agent, which pulls its work from there.
+ */
+.walk-token {
+  translate: var(--walk-1);
+  transition: translate 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+svg:has(.walk-at-2.is-on) .walk-token {
+  translate: var(--walk-2);
+}
+svg:has(.walk-at-3.is-on) .walk-token {
+  translate: var(--walk-3);
+}
+svg:has(.walk-at-4.is-on) .walk-token {
+  translate: var(--walk-4);
+}
+svg:has(.walk-at-5.is-on) .walk-token {
+  translate: var(--walk-5);
+}
+svg:has(.walk-at-6.is-on) .walk-token {
+  translate: var(--walk-6);
+  animation: walk-via-tool 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes walk-via-tool {
+  from {
+    translate: var(--walk-5);
+  }
+  45% {
+    translate: var(--walk-via);
+  }
+  to {
+    translate: var(--walk-6);
+  }
+}
+
+.walk-token .walk-envelope,
+.walk-token .walk-draft {
+  transition: opacity 0.4s ease 0.4s;
+}
+.walk-token .walk-draft {
+  opacity: 0;
+}
+svg:has(.walk-at-2.is-on) .walk-token .walk-envelope {
+  opacity: 0;
+}
+svg:has(.walk-at-2.is-on) .walk-token .walk-draft {
+  opacity: 1;
+}
+
+/* Arriving on the slide, or printing, the message is already in place. */
+section.instant .walk-token,
+section.instant .walk-token *,
+body.print .walk-token,
+body.print .walk-token * {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk-token,
+  .walk-token * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

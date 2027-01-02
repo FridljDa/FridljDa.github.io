@@ -1,0 +1,13 @@
+---
+/**
+ * One click on a slide that moves through steps (a stage, or maps stacked in
+ * .layers): its content is what I say over that step, shown in the speaker
+ * view while the step is current and, with ?print&notes, below the slide.
+ *
+ * Parts of the slide carry `data-on="first-last"`; the presentation page
+ * counts the slide's steps shown and sets `is-on` on the parts of the current
+ * one. Step 0 is the slide before any click; its notes are the slide's <Notes>.
+ */
+---
+
+<span class="fragment stage-step"><aside class="notes"><slot /></aside></span>

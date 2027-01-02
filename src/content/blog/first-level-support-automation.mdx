@@ -1,14 +1,13 @@
 ---
 title: "Architecture of a First-Level Support Automation"
 pubDate: 2026-05-16T00:00:00.000Z
-updatedDate: 2026-10-10T00:00:00.000Z
+updatedDate: 2026-10-31T00:00:00.000Z
 tags:
   - AI
   - Customer Support
   - Architecture
 description: "The four-step pipeline we landed on after iterating on live tickets: a rooted DAG of intents, grouped extraction, weighted-scoring fetch, and a mostly-hardcoded planner with an explicit LLM fallback."
 image: /images/blog/first-level-support-automation/featured.png
-confluence: true
 ---
 
 import PipelineMap from '../../components/PipelineMap.astro';
@@ -16,7 +15,7 @@ import PipelineFigure from '../../components/PipelineFigure.astro';
 import LoopAnimation from '../../components/LoopAnimation.astro';
 import ThemedImage from '../../components/ThemedImage.astro';
 
-Our architecture for first-level customer support splits the problem into small steps, uses LLMs for interpretation, and keeps everything else in code. It is the full version of the workflow approach in [Workflow or Agent](/post/workflow-vs-agent), which also explains why I would now invert its default.
+Our architecture for first-level customer support splits the problem into small steps, uses LLMs for interpretation, and keeps everything else in code. It is the full version of the workflow approach in [Workflow or Agent](/post/workflow-vs-agent), which also explains why I would now invert its default. Since then, Anthropic has [found the same](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop): designs like this one mostly do work the model no longer needs done for it.
 
 The system turns a customer message into a reply, possibly with attachments, and any required tool calls: updating a record, filing a follow-up ticket, or escalating to a human. A preprocessing layer first normalises inbound attachments.
 
@@ -48,7 +47,7 @@ We classify the message against a **rooted DAG of intents, biased toward depth 2
 
 **Two narrow calls beat one wide classifier.** Each parent exposes only its own children as a typed `Literal`, so unrelated categories never compete. A shared leaf simply appears in more than one parent's options.
 
-**Expert feedback grows the DAG.** In shadow deployment, subject-matter experts graded every draft. A request they kept flagging in an "Other" bucket became a new leaf; one that needed an existing leaf's handling gave that leaf a second parent. [The Missing Test Suite](/post/the-missing-test-suite) covers that loop.
+**Expert feedback grows the DAG.** In shadow deployment, subject-matter experts graded every draft. A request they kept flagging in an "Other" bucket became a new leaf; one that needed an existing leaf's handling gave that leaf a second parent. [The Missing Test Suite](/post/the-missing-test-suite) covers that loop, and [the slides from a talk on it](/post/the-missing-test-suite/presentation) show the DAG growing one rejected ticket at a time.
 
 <LoopAnimation
   name="shadow-loop"

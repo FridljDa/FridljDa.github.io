@@ -17,7 +17,8 @@
  * first-level-support-automation (palette, icons, short labels); the prose
  * explains them. Each has a wide layout and one for phones, and
  * DecisionFigure.astro shows the one that fits. Static: rendered on the
- * server, no JavaScript.
+ * server, no JavaScript. Their data and parts are exported for the LinkedIn
+ * video on this post (src/remotion/WorkflowAgentVideo.tsx).
  */
 import type { ComponentType, ReactNode } from 'react';
 import { color, PALETTE, Grade, Person, Reply, type Point } from '../remotion/shared';
@@ -45,10 +46,10 @@ const Text = ({ x, y, anchor = 'middle', size, weight = 600, muted, children }: 
 );
 
 const STATES = ['Verified, no flags', 'Flagged', 'Closed'];
-const INTENTS = ['Account locked', 'Missing payment', 'Change of details'];
+export const INTENTS = ['Account locked', 'Missing payment', 'Change of details'];
 
 /** The cells the tree decided, by intent and state: both for a locked account. Every other cell is a rule nobody has written. */
-const DECIDED: Record<string, { text: string; escalate?: boolean; alex?: boolean }> = {
+export const DECIDED: Record<string, { text: string; escalate?: boolean; alex?: boolean }> = {
   '0,0': { text: 'Unlock steps', alex: true },
   '0,1': { text: 'Escalate', escalate: true },
 };
@@ -200,10 +201,10 @@ const DEFAULT_TALL: DefaultLayout = {
   bar: 28,
 };
 
-const routeColor = (code?: boolean) => color(code ? 'node-border' : 'added');
+export const routeColor = (code?: boolean) => color(code ? 'node-border' : 'added');
 
 /** A padlock: what can't be undone. */
-const Lock = ({ x, y }: Point) => (
+export const Lock = ({ x, y }: Point) => (
   <g transform={`translate(${x} ${y})`}>
     <path d="M-6,-2 v-5 a6,6 0 0 1 12,0 v5" fill="none" stroke={color('text')} strokeWidth={2.5} />
     <rect x={-9} y={-2} width={18} height={14} rx={3} fill={color('text')} />
@@ -294,10 +295,10 @@ const COVERAGE_WIDE: CoverageLayout = { width: 560, height: 290, size: 17, plot:
 const COVERAGE_TALL: CoverageLayout = { width: 400, height: 300, size: 19, plot: { left: 44, right: 316, top: 30, bottom: 248 } };
 
 /** Branches written, and the share the tree answers after the k-th. */
-const BRANCHES = 12;
+export const BRANCHES = 12;
 const CEILING = 0.8;
 const KEEP = 0.72;
-const answered = (k: number) => CEILING * (1 - KEEP ** k);
+export const answered = (k: number) => CEILING * (1 - KEEP ** k);
 
 function CoverageSvg({ layout, className }: { layout: CoverageLayout; className: string }) {
   const { plot, size } = layout;

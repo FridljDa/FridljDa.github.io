@@ -1,0 +1,170 @@
+---
+/**
+ * The last argument of The Missing Test Suite's deck: why, done again, I'd
+ * start with an agent. It keeps the grid of the slide before (Conditions in
+ * TestSuiteSlideFigures.tsx), so a slide change reads as a click. Its
+ * headings lose their words: the title says it.
+ *
+ * Arriving, the reasons the loop could run here stay where they were, all
+ * dimmed, and the top row is empty. One <Step> click each:
+ *
+ * 1. Small blast radius lights up: it holds for an agent too.
+ * 2. Small, local fixes turns into Memory, not code: a fix that fits in two
+ *    sentences fits in a memory as well as in a branch.
+ * 3. A daily verdict lights up.
+ * 4. Its line turns to what that volume means here: too many verdicts to
+ *    open a PR for each.
+ * 5. Top row: a tree takes one branch.
+ * 6. Beside it, the posts from the start, the one that argues it
+ *    (Anthropic's) lifted, the others dimmed.
+ *
+ * The example is the posts' invented one.
+ */
+import { Tile } from './TestSuiteSlideFigures';
+
+/** The posts from the start (TestSuiteCollage.astro), and the one that argues for one branch. */
+const POSTS = ['cognition.png', 'anthropic.png', 'freehand.png'];
+const ONE_BRANCH = 'anthropic.png';
+---
+
+<figure class="slide-figure lv-theme why-agent">
+  <div class="tile-groups">
+    <div class="tile-group">
+      <h3>&nbsp;</h3>
+      <div class="why-top">
+        <ul class="tiles n2">
+          <Tile name="one-branch" className="fade" data-on="5-" />
+          <li class="why-posts fade" data-on="6-" aria-hidden="true">
+            {
+              POSTS.map((src) => (
+                <img src={`/images/blog/the-missing-test-suite/presentation/${src}`} alt="" class={src === ONE_BRANCH ? 'pick' : 'mute'} />
+              ))
+            }
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="tile-group">
+      <h3>&nbsp;</h3>
+      <ul class="tiles n3">
+        <Tile name="blast" className="dim" data-lit="1-" />
+        {/* Local fixes and the memory share a cell: one becomes the other. */}
+        <Tile name="local" className="dim fade is-on" data-on="0-1" />
+        <Tile name="memory" className="fade" data-on="2-" />
+        <Tile name="verdict" className="dim" data-lit="3-" then={{ detail: 'Many verdicts a day: too many to open a PR for each', at: 4 }} />
+      </ul>
+    </div>
+  </div>
+</figure>
+
+<style is:global>
+  .why-agent .why-top {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+  }
+  /* Local fixes, then the memory, in the middle cell. */
+  .slide .why-agent ul.tiles.n3 > li:nth-child(2),
+  .slide .why-agent ul.tiles.n3 > li:nth-child(3) {
+    grid-area: 1 / 2;
+  }
+  .slide .why-agent ul.tiles.n3 > li:nth-child(4) {
+    grid-area: 1 / 3;
+  }
+
+  /* Still dimmed from the slide before, until its click. */
+  .why-agent li.dim {
+    transition:
+      opacity 0.5s ease,
+      filter 0.5s ease;
+  }
+  .slide .why-agent ul.tiles li.dim:not(.is-lit) {
+    opacity: 0.3;
+    filter: grayscale(1);
+  }
+  /* Local fixes is dimmed while it shows, then gives way to the memory. */
+  .slide .why-agent ul.tiles li.dim.fade:not(.is-on) {
+    opacity: 0;
+  }
+  /* Arriving, they dim once the slide is in, so the change reads as one. */
+  section.present .why-agent li.dim:not(.is-lit) {
+    animation: why-dim 0.8s ease 0.5s backwards;
+  }
+  @keyframes why-dim {
+    from {
+      opacity: 1;
+      filter: none;
+    }
+  }
+  section.instant .why-agent *,
+  body.print .why-agent * {
+    animation: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .why-agent * {
+      animation: none !important;
+    }
+  }
+
+  /* A tile's line that changes at a click: both lines in one cell. */
+  .slide .why-agent ul.tiles span.tile-then {
+    display: grid;
+  }
+  .slide .why-agent ul.tiles span.tile-then > span {
+    grid-area: 1 / 1;
+    margin-top: 0;
+  }
+
+  .why-agent ul.tiles.n2 li {
+    gap: 18px;
+    padding: 12px 22px;
+  }
+  .why-agent ul.tiles.n2 svg {
+    width: 140px;
+  }
+  .why-agent ul.tiles.n2 strong {
+    font-size: 28px;
+  }
+  .why-agent ul.tiles.n2 span {
+    font-size: 20px;
+  }
+
+  /* The posts, as a pile beside the one-branch tile: the one that argues it
+     lifted out, the others dimmed. */
+  .slide .why-agent ul.tiles li.why-posts {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .why-agent .why-posts img {
+    position: relative;
+    width: 230px;
+    height: 154px;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid var(--lv-edge);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgb(15 23 42 / 0.2);
+  }
+  .why-agent .why-posts img + img {
+    margin-left: -70px;
+  }
+  .why-agent .why-posts img:nth-child(odd) {
+    rotate: -5deg;
+  }
+  .why-agent .why-posts img:nth-child(even) {
+    rotate: 3deg;
+  }
+  .why-agent .why-posts img.mute {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .why-agent .why-posts img.pick {
+    z-index: 1;
+    scale: 1.15;
+    box-shadow: 0 12px 28px rgb(15 23 42 / 0.32);
+  }
+</style>

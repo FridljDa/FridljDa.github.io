@@ -2,83 +2,67 @@
 import Layout from '../layouts/Layout.astro';
 import Biography from '../components/Biography.astro';
 import Experience from '../components/Experience.astro';
-import BlogPostsSection from '../components/BlogPostsSection';
+import FeaturedPosts from '../components/FeaturedPosts.astro';
+import RecentPosts from '../components/RecentPosts.astro';
 import PublicationCard from '../components/PublicationCard.astro';
-import ViewAsMarkdown from '../components/ViewAsMarkdown';
-import { getCollection } from 'astro:content';
 import { PUBLICATIONS } from '../data/publications';
-import { SITE } from '../data/site';
-import { generateHomePageMarkdown } from '../utils/markdown-generator';
+import { BIOGRAPHY, SITE } from '../data/site';
 import {
   generateCollectionPageSchema,
   generateDetailedPersonSchema,
+  generatePublicationSchema,
 } from '../utils/schema';
-import { calculateReadingTime } from '../utils/reading-time';
-import { readBlogPostFile, extractMarkdownContent } from '../utils/content-reader';
-const blogPosts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-);
+import { getHomePagePosts } from '../utils/post-cards';
+const { featured, recent, total } = await getHomePagePosts();
+const linkedIn = BIOGRAPHY.social.find((s) => s.name === 'LinkedIn')!;
 
-// Calculate reading time for each blog post
-const blogPostsWithReadingTime = await Promise.all(
-  blogPosts.map(async (post) => {
-    try {
-      const fileContent = await readBlogPostFile(post.id);
-      const markdownContent = extractMarkdownContent(fileContent);
-      const readingTime = calculateReadingTime(markdownContent);
-      return { post, readingTime };
-    } catch (error) {
-      // If we can't read the file, skip reading time
-      return { post, readingTime: undefined };
-    }
-  })
-);
-
-// Transform posts for BlogPostsSection component
-const postsForComponent = blogPostsWithReadingTime.map(({ post, readingTime }) => ({
-  id: post.id,
-  title: post.data.title,
-  description: post.data.description,
-  pubDate: post.data.pubDate.toISOString(),
-  slug: post.id,
-  image: post.data.image,
-  tags: post.data.tags,
-  readingTime,
-}));
-
-const homePageMarkdown = generateHomePageMarkdown(blogPosts);
 const collectionPageSchema = generateCollectionPageSchema();
 const detailedPersonSchema = generateDetailedPersonSchema();
 ---
 
 <Layout 
-  title="Daniel Fridljand - AI Engineer"
+  title={`${BIOGRAPHY.name} - ${BIOGRAPHY.role}`}
   description={SITE.description}
   url={SITE.url}
 >
   {/* AI discoverability: JSON-LD structured data for CollectionPage */}
+  <link rel="alternate" type="text/markdown" href={`${SITE.url}/index.md`} />
   <script type="application/ld+json" set:html={JSON.stringify(collectionPageSchema)} />
   
   {/* AI discoverability: JSON-LD structured data for detailed Person information */}
   <script type="application/ld+json" set:html={JSON.stringify(detailedPersonSchema)} />
+
+  {/* AI discoverability: JSON-LD structured data for each publication */}
+  {PUBLICATIONS.map((pub) => (
+    <script type="application/ld+json" set:html={JSON.stringify(generatePublicationSchema(pub))} />
+  ))}
   <section
     id="home"
-    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#004ba0] to-[#1976d2] text-white scroll-mt-20"
+    class="bg-gradient-to-br from-[#004ba0] to-[#1976d2] text-white scroll-mt-20"
   >
-    <div class="container mx-auto px-4 text-center">
-      <h1 class="text-5xl md:text-6xl font-bold mb-4">Daniel Fridljand</h1>
-      <p class="text-2xl md:text-3xl mb-8">AI Engineer</p>
-      <p class="text-xl opacity-90">TNG Technology Consulting</p>
+    {/* Only as tall as its text, so the next section shows that there is more. */}
+    <div class="container mx-auto px-4 py-16 md:py-28 text-center">
+      <h1 class="text-4xl md:text-6xl font-bold mb-4">{BIOGRAPHY.name}</h1>
+      <p class="text-lg md:text-2xl mb-6 md:mb-8">
+        {BIOGRAPHY.role} at {BIOGRAPHY.organization.name}
+      </p>
+      <p class="text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-6">{BIOGRAPHY.bio}</p>
+      <a
+        href={linkedIn.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block py-2 underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors"
+      >
+        Message me on LinkedIn
+      </a>
     </div>
   </section>
 
-  <Biography markdownHref="/index.md" />
+  <Biography />
 
-  <section id="posts" class="py-16 bg-surface scroll-mt-20">
-    <div class="container mx-auto px-4">
-      <BlogPostsSection posts={postsForComponent} client:load />
-    </div>
-  </section>
+  <FeaturedPosts posts={featured} />
+
+  <RecentPosts posts={recent} total={total} />
 
   <Experience />
 

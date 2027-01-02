@@ -19,8 +19,10 @@ export default defineConfig({
   redirects: {
     '/post/the-missing-compiler': '/post/the-missing-test-suite',
     '/post/the-missing-compiler/linkedin': '/post/the-missing-test-suite/linkedin',
-    '/post/the-missing-compiler/confluence': '/post/the-missing-test-suite/confluence',
     '/post/the-missing-compiler.md': '/post/the-missing-test-suite.md',
+    // The freMTPL2 head-block post was replaced as the first of the pricing series.
+    '/post/fremtpl2-head-block': '/post/frequency-times-severity',
+    '/post/fremtpl2-head-block.md': '/post/frequency-times-severity.md',
   },
   // Enable Server-Side Rendering
   output: 'server',
@@ -39,10 +41,11 @@ export default defineConfig({
   
   vite: {
     plugins: [tailwind()],
-    // Pre-bundled at startup: otherwise the dev server discovers Remotion on a
-    // post's first visit, re-bundles it, and fails that page's requests with 504.
+    // Pre-bundled at startup: otherwise the dev server discovers Remotion (and
+    // the slides' reveal.js) on a page's first visit, re-bundles it, and fails
+    // that page's requests with 504.
     optimizeDeps: {
-      include: ['remotion', '@remotion/player'],
+      include: ['remotion', '@remotion/player', 'reveal.js', 'reveal.js/plugin/notes'],
     },
   },
   

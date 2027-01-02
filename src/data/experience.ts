@@ -1,11 +1,24 @@
+/**
+ * Every position, newest first. The site's other mentions of the current job
+ * (BIOGRAPHY in site.ts, and through it the structured data, llms.txt and the
+ * chat) come from here, by date: an entry with a later `dateStart` stays hidden
+ * until that day and then takes over on its own.
+ */
 export interface ExperienceItem {
   title: string;
+  /** The title in short, for the site's header and metadata. Defaults to `title`. */
+  role?: string;
+  /** What I do there and for whom, in two sentences: the site's introduction while this is the current job. */
+  bio?: string;
   company: string;
   companyUrl: string;
   companyLogo: string;
   location: string;
   dateStart: string;
   dateEnd?: string;
+  /** One problem and one result per project, for people skimming. Left out if `description` is short already. */
+  short?: string;
+  /** The full record, for agents and for people who open "More detail". */
   description: string;
 }
 
@@ -17,11 +30,18 @@ export const EXPERIENCE: ExperienceItem[] = [
     companyLogo: 'tng_logo.svg',
     location: 'Munich, Germany',
     dateStart: '2025-12-01',
-    description: `* **Industrial Process Intelligence (Aug 2026 – present)**: Sole engineer on a scrap-rate prediction proof of concept for an industrial manufacturer. Benchmarked ~40 model and feature combinations under time-ordered cross-validation; order attributes fixed at booking predicted scrap as well as the full sensor set, making raw-material batch tracking the top data request to the client, ahead of new sensors.
-* **Retail Cashier-Fraud Detection (Jul 2026 – present)**: Scaled unsupervised point-of-sale anomaly scoring from a 7-store sample to a retail client's full estate by moving aggregation into SQL Server (~29.8M receipts to ~203K cashier-day rows), ranking cashiers comparably to the incumbent rule system without per-customer rule configuration.
-* **Sandboxed Agent Platform (Jun 2026 – present)**: One of three developers on a self-hosted platform (Tauri/React, Rust) that lets non-technical colleagues run agentic workflows on sensitive local files. It cleared a 15-person adversarial red team, unlocking expansion from a 10-user pilot to a full department.
+    role: 'AI Engineer',
+    bio: 'I find where AI actually helps a company, prove it in about two months, and often take it to production. One example: I took a customer-support system from discovery to live rollout as the sole AI engineer.',
+    short: `* **Scrap prediction:** A manufacturer wanted to predict its scrap rate. What is known when an order is booked turned out to [predict it as well as all the sensors](/post/scrap-conditional-independence), so the next data to collect is raw-material batches, not more sensors.
+* **Cashier-fraud detection:** A retail client's anomaly scoring covered a sample of 7 stores. I scaled it to all of them, with no rules to configure per customer.
+* **Sandboxed agent platform:** Lets non-technical colleagues run AI agents on sensitive local files. Three of us built it, and it cleared a 15-person red team.
+* **Offer review and order intake:** An LLM service that writes its review comments straight into uploaded offers, and the design of a pipeline that turns emails into orders.
+* **Customer support automation:** Support staff wrote replies by hand. I built [a system that drafts them](/post/first-level-support-automation) for staff approval, now live, with 811 tickets in its first three months.`,
+    description: `* **Industrial Process Intelligence (from Aug 2026)**: Sole engineer on a scrap-rate prediction proof of concept for an industrial manufacturer. Benchmarked ~40 model and feature combinations under time-ordered cross-validation; [order attributes fixed at booking predicted scrap as well as the full sensor set](/post/scrap-conditional-independence), making raw-material batch tracking the top data request to the client, ahead of new sensors.
+* **Retail Cashier-Fraud Detection (Jul – Aug 2026)**: Scaled unsupervised point-of-sale anomaly scoring from a 7-store sample to a retail client's full estate by moving aggregation into SQL Server (~29.8M receipts to ~203K cashier-day rows), ranking cashiers comparably to the incumbent rule system without per-customer rule configuration.
+* **Sandboxed Agent Platform (from Jun 2026)**: One of three developers on a self-hosted platform (Tauri/React, Rust) that lets non-technical colleagues run agentic workflows on sensitive local files. It cleared a 15-person adversarial red team, unlocking expansion from a 10-user pilot to a full department.
 * **Document Validation and Email-to-Order Parsing (Apr – Jun 2026)**: Co-developed an LLM offer-review service on Kubernetes that inserts review comments directly into uploaded .docx offers, and designed an email-to-order pipeline (FastAPI, Streamlit review) with multimodal attachment handling.
-* **Customer Support Automation (Dec 2025 – Apr 2026, live in production)**: Sole AI engineer from discovery to live rollout at a cinema-ticketing SaaS. A hybrid deterministic/agentic workflow on Temporal drafts each resolution for staff review before customer contact: 811 tickets in its first three months at 86.6% reviewer approval.`,
+* **Customer Support Automation (Dec 2025 – Apr 2026, live in production)**: Sole AI engineer from discovery to live rollout at a SaaS company ([architecture](/post/first-level-support-automation)). Fixed code paths cover the >80% of tickets with a known intent and an agent takes the long tail, on [Temporal workflows that pause for staff sign-off](/post/temporal-human-in-the-loop), so nothing reaches a customer without approval: 811 tickets in its first three months at 86.6% reviewer approval, with daily volume up ~5x after an internal CEO showcase. Migrated the persistence layer under live load, bringing reviewer requests back under 2 minutes.`,
   },
   {
     title: 'Platform Engineer - Software Consultant',
@@ -31,6 +51,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Munich, Germany',
     dateStart: '2024-12-01',
     dateEnd: '2025-12-01',
+    short: `* Cut a recurring CI step from 8 hours to 30 seconds, by deploying in 3 days a proxy that had been scoped as a multi-month migration.
+* Helped modernize a supply-chain application from Java 8 to 17, and built the dashboards that showed management the progress.
+* Became the team's reference point for AI tooling, which led to my move into AI engineering.`,
     description: `* Contributed to modernizing a supply-chain application from Java 8 to 17 and JBoss to WildFly, and migrated an internal virus-scanning service from SOAP to REST with Keycloak authentication.
 * Deployed a JFrog Artifactory proxy in 3 days after it had been scoped as a multi-month migration, cutting a recurring CI step from 8 hours to 30 seconds and saving each developer ~1–2 hours a week.
 * Built the CVE dashboards (OWASP scans in Jenkins, Prometheus, Grafana) that lead developers used to show modernization progress to management.
@@ -44,7 +67,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Basel, Switzerland',
     dateStart: '2024-02-01',
     dateEnd: '2024-09-30',
-    description: `* Extended a Bayesian non-parametric model (Hierarchical Dirichlet Process) with phylogenetic tree structure in R, so each subclone's signature distribution is drawn from its parent's.
+    short: `* Extended a Bayesian model of mutational signatures [with the tumor's phylogenetic tree](/post/mapping-mutational-signatures-to-trees), and showed that signatures from bulk sequencing don't transfer to sparse single-cell data without informative priors.`,
+    description: `* [Extended a Bayesian non-parametric model (Hierarchical Dirichlet Process) with phylogenetic tree structure](/post/mapping-mutational-signatures-to-trees) in R, so each subclone's signature distribution is drawn from its parent's.
 * Applied it to whole-exome data from 187 cells across 10 melanoma tumors in the Tumor Profiler Study, identifying eight latent mutational signatures.
 * Showed that reference signatures derived from bulk sequencing do not transfer to sparse single-cell data without informative priors.`,
   },
@@ -56,7 +80,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Palo Alto, USA',
     dateStart: '2023-07-01',
     dateEnd: '2023-12-31',
-    description: `* Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024), cited 66 times: over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution.
+    short: `* Co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution.
+* Built the [open-source pipeline](https://github.com/FridljDa/pm25_inequality) behind it, which joins 63M+ death records with pollution and census data.`,
+    description: `* Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution. Wrote the initial manuscript and led the revise-and-resubmit.
 * Engineered a [reproducible pipeline](https://github.com/FridljDa/pm25_inequality) harmonizing 63M+ death records with satellite pollution estimates and census demographics across 3,000+ US counties and 27 years (1990–2016).
 * Built and open-sourced an R Shiny application that lets readers explore the published estimates without writing code.`,
   },
@@ -80,8 +106,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Heidelberg, Germany',
     dateStart: '2021-10-01',
     dateEnd: '2022-05-31',
-    description: `* Developed **IHW-Forest**, a multiple-testing method using random forests for hypothesis weighting, yielding >30% more discoveries than standard corrections on 16 billion genetic association tests.
-* Optimized the core splitting and weighting logic in C++ via Rcpp.
+    short: `* Implemented and evaluated [IHW-Forest](/post/ihw-forest-master-thesis), Nikolaos Ignatiadis's extension of hypothesis weighting from one covariate to many: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.`,
+    description: `* Implemented and evaluated [**IHW-Forest**](/post/ihw-forest-master-thesis), Nikolaos Ignatiadis's extension of hypothesis weighting from one covariate to many using random forests: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.
+* Wrote the core splitting and weighting logic in C++ via Rcpp.
 * Presented in seminars at Yale and UNC Chapel Hill and in a competitively selected talk at DAGStat 2022; peer-reviewed for Bioinformatics Advances and Cell Biology.`,
   },
   {
@@ -93,7 +120,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2020-10-01',
     dateEnd: '2023-05-31',
     description: `* Grade: 1.0 (full marks).
-* Master's thesis: 'Better multiple Testing: Using multivariate co-data for hypothesis weighting', conducted at EMBL.
+* Master's thesis: ['Better multiple Testing: Using multivariate co-data for hypothesis weighting'](/post/ihw-forest-master-thesis), conducted at EMBL.
 * Awards: Gerhard C. Starck Foundation Stipend, Baden-Württemberg Stipend.`,
   },
   {
@@ -115,6 +142,18 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2017-10-01',
     dateEnd: '2020-09-30',
     description: `* Grade: 1.4 (top 10% of cohort).
-* Bachelor's thesis: 'Online estimation of the geometric median in a Hilbert space'.`,
+* Bachelor's thesis: ['Online estimation of the geometric median in a Hilbert space'](/post/geometric-median-bachelor-thesis).`,
   },
 ];
+
+/** The positions that have started by `now`. One that ends later counts as ongoing. */
+export function experienceAt(now: Date = new Date(), items: ExperienceItem[] = EXPERIENCE): ExperienceItem[] {
+  return items
+    .filter((item) => new Date(item.dateStart) <= now)
+    .map((item) => (item.dateEnd && new Date(item.dateEnd) > now ? { ...item, dateEnd: undefined } : item));
+}
+
+/** The newest position that has started by `now`. */
+export function currentPosition(now?: Date, items?: ExperienceItem[]): ExperienceItem {
+  return experienceAt(now, items)[0];
+}

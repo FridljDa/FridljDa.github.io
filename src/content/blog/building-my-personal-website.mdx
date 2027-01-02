@@ -11,7 +11,7 @@ image: /images/blog/building-my-personal-website/featured.png
 
 This website is built with [Astro](https://astro.build/) using server-side rendering (SSR), styled with Tailwind CSS, and includes an AI chat interface powered by Google's Gemini API. The source code is available on [GitHub](https://github.com/FridljDa/FridljDa.github.io).
 
-![Technical Highlights: Building a Personal Website](/images/blog/building-my-personal-website/infographic.png)
+![Technical Highlights: Building a Personal Website](/images/blog/building-my-personal-website/infographic.webp)
 
 ## 1. AI chat interface
 
@@ -172,12 +172,12 @@ The chat component automatically minimizes on mobile devices (screens smaller th
 
 When minimized, it appears as a floating button in the bottom-right corner, expanding to a full chat interface when clicked.
 
-## 2. Context generation and "View as Markdown"
+## 2. Context generation and Markdown for agents
 
 The same system generates markdown representations of pages for two purposes:
 
 1. **AI Context** - Provides structured markdown content to the chat system
-2. **User Viewing** - Allows users to view any page as markdown via "View as Markdown" buttons
+2. **Other agents** - Any agent pointed at the site can read the home page and every post as markdown
 
 ### Markdown generation utilities
 
@@ -308,28 +308,15 @@ export const GET: APIRoute = async ({ params }) => {
 };
 ```
 
-### ViewAsMarkdown component
+### How agents find it
 
-The "View as Markdown" buttons are implemented as a simple React component that links to these API routes:
+There is no button for it, since the people reading the page don't need one. Agents find the markdown in three ways:
 
-```tsx
-export default function ViewAsMarkdown({ href, label = 'View as Markdown' }: ViewAsMarkdownProps) {
-  return (
-    <a
-      href={href}
-      className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated hover:bg-surface border border-surface rounded-lg text-sm text-heading transition-colors"
-      aria-label={label}
-    >
-      {/* SVG icon */}
-      {label}
-    </a>
-  );
-}
-```
+- A request with `Accept: text/markdown` gets the markdown at the page's own address.
+- Each page names its markdown version in a `<link rel="alternate" type="text/markdown">`.
+- [`llms.txt`](/llms.txt) lists every post.
 
-This component is used in the Biography section and on blog post pages, where it links to the markdown version of the page.
-
-The same functions therefore generate the AI context and the user-facing markdown. That keeps the format consistent, puts changes in one place, and lets users inspect the content available to the AI.
+The same functions therefore generate the chat's context and the markdown for other agents. That keeps the format consistent and puts changes in one place.
 
 ## 3. Resume PDF sync
 

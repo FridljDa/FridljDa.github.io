@@ -1,6 +1,7 @@
 ---
 title: "The Missing Test Suite: Where the Bottleneck Goes When Code Is Cheap"
 pubDate: 2026-04-20T00:00:00.000Z
+featured: 1
 updatedDate: 2026-10-14T00:00:00.000Z
 tags:
   - AI
@@ -8,7 +9,6 @@ tags:
   - Evaluation
 description: "Once coding agents make code cheap, business automation's bottleneck moves to the experts: with no test suite for a business process, only they can tell whether the output is right."
 image: /images/blog/the-missing-test-suite/featured.png
-confluence: true
 ---
 
 import SystemMap from '../../components/SystemMap.astro';
@@ -165,7 +165,7 @@ Step 2 was me, steering the coding agent with an implementation plan for each pi
 
 Handing step 2 to the coding agent on the raw feedback produced worse results than doing it myself; skill files and targeted guidelines I wrote narrowed the gap without closing it. More specific skills, or a subagent dedicated to the translation, might close the rest.
 
-The more interesting version changes who writes the skills. An agent with persistent memory — something like [Hermes](https://hermes-agent.nousresearch.com/), which keeps what worked as skills — could rewrite them from each new batch of grades, and the system would keep improving without me in step 2. A skill is only a prompt, not a guarantee.
+The more interesting version changes who writes the skills. An agent with persistent memory — something like [Hermes](https://hermes-agent.nousresearch.com/), which keeps what worked as skills, or [Harness²](https://github.com/google-research/harness2), which refines its own prompts and skills on each task and keeps the lessons for the next — could rewrite them from each new batch of grades, and the system would keep improving without me in step 2. A skill is only a prompt, not a guarantee.
 
 <SystemMap preset="could-be" />
 

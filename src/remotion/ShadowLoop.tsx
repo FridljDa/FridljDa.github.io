@@ -38,6 +38,7 @@ import {
   edgePoint,
   edgePath,
   Person,
+  Me,
   Experts,
   ReviewTool,
   Agent,
@@ -392,6 +393,12 @@ ITEMS.push({
 
 const lastGrade = Math.max(...VISITS.map((v) => v.gradeAt));
 export const SHADOW_LOOP_FRAMES = lastGrade + 30 + HOLD;
+/**
+ * When its parts begin, for a video that captions them (TestSuiteVideo.tsx):
+ * I take the pile of comments, the night, the sparks leave the coding agent,
+ * the DAG has grown, day 2.
+ */
+export const SHADOW_LOOP_BEATS = { take: TAKE, night: NIGHT, spark: SPARK_AT, grown: Math.max(...GROW_AT) + GROW, day2: DAY_2_AT };
 
 /** Frame a grown node or edge appears; base parts are there from the start. */
 const grownAt = (key: string) => {
@@ -642,7 +649,7 @@ export const ShadowLoop = ({ layout = 'wide' }: { layout?: LayoutName }) => {
           </text>
         )}
         <ReviewTool x={STORE.x} y={STORE.y} />
-        <Person x={ME.x} y={ME.y} scale={1.4} fill={color('text')} />
+        <Me x={ME.x} y={ME.y} scale={1.4} />
         <Label x={ME.x} y={ME.y + 52} size={L.labelSize}>
           Me
         </Label>

@@ -1,0 +1,279 @@
+---
+minutes: 20
+---
+
+import Slide from '../../../components/presentation/Slide.astro';
+import Notes from '../../../components/presentation/Notes.astro';
+import SystemMap from '../../../components/SystemMap.astro';
+import Step from '../../../components/presentation/Step.astro';
+import SlideFigure from '../../../components/TestSuiteSlideFigure.astro';
+import Stage from '../../../components/TestSuiteStage.astro';
+import Bottleneck from '../../../components/BottleneckStage.astro';
+import Collage from '../../../components/TestSuiteCollage.astro';
+import WhyAgent from '../../../components/TestSuiteWhyAgent.astro';
+import { Timeline } from '../../../components/TestSuiteSlideFigures';
+
+{/* The second slide names TNG on the owner's request: the talk was given
+    there, and many people there are building dark factories. */}
+
+<Slide layout="title">
+<div>
+<h1>The Missing Test Suite</h1>
+
+Where the bottleneck goes when code is cheap
+
+Daniel Fridljand · [danielfridljand.de](https://danielfridljand.de/post/the-missing-test-suite)
+
+TNG Technology Consulting<br />18 December 2026
+</div>
+
+![](/images/blog/the-missing-test-suite/featured.png)
+
+<Notes>
+- ~20 min, then discussion.
+- Real project, early 2026: LLM first-level support, discovery to shadow.
+- Topic: the part that ran like a factory.
+</Notes>
+</Slide>
+
+<Slide title="Many of us at TNG are building dark factories">
+<SlideFigure name="dark-factory" />
+
+<p class="caption">The term: [Dan Shapiro's five levels of AI coding](https://simonwillison.net/2026/Jan/28/the-five-levels/)</p>
+
+<Notes>
+- Shapiro level 5: spec in, tested software out.
+- Mine: expert comment in, tested fix by morning.
+- Plan: result, steps, why it worked here.
+</Notes>
+</Slide>
+
+{/* No title: the slide opens on the project, the posts take over where
+    the line was, and the last click puts today's answer over them. */}
+<Slide>
+<p class="intro fragment fade-out" data-fragment-index="0">Early 2026, I built this project as a workflow.</p>
+<Collage build />
+<Timeline />
+<p class="intro outro fragment" data-fragment-index="3">Today I'd build it as an agent.</p>
+
+<Notes>
+- Built a workflow: templates, guaranteed security check. Take it as given.
+- Each click: a post. The posts kept coming until now.
+- Today: an agent. Cognition, Anthropic, Freehand.
+- Last click: the box slides to now and becomes an agent; the posts dim.
+- Grading and overnight fixes hold either way.
+</Notes>
+</Slide>
+
+<Slide title="The result: a draft for every ticket, a fix by morning">
+<SystemMap preset="loop" customerFirst walk />
+
+<Notes>
+- The finished system: follow one message.
+- A customer writes in.
+</Notes>
+
+<Step>
+- The support agent drafts a reply.
+</Step>
+
+<Step>
+- The draft lands in the review tool. Nothing is sent.
+</Step>
+
+<Step>
+- The experts grade it there.
+</Step>
+
+<Step>
+- I read the grade and comment how to fix it.
+</Step>
+
+<Step>
+- Nightly, the coding agent pulls my comment from the review tool.
+- That step is the factory: nobody writes or reads that code.
+</Step>
+</Slide>
+
+{/* One ticket through the loop, a step per click (TestSuiteStage.tsx holds
+    each step's title and caption). The slide's Notes are for step 0, each
+    Step's for the step it brings in. */}
+
+<Slide layout="stage">
+<Stage mode="loop" />
+
+<Notes>
+- Bank, Alex, account: invented. Project: real.
+- Commonest request; follow this one ticket.
+</Notes>
+
+<Step>
+- The message lands in the review tool.
+</Step>
+
+<Step>
+- The support agent drafts a reply next to it. Shadow: never sent to the customer.
+- Ask the room: what's wrong with it? (We have the account number.)
+</Step>
+
+<Step>
+- Experts answer these tickets anyway. Approve or reject: seconds.
+</Step>
+
+<Step>
+- Then the kind of problem: here, wrong process.
+</Step>
+
+<Step>
+- Rules can't be written up front; a draft's error is seen at once.
+- Grading = test verdict + how rules get written down.
+</Step>
+
+<Step>
+- Where the fix goes, what it does. The work order.
+- I tried skipping myself, expert comment straight to the coding agent. Results weren't good enough then. More work on skills, or today's models, might change that.
+- Questions in the tool: one dev, ten experts.
+</Step>
+
+<Step>
+- Nightly run: every specified fix at once.
+- The tree so far. Every parent has an Other, so gaps show.
+</Step>
+
+<Step>
+- New branch: Account locked.
+- Small, separate pieces: most fixes touch one place.
+</Step>
+</Slide>
+
+<Slide layout="stage">
+<Stage mode="rounds" />
+
+<Notes>
+- Same tree; Alex's fix is in.
+- Each click: new message → Other → rejected → new branch by morning.
+</Notes>
+
+<Step>
+- Password reset: new leaf.
+</Step>
+
+<Step>
+- Card case: Account locked gets a second parent.
+- Nobody designed this tree. It grows while experts grade.
+</Step>
+
+<Step>
+- Two requests, one branch: half an answer. An agent would answer both.
+</Step>
+</Slide>
+
+<Slide title="Step 7: evals and CI check it">
+<SystemMap preset="check" customerFirst />
+
+<Notes>
+- Agent adds Alex's case as an eval; CI reruns all.
+- The verdict became a test.
+- Then I resubmit the ticket; it leaves the loop only when an expert approves.
+</Notes>
+</Slide>
+
+<Slide title="Two guards against drift">
+<SlideFigure name="guards" />
+
+<Notes>
+- Nobody reads the code. So what keeps it from drifting?
+- Evals: every rejection adds a case; CI reruns them all, so old fixes stay fixed. Traces in [Langfuse](https://langfuse.com/).
+- Me: I still look in on the results and readjust where they drift.
+</Notes>
+</Slide>
+
+<Slide layout="statement">
+It worked here.<br />Would it work in your project?
+
+<Notes>
+- Most projects: this setup doesn't fit. Why here?
+</Notes>
+</Slide>
+
+<Slide title="Why this loop fit here" build>
+<SlideFigure name="conditions" />
+
+<Notes>
+- Top: why a tight loop. Bottom: why it could run.
+- Judging easy, writing down hard.
+- Blast radius: one discarded draft.
+- Local fixes: one new branch.
+- Verdict: experts read every ticket anyway; leadership backed it.
+- Flip any one and I'd build it differently.
+</Notes>
+</Slide>
+
+<Slide title="Next time: start with an agent">
+<WhyAgent />
+
+<Notes>
+- Done again: start with an agent. Which of these still hold?
+</Notes>
+
+<Step>
+- Blast radius holds: in shadow nothing is sent, so a workflow's control mattered less.
+</Step>
+
+<Step>
+- Local fixes become memory: each fix fit in two sentences, so a memory holds it, not code.
+</Step>
+
+<Step>
+- The daily verdict holds.
+</Step>
+
+<Step>
+- And its volume: many verdicts a day, a PR for each is too much.
+</Step>
+
+<Step>
+- New: a tree takes one branch. Once in it, a message is stuck there. Example: two requests, half an answer.
+</Step>
+
+<Step>
+- Anthropic says the same: fold subagents into the main loop. Grades still check.
+- More: [Workflow or Agent](https://danielfridljand.de/post/workflow-vs-agent).
+</Step>
+</Slide>
+
+<Slide title="The bottleneck moves">
+<Bottleneck />
+
+<Notes>
+- Theory of Constraints: the bottleneck moves.
+- No agents: I specify and code; coding is the slow part.
+</Notes>
+
+<Step>
+- A coding agent splits off and writes the code; fixes still pile up.
+</Step>
+
+<Step>
+- Fixes by morning: now it's the experts' knowledge.
+- Reviewer time is an input to the estimate.
+- Shadow sooner: waiting cost weeks of grades.
+</Step>
+</Slide>
+
+<Slide layout="statement">
+Every system has a bottleneck. Lift it, and the next one sets the pace.
+
+<div class="closing">
+  <img class="qr" src="/images/qr/the-missing-test-suite.svg" alt="QR code linking to danielfridljand.de/post/the-missing-test-suite" />
+  <p class="small">The post: <a href="https://danielfridljand.de/post/the-missing-test-suite">danielfridljand.de/post/the-missing-test-suite</a><br />After <a href="https://en.wikipedia.org/wiki/Theory_of_constraints">Goldratt’s Theory of Constraints</a></p>
+</div>
+
+<Notes>
+- Thank you; discussion.
+- Lift the code, it moves to the experts.
+- Again: review screen and shadow first; rules from grades.
+- Ask: where's your bottleneck? Who are your experts?
+- Q&A: engagement; approval rate ([≠ savings](https://danielfridljand.de/post/approval-rate-is-not-savings)); personal data; why not Langfuse queues.
+</Notes>
+</Slide>

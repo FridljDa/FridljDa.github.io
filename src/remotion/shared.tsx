@@ -92,21 +92,59 @@ export const Person = ({ fill, ...place }: IconProps & { fill: string }) => (
   </Place>
 );
 
-/** A subject-matter expert: a person with a check badge. */
-export const Expert = (place: IconProps) => (
+/** The owner, wherever a figure shows "me": the person in a navy polo, white collar and two buttons. */
+export const Me = (place: IconProps) => (
+  <Place {...place}>
+    <circle cx={0} cy={-8} r={8} fill={color('text')} />
+    <path d="M-14,16 C-14,4 -7,1 0,1 C7,1 14,4 14,16 Z" fill={POLO} />
+    <path d="M-1,1.6 L-7.5,1.2 L-9,6.5 L-3.5,5 Z" fill="#fff" />
+    <path d="M1,1.6 L7.5,1.2 L9,6.5 L3.5,5 Z" fill="#fff" />
+    <rect x={-1.6} y={2} width={3.2} height={8.5} rx={1} fill="#172554" />
+    <circle cx={0} cy={5.2} r={0.9} fill="#fff" />
+    <circle cx={0} cy={8.2} r={0.9} fill="#fff" />
+  </Place>
+);
+
+const POLO = '#1e40af';
+
+/** A support agent's headset over a Person's head: band, ear cups and microphone, outlined to stand off the silhouette. */
+const Headset = () => {
+  const ink = color('muted');
+  const gap = color('surface');
+  const boom = 'M-10.5,-3 C-10.5,1 -7,2.5 -3,1.5';
+  return (
+    <g>
+      <path d="M-10.5,-8 A10.5,10.5 0 0 1 10.5,-8" fill="none" stroke={gap} strokeWidth={4.5} />
+      <path d="M-10.5,-8 A10.5,10.5 0 0 1 10.5,-8" fill="none" stroke={ink} strokeWidth={2.4} />
+      <rect x={-13.5} y={-11} width={6} height={8} rx={2.5} fill={ink} stroke={gap} strokeWidth={1.4} />
+      <rect x={7.5} y={-11} width={6} height={8} rx={2.5} fill={ink} stroke={gap} strokeWidth={1.4} />
+      <path d={boom} fill="none" stroke={gap} strokeWidth={3.6} strokeLinecap="round" />
+      <path d={boom} fill="none" stroke={ink} strokeWidth={1.8} strokeLinecap="round" />
+      <circle cx={-2.5} cy={1.4} r={2} fill={ink} stroke={gap} strokeWidth={1} />
+    </g>
+  );
+};
+
+/**
+ * A subject-matter expert: a person with a check badge. `headset` where the
+ * experts are support staff (The Missing Test Suite, Workflow or Agent), not
+ * where they are, say, a quoting engineer.
+ */
+export const Expert = ({ headset = false, ...place }: IconProps & { headset?: boolean }) => (
   <Place {...place}>
     <Person x={0} y={0} fill={color('text')} />
+    {headset && <Headset />}
     <circle cx={13} cy={-12} r={8} fill={color('ok')} stroke={color('surface')} strokeWidth={2} />
     <path d="M9.5,-12 l2.5,2.5 l4.5,-5" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </Place>
 );
 
-/** A team of subject-matter experts: one expert in front of two colleagues. */
+/** A team of subject-matter experts, support staff: one expert in a headset in front of two colleagues. */
 export const Experts = (place: IconProps) => (
   <Place {...place}>
     <Person x={-16} y={-7} scale={0.8} fill={color('text')} />
     <Person x={16} y={-7} scale={0.8} fill={color('text')} />
-    <Expert x={0} y={5} />
+    <Expert x={0} y={5} headset />
   </Place>
 );
 
@@ -150,10 +188,10 @@ export const Agent = ({ typing = 0, ...place }: IconProps & { typing?: number })
   );
 };
 
-/** A developer at a laptop, the coding step before agents. */
+/** A developer at a laptop, the coding step before agents: me, in my polo. */
 export const Developer = (place: IconProps) => (
   <Place {...place}>
-    <Person x={0} y={-8} scale={0.85} fill={color('text')} />
+    <Me x={0} y={-8} scale={0.85} />
     <rect x={-14} y={-1} width={28} height={17} rx={2} fill={color('node-bg')} stroke={color('text')} strokeWidth={2.5} />
     <line x1={-20} x2={20} y1={17} y2={17} stroke={color('text')} strokeWidth={3} strokeLinecap="round" />
   </Place>

@@ -1,0 +1,127 @@
+---
+/**
+ * A sequence figure of api-keys-oauth-jwt (AuthFigure) or of mcp-server-authorization
+ * (McpAuthFigure, with figures="mcp") with the text that
+ * walks through its numbered steps. On wide screens the block reaches into the
+ * empty spacer left of the content column (w-64 plus gap-8 in post/[slug].astro),
+ * and the figure stays pinned on the left while the steps scroll past on the
+ * right, so the arrow a step refers to stays in view. Narrower, the figure
+ * comes first and the text below it, as for any
+ * other figure. Plain CSS (sticky in a grid, a container query).
+ *
+ * While the figure is pinned, a small script highlights the step the reader is
+ * at and greys out the rest. A paragraph naming steps in brackets, "(1)" or
+ * "(7, 8)", starts that step; what follows it, code blocks and lists, belongs
+ * to it until the next such paragraph. The figure's rows carry their step as
+ * data-step (AuthFigures.tsx). Without JavaScript the figure stays as it is.
+ */
+import AuthFigure from './AuthFigure.astro';
+import McpAuthFigure from './McpAuthFigure.astro';
+import type { FigureName } from './AuthFigures';
+import type { FigureName as McpFigureName } from './McpAuthFigures';
+
+/** Which post's figures `name` comes from: AuthFigures.tsx (default) or McpAuthFigures.tsx. */
+type Props =
+  | { figures?: 'auth'; name: FigureName; caption: string }
+  | { figures: 'mcp'; name: McpFigureName; caption: string };
+
+const { figures = 'auth', name, caption } = Astro.props;
+const Figure = figures === 'mcp' ? McpAuthFigure : AuthFigure;
+---
+
+<div class="auth-steps">
+  <div class="split">
+    <div class="pinned">
+      <Figure name={name as never} />
+      <p class="caption"><em>{caption}</em></p>
+    </div>
+    <div class="steps">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .auth-steps {
+    container-type: inline-size;
+  }
+  @media (min-width: 1280px) {
+    .auth-steps {
+      margin-left: -18rem;
+    }
+  }
+  @container (min-width: 900px) {
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    .pinned {
+      position: sticky;
+      top: 5rem;
+    }
+    .pinned :global(.auth-figure),
+    .pinned :global(.mcp-auth-figure) {
+      margin-top: 0;
+    }
+    .steps > :global(:first-child) {
+      margin-top: 0;
+    }
+    /* Like Dim in map-parts.tsx. */
+    .pinned :global([data-step]) {
+      transition: opacity 0.2s, filter 0.2s;
+    }
+    .pinned :global([data-step].off) {
+      opacity: 0.22;
+      filter: grayscale(1);
+    }
+  }
+</style>
+
+<script>
+  /** A step number in brackets, "(3)", or several, "(7, 8)". */
+  const MARK = /\((\d+(?:,\s*\d+)*)\)/g;
+  /** How far down the viewport the reader is taken to be reading. */
+  const LINE = 0.4;
+
+  for (const root of document.querySelectorAll<HTMLElement>('.auth-steps')) {
+    const pinned = root.querySelector<HTMLElement>('.pinned')!;
+    const rows = [...root.querySelectorAll<SVGElement>('.pinned [data-step]')];
+    const chunks: { start: Element; steps: Set<string> }[] = [];
+    for (const el of root.querySelectorAll('.steps > *')) {
+      const marks = el.tagName === 'P' ? [...(el.textContent ?? '').matchAll(MARK)] : [];
+      if (marks.length) {
+        chunks.push({ start: el, steps: new Set(marks.flatMap((m) => m[1].split(/,\s*/))) });
+      }
+    }
+
+    let active: Set<string> | null = null;
+    const show = (steps: Set<string> | null) => {
+      if (steps === active) return;
+      active = steps;
+      for (const row of rows) row.classList.toggle('off', !!steps && !steps.has(row.dataset.step ?? ''));
+    };
+    const update = () => {
+      if (getComputedStyle(pinned).position !== 'sticky') return show(null);
+      const line = window.innerHeight * LINE;
+      const box = root.getBoundingClientRect();
+      if (box.top > line || box.bottom < line) return show(null);
+      const current = chunks.filter((c) => c.start.getBoundingClientRect().top <= line).at(-1);
+      show(current?.steps ?? null);
+    };
+
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+</script>

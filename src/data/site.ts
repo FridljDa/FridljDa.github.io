@@ -1,26 +1,42 @@
+import { currentPosition } from './experience';
+
 export const SITE = {
   title: 'Daniel Fridljand',
   description: 'AI engineer building production systems, with a research background in computational oncology, environmental epidemiology, and statistical genomics',
   url: 'https://danielfridljand.de',
-  github: {
-    owner: 'FridljDa',
-    repo: 'FridljDa.github.io',
-    branch: 'master',
-  },
+  // Visit counting: https://danielfridljand.goatcounter.com
+  goatcounterCode: 'danielfridljand',
 } as const;
 
 export const BIOGRAPHY = {
   name: 'Daniel Fridljand',
-  role: 'AI Engineer',
-  organization: {
-    name: 'TNG Technology Consulting',
-    url: 'https://www.tngtech.com/en/',
+  // Read on each request, so a new job takes over on its first day: see experience.ts.
+  get role(): string {
+    const position = currentPosition();
+    return position.role ?? position.title;
   },
-  bio: 'I build AI systems that make it to production, including an LLM-based customer-support automation I took from discovery to live rollout as sole AI engineer. A mathematics background and a co-first-author Nature Medicine paper shape how I build: measuring whether a system works gets the same rigor as building it.',
+  get organization(): { name: string; url: string } {
+    const { company, companyUrl } = currentPosition();
+    return { name: company, url: companyUrl };
+  },
+  get bio(): string {
+    return currentPosition().bio ?? SITE.description;
+  },
   interests: [
     'Applied AI',
     'Machine Learning',
     'Software Development',
+  ],
+  // The résumé (CV_management) lists the same skills; keep the two in step.
+  skills: [
+    {
+      label: 'Stack',
+      details: 'Python (scikit-learn, PydanticAI), Rust, TypeScript/React, Java, SQL, R, C++',
+    },
+    {
+      label: 'Systems and delivery',
+      details: 'Temporal, Langfuse, Kubernetes, Jenkins, Grafana/Prometheus',
+    },
   ],
   education: [
     {

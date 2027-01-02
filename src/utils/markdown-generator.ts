@@ -1,9 +1,9 @@
-import { BIOGRAPHY } from '../data/site';
-import { EXPERIENCE } from '../data/experience';
+import { BIOGRAPHY, SITE } from '../data/site';
+import { experienceAt } from '../data/experience';
 import { PUBLICATIONS } from '../data/publications';
 import type { CollectionEntry } from 'astro:content';
 import { readBlogPostFile, extractMarkdownContent } from './content-reader';
-import { logger } from './logger';
+import { absoluteUrl, mdxToMarkdown } from './mdx-to-markdown';
 
 export function biographyToMarkdown(): string {
   const interestsSection =
@@ -18,6 +18,10 @@ export function biographyToMarkdown(): string {
           .join('\n')}\n\n`
       : '';
 
+  const skillsSection = `## Skills\n\n${BIOGRAPHY.skills
+    .map((s) => `- **${s.label}:** ${s.details}`)
+    .join('\n')}\n\n`;
+
   const socialSection =
     BIOGRAPHY.social.length > 0
       ? `## Social Links\n\n${BIOGRAPHY.social
@@ -31,11 +35,11 @@ export function biographyToMarkdown(): string {
 
 ${BIOGRAPHY.bio}
 
-${interestsSection}${educationSection}${socialSection}`;
+${interestsSection}${skillsSection}${educationSection}${socialSection}`;
 }
 
 export function experienceToMarkdown(): string {
-  const experiences = EXPERIENCE.map((exp) => {
+  const experiences = experienceAt().map((exp) => {
     const startDate = new Date(exp.dateStart).toLocaleDateString('en-US', {
       month: 'short',
       year: 'numeric',
@@ -51,12 +55,12 @@ export function experienceToMarkdown(): string {
 
 **${exp.company}** | ${exp.location} | ${startDate} — ${endDate}
 
-${exp.description}`;
+${mdxToMarkdown(exp.description)}`;
   });
 
   return `# Experience
 
-${experiences.join('\n\n')}`;
+${experiences.join('\n')}`;
 }
 
 export function publicationsToMarkdown(): string {
@@ -113,17 +117,30 @@ export function blogPostToMarkdownSummary(
 
 ${description}**Published:** ${publishedDate}
 
-${tags}**Link:** [View post](/post/${post.id})`;
+${tags}**Link:** [${post.data.title}](${postMarkdownUrl(post.id)})`;
+}
+
+const byNewest = (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) =>
+  b.data.pubDate.getTime() - a.data.pubDate.getTime();
+
+const postMarkdownUrl = (id: string) => absoluteUrl(`/post/${id}.md`);
+
+/** Biography, experience and publications: the full record, for index.md and the chat. */
+export function profileToMarkdown(): string {
+  return `${biographyToMarkdown()}
+---
+
+${experienceToMarkdown()}
+---
+
+${publicationsToMarkdown()}`;
 }
 
 export function generateHomePageMarkdown(
   blogPosts: CollectionEntry<'blog'>[]
 ): string {
-  const sortedPosts = [...blogPosts].sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-  );
-
-  const blogPostsSection = sortedPosts
+  const blogPostsSection = [...blogPosts]
+    .sort(byNewest)
     .map((post) => blogPostToMarkdownSummary(post))
     .join('\n\n');
 
@@ -133,13 +150,7 @@ This page contains my professional biography, experience, and blog posts.
 
 ---
 
-${biographyToMarkdown()}
----
-
-${experienceToMarkdown()}
----
-
-${publicationsToMarkdown()}
+${profileToMarkdown()}
 ---
 
 # Blog Posts
@@ -147,48 +158,63 @@ ${publicationsToMarkdown()}
 ${blogPostsSection}`;
 }
 
+/** llms.txt (https://llmstxt.org): where agents find what, every post included. */
+export function generateLlmsTxt(blogPosts: CollectionEntry<'blog'>[]): string {
+  const posts = [...blogPosts].sort(byNewest).map((post) => {
+    const summary = post.data.description ? `: ${post.data.description}` : '';
+    return `- [${post.data.title}](${postMarkdownUrl(post.id)})${summary}`;
+  });
+
+  return `# ${BIOGRAPHY.name}
+
+> ${BIOGRAPHY.role} at ${BIOGRAPHY.organization.name}. ${SITE.description}.
+
+Every page below is Markdown. For a post's web page, with its figures drawn, drop the \`.md\`.
+
+## Profile
+
+- [Full profile](${absoluteUrl('/index.md')}): biography, skills, education, every position in detail, and publications. This is the complete record; the résumé PDF is a selection from it.
+- [Résumé (PDF)](${absoluteUrl(BIOGRAPHY.resumeUrl)}): one page, for printing
+- [Sitemap](${absoluteUrl('/sitemap.xml')})
+
+## Blog posts
+
+${posts.join('\n')}
+
+## License and usage
+
+- Unless otherwise noted, content is copyright ${BIOGRAPHY.name}.
+- Quote with attribution and link to the canonical URL.
+`;
+}
+
+// The posts' files only change with a deploy, and the chat asks for all of them
+// on every message.
+const converted = new Map<string, string>();
+
+async function postBody(id: string): Promise<string> {
+  const cached = import.meta.env.PROD ? converted.get(id) : undefined;
+  if (cached !== undefined) return cached;
+  const body = mdxToMarkdown(extractMarkdownContent(await readBlogPostFile(id)));
+  converted.set(id, body);
+  return body;
+}
+
 export async function getBlogPostRawMarkdown(
   post: CollectionEntry<'blog'>
 ): Promise<string> {
-  const frontmatterParts: string[] = [
-    `title: "${post.data.title}"`,
-    `pubDate: ${post.data.pubDate.toISOString()}`,
-  ];
+  const { title, description, pubDate, updatedDate, tags, image } = post.data;
+  // A JSON string is a valid YAML string, whatever quotes or colons it holds.
+  const frontmatter = [
+    `title: ${JSON.stringify(title)}`,
+    description && `description: ${JSON.stringify(description)}`,
+    `canonical: ${absoluteUrl(`/post/${post.id}`)}`,
+    `author: ${BIOGRAPHY.name}`,
+    `pubDate: ${pubDate.toISOString()}`,
+    updatedDate && `updatedDate: ${updatedDate.toISOString()}`,
+    tags.length > 0 && `tags:\n${tags.map((tag: string) => `  - ${JSON.stringify(tag)}`).join('\n')}`,
+    image && `image: ${absoluteUrl(image)}`,
+  ].filter(Boolean);
 
-  if (post.data.updatedDate) {
-    frontmatterParts.push(
-      `updatedDate: ${post.data.updatedDate.toISOString()}`
-    );
-  }
-
-  if (post.data.tags && post.data.tags.length > 0) {
-    frontmatterParts.push(
-      `tags:\n${post.data.tags.map((tag: string) => `  - ${tag}`).join('\n')}`
-    );
-  }
-
-  if (post.data.math) {
-    frontmatterParts.push(`math: ${post.data.math}`);
-  }
-
-  if (post.data.image) {
-    frontmatterParts.push(`image: ${post.data.image}`);
-  }
-
-  const frontmatter = `---\n${frontmatterParts.join('\n')}\n---\n\n`;
-
-  try {
-    const fileContent = await readBlogPostFile(post.id);
-    const content = extractMarkdownContent(fileContent);
-    return frontmatter + content;
-  } catch (error) {
-    logger.error('Error reading blog post file:', error);
-    const description = post.data.description
-      ? `${post.data.description}\n\n`
-      : '';
-    return `${frontmatter}# ${post.data.title}
-
-${description}*Full content not available. Please view the rendered version.*`;
-  }
+  return `---\n${frontmatter.join('\n')}\n---\n\n${await postBody(post.id)}`;
 }
-
