@@ -41,7 +41,7 @@ export const EXPERIENCE: ExperienceItem[] = [
 * **Retail Cashier-Fraud Detection (Jul – Aug 2026)**: Scaled unsupervised point-of-sale anomaly scoring from a 7-store sample to a retail client's full estate by moving aggregation into SQL Server (~29.8M receipts to ~203K cashier-day rows), ranking cashiers comparably to the incumbent rule system without per-customer rule configuration.
 * **Sandboxed Agent Platform (from Jun 2026)**: One of three developers on a self-hosted platform (Tauri/React, Rust) that lets non-technical colleagues run agentic workflows on sensitive local files. It cleared a 15-person adversarial red team, unlocking expansion from a 10-user pilot to a full department.
 * **Document Validation and Email-to-Order Parsing (Apr – Jun 2026)**: Co-developed an LLM offer-review service on Kubernetes that inserts review comments directly into uploaded .docx offers, and designed an email-to-order pipeline (FastAPI, Streamlit review) with multimodal attachment handling.
-* **Customer Support Automation (Dec 2025 – Apr 2026, live in production)**: Sole AI engineer from discovery to live rollout at a SaaS company ([architecture](/post/first-level-support-automation)). Fixed code paths cover the >80% of tickets with a known intent and an agent takes the long tail, on [Temporal workflows that pause for staff sign-off](/post/temporal-human-in-the-loop), so nothing reaches a customer without approval: 811 tickets in its first three months at 86.6% reviewer approval, with daily volume up ~5x after an internal CEO showcase. Migrated the persistence layer under live load, bringing reviewer requests back under 2 minutes.`,
+* **Customer Support Automation (Dec 2025 – Apr 2026, live in production)**: Sole AI engineer from discovery to live rollout at a SaaS company ([architecture](/post/first-level-support-automation)). Fixed code paths cover the >80% of tickets with a known intent and an agent takes the long tail, on [Temporal workflows that pause for staff sign-off](/post/temporal-human-in-the-loop), so nothing reaches a customer without approval: 811 tickets in its first three months at 86.6% [reviewer approval](/post/approval-rate-is-not-savings), with daily volume up ~5x after an internal CEO showcase. Migrated the persistence layer under live load, bringing reviewer requests back under 2 minutes.`,
   },
   {
     title: 'Platform Engineer - Software Consultant',
@@ -67,8 +67,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Basel, Switzerland',
     dateStart: '2024-02-01',
     dateEnd: '2024-09-30',
-    short: `* Extended a Bayesian model of mutational signatures [with the tumor's phylogenetic tree](/post/mapping-mutational-signatures-to-trees), and showed that signatures from bulk sequencing don't transfer to sparse single-cell data without informative priors.`,
-    description: `* [Extended a Bayesian non-parametric model (Hierarchical Dirichlet Process) with phylogenetic tree structure](/post/mapping-mutational-signatures-to-trees) in R, so each subclone's signature distribution is drawn from its parent's.
+    short: `* Extended a [Bayesian model of mutational signatures](/post/mutational-signature-with-hierarchical-dirichlet-process) [with the tumor's phylogenetic tree](/post/mapping-mutational-signatures-to-trees), and showed that signatures from bulk sequencing don't transfer to sparse single-cell data without informative priors.`,
+    description: `* Extended a Bayesian non-parametric model ([Hierarchical Dirichlet Process](/post/mutational-signature-with-hierarchical-dirichlet-process)) [with phylogenetic tree structure](/post/mapping-mutational-signatures-to-trees) in R, so each subclone's signature distribution is drawn from its parent's.
 * Applied it to whole-exome data from 187 cells across 10 melanoma tumors in the Tumor Profiler Study, identifying eight latent mutational signatures.
 * Showed that reference signatures derived from bulk sequencing do not transfer to sparse single-cell data without informative priors.`,
   },
@@ -80,9 +80,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Palo Alto, USA',
     dateStart: '2023-07-01',
     dateEnd: '2023-12-31',
-    short: `* Co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution.
+    short: `* Co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution.
 * Built the [open-source pipeline](https://github.com/FridljDa/pm25_inequality) behind it, which joins 63M+ death records with pollution and census data.`,
-    description: `* Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution. Wrote the initial manuscript and led the revise-and-resubmit.
+    description: `* Led the statistical analysis as co-first author, with [Pascal Geldsetzer](https://profiles.stanford.edu/pascal-geldsetzer), of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024): over half the Black–White age-adjusted mortality gap in the US is attributable to air pollution. Wrote the initial manuscript and led the revise-and-resubmit.
 * Engineered a [reproducible pipeline](https://github.com/FridljDa/pm25_inequality) harmonizing 63M+ death records with satellite pollution estimates and census demographics across 3,000+ US counties and 27 years (1990–2016).
 * Built and open-sourced an R Shiny application that lets readers explore the published estimates without writing code.`,
   },
@@ -94,9 +94,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'New Haven, USA',
     dateStart: '2022-08-01',
     dateEnd: '2023-05-31',
-    description: `* Selected as one of two university-wide representatives from Heidelberg for the year-long exchange; DAAD stipend.
+    description: `* Selected as one of two university-wide representatives from Heidelberg for the year-long exchange, with a [DAAD](https://www.daad.de/en/) stipend.
 * Grade: Honors (full marks).
-* Coursework: Deep Learning, Geometric & Topological Methods in Machine Learning (Prof. Smita Krishnaswamy), Differentiable Manifolds, Statistical Methods in Human Genetics.`,
+* Coursework: Deep Learning ([project on detecting diabetic retinopathy](/post/diabetic-retinopathy-detection)), Geometric & Topological Methods in Machine Learning (both with [Prof. Smita Krishnaswamy](https://medicine.yale.edu/profile/smita-krishnaswamy/)), Differentiable Manifolds, Statistical Methods in Human Genetics.`,
   },
   {
     title: 'Research Data Analyst - Statistical Genomics (Master\'s Thesis)',
@@ -106,10 +106,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     location: 'Heidelberg, Germany',
     dateStart: '2021-10-01',
     dateEnd: '2022-05-31',
-    short: `* Implemented and evaluated [IHW-Forest](/post/ihw-forest-master-thesis), Nikolaos Ignatiadis's extension of hypothesis weighting from one covariate to many: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.`,
-    description: `* Implemented and evaluated [**IHW-Forest**](/post/ihw-forest-master-thesis), Nikolaos Ignatiadis's extension of hypothesis weighting from one covariate to many using random forests: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.
+    short: `* In [Wolfgang Huber](https://www.huber.embl.de/group/people/wolfgang-huber.html)'s group, implemented and evaluated [IHW-Forest](/post/ihw-forest-master-thesis), [Nikolaos Ignatiadis](https://nignatiadis.github.io/)'s extension of hypothesis weighting from one covariate to many: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.`,
+    description: `* In [Wolfgang Huber](https://www.huber.embl.de/group/people/wolfgang-huber.html)'s group, implemented and evaluated [**IHW-Forest**](/post/ihw-forest-master-thesis), [Nikolaos Ignatiadis](https://nignatiadis.github.io/)'s extension of hypothesis weighting from one covariate to many using random forests: on ~16 billion genetic association tests it made more discoveries than the original method wherever both ran.
 * Wrote the core splitting and weighting logic in C++ via Rcpp.
-* Presented in seminars at Yale and UNC Chapel Hill and in a competitively selected talk at DAGStat 2022; peer-reviewed for Bioinformatics Advances and Cell Biology.`,
+* Presented in seminars at Yale and UNC Chapel Hill and in a competitively selected talk at [DAGStat 2022](https://www.dagstat2022.uni-hamburg.de/); peer-reviewed for Bioinformatics Advances and Cell Biology.`,
   },
   {
     title: 'M.Sc. in Mathematics',
@@ -121,7 +121,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateEnd: '2023-05-31',
     description: `* Grade: 1.0 (full marks).
 * Master's thesis: ['Better multiple Testing: Using multivariate co-data for hypothesis weighting'](/post/ihw-forest-master-thesis), conducted at EMBL.
-* Awards: Gerhard C. Starck Foundation Stipend, Baden-Württemberg Stipend.`,
+* Award: [Baden-Württemberg Stipend](https://www.bw-stipendium.de/en/).`,
   },
   {
     title: 'Exchange Student',
@@ -142,7 +142,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2017-10-01',
     dateEnd: '2020-09-30',
     description: `* Grade: 1.4 (top 10% of cohort).
-* Bachelor's thesis: ['Online estimation of the geometric median in a Hilbert space'](/post/geometric-median-bachelor-thesis).`,
+* Bachelor's thesis: ['Online estimation of the geometric median in a Hilbert space'](/post/geometric-median-bachelor-thesis), supervised by [Jan Johannes](https://www.janjohannes.de/).`,
   },
 ];
 
