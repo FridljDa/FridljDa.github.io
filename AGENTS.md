@@ -2,6 +2,22 @@
 
 This file holds rules that span the repo. Details live in an `AGENTS.md` in the directory they cover, as deep as fits; read the one nearest to the files you change, and put new details there rather than here. Don't put one under `src/pages/`: Astro turns every `.md` file there into a page.
 
+Instructions for coding agents go in these files, so any agent can use them:
+no rules file for a single tool (`.cursorrules`, `CLAUDE.md`), and a skill goes in
+`.agents/skills/`. Where a tool can't read the shared file, link to it rather
+than copying it.
+
+## Working on the site
+
+An Astro site rendered on request, with React components, Tailwind and MDX posts.
+Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
+
+- Start a branch from an up-to-date `origin/master`.
+- `npm run dev` serves http://localhost:4321. The chat needs `GEMINI_API_KEY`;
+  everything else works without it.
+- Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
+  The tests use the server on port 4321 and start the dev server if there is none.
+
 ## Pull requests: merge when CI passes
 
 The owner reviews the deployed site, not pull requests, and iterates from
