@@ -27,6 +27,7 @@ const detailedPersonSchema = generateDetailedPersonSchema();
   url={SITE.url}
 >
   {/* AI discoverability: JSON-LD structured data for CollectionPage */}
+  <link rel="alternate" type="text/markdown" href={`${SITE.url}/index.md`} />
   <script type="application/ld+json" set:html={JSON.stringify(collectionPageSchema)} />
   
   {/* AI discoverability: JSON-LD structured data for detailed Person information */}
@@ -65,7 +66,7 @@ const detailedPersonSchema = generateDetailedPersonSchema();
     </div>
   </section>
 
-  <Biography markdownHref="/index.md" />
+  <Biography />
 
   <FeaturedPosts posts={featured} />
 

@@ -2,7 +2,6 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { formatDateLong } from '../../utils/date';
-import ViewAsMarkdown from '../../components/ViewAsMarkdown';
 import { SITE, BIOGRAPHY } from '../../data/site';
 import { generateBlogPostingSchema } from '../../utils/schema';
 import TableOfContents from '../../components/TableOfContents';
@@ -74,17 +73,14 @@ const blogPostingSchema = generateBlogPostingSchema(post, postUrl, postImage);
       <div class="max-w-7xl mx-auto">
         {/* Header - full width */}
         <header class="mb-8 max-w-4xl mx-auto">
-          <div class="flex flex-wrap gap-2 mb-4 items-center justify-between">
-            <div class="flex flex-wrap gap-2">
-              {post.data.tags.map((tag) => (
-                <span
-                  class="px-3 py-1 bg-surface-elevated rounded-full text-sm text-body"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <ViewAsMarkdown client:load href={`/post/${slug}.md`} />
+          <div class="flex flex-wrap gap-2 mb-4">
+            {post.data.tags.map((tag) => (
+              <span
+                class="px-3 py-1 bg-surface-elevated rounded-full text-sm text-body"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
           <h1 class="text-4xl font-bold mb-4 text-heading">
             {post.data.title}
