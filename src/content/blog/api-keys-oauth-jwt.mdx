@@ -449,7 +449,7 @@ https://support.northstar.example.com/oauth/callback?code=Rk3vT8wQpZ1mYcLs
 
 </CodeMarks>
 
-The link really does point to our app, so it passes a glance at the address. A web page can do the same without a click, with the URL in an invisible `<img>`. Either way the advisor's browser opens our callback, with the advisor's session cookie (4).
+The link really does point to our app, so it passes a glance at the address. A web page the advisor visits can do the same without a click, by redirecting the browser to that link. Either way the advisor's browser opens our callback, with the advisor's session cookie (4).
 
 Without a state check, our app would trade the code and store tokens for the attacker's calendar under the advisor. Every call our app books, "Alex Carter, locked account" included, would land in the attacker's calendar.
 
