@@ -18,17 +18,16 @@
 Set these in the Render dashboard for your web service:
 
 - `GEMINI_API_KEY` - Your Google Gemini API key (required for chat functionality)
-  - Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
+  - Get your API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
   - This key is used server-side and should be kept secure
 
 - `SECRET_PASSWORD` - Secret password for the prompt injection hackathon challenge
-  - This is used in the blog post and should be kept secure
-  - REQUIRED: Must be set in both local development and production
-  - Tests use a fallback password (HackathonWinner2026!) when not set
+  - Visitors try to get it out of the chat, so choose one that is not in this public repo (not the one in `tests/fixtures/`)
+  - Without it the chat still works, but the challenge is off and the password checker returns an error
 
 #### Optional Environment Variables
 
-- `NODE_VERSION` - Node.js version (defaults to 20.11.0 as specified in render.yaml)
+- `NODE_VERSION` - Node.js version (defaults to the one in `.nvmrc`)
 - `PORT` - Port number (defaults to 10000, automatically set by Render)
 
 ### Health Check Configuration
@@ -60,5 +59,5 @@ The service uses `/api/health` as the health check endpoint (configured in `rend
 
 3. **Monitor logs:**
    - Check Render service logs for any errors
-   - Ensure `GEMINI_API_KEY` is properly set (you should see "Key found" in logs, not "Key missing")
+   - A chat request without `GEMINI_API_KEY` logs "Environment variable GEMINI_API_KEY is not set"
 

@@ -1,0 +1,26 @@
+---
+/**
+ * The posts pinned on the home page, above the recent ones: those with a
+ * `featured` number in their frontmatter, in that order.
+ */
+import { BlogPostCard, type BlogPost } from './BlogPostsSection';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+<section id="featured" class="pt-16 bg-surface scroll-mt-20">
+  <div class="container mx-auto px-4">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-3xl font-bold mb-6 text-heading text-mobile-center">
+        <a href="#featured" class="heading-link" aria-label="Link to Featured posts section">Featured posts</a>
+      </h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        {posts.map((post) => <BlogPostCard post={post} />)}
+      </div>
+    </div>
+  </div>
+</section>

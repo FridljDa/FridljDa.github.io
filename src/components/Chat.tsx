@@ -15,16 +15,13 @@ function ChatContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasConsent, setHasConsent] = useState(false);
   const [quota, setQuota] = useState<GeminiQuota | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.innerWidth < 768) {
-      setIsMinimized(true);
-    }
     setHasConsent(sessionStorage.getItem(CHAT_CONSENT_KEY) === 'true');
   }, []);
 
@@ -174,7 +171,7 @@ function ChatContent() {
         {hasConsent && quota && (
           <span
             className="ml-auto mr-2 text-xs whitespace-nowrap"
-            title={`Shared by all visitors. Resets at ${formatResetTime(quota)}.`}
+            title={`Each visitor has a few questions a day. Resets at ${formatResetTime(quota)}.`}
             data-testid="chat-quota"
           >
             {quota.remaining} {quota.remaining === 1 ? 'question' : 'questions'} left today

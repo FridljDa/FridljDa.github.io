@@ -63,6 +63,8 @@ Each handoff carries a typed payload—`FailingTrace` from discovery, `AnalyzerR
 
 The analyzer classifies each failure into one of seven categories, each with its own remediation guide:
 
+<div className="table-scroll">
+
 | Category | What it means | Where to fix |
 |---|---|---|
 | `eval_data_wrong` | Ground truth or test fixture is incorrect | Update eval JSONL |
@@ -72,6 +74,8 @@ The analyzer classifies each failure into one of seven categories, each with its
 | `prompts_behavior` | Model does wrong thing due to prompt wording | Edit prompt template |
 | `system_behavior` | Code-level bug independent of prompts | Fix application code |
 | `something_else` | Likely flakiness or LLM non-determinism | Re-run; document if recurring |
+
+</div>
 
 For `something_else` the agent posts a comment on the Langfuse trace and returns `implemented_fix: "no_code_change"`—no code is touched. Everything is still logged so we can spot recurring patterns.
 

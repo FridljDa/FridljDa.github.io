@@ -15,7 +15,7 @@
  * the rest greyed out, so the post reads as one system seen from different
  * angles. Static: rendered on the server, no JavaScript.
  */
-import { color, PALETTE, Person, Experts, Agent, Developer, Evals, Comment, Reply, type Point } from '../remotion/shared';
+import { color, PALETTE, Me, Person, Experts, Agent, Developer, Evals, Comment, Envelope, Reply, type Point } from '../remotion/shared';
 import { Dim, Badge, Tag, ArrowMarker } from './map-parts';
 
 type NodeId = 'customers' | 'tickets' | 'support' | 'store' | 'tool' | 'expert' | 'me' | 'coder' | 'tests' | 'it' | 'endpoints';
@@ -60,6 +60,13 @@ export const PRESETS = {
     description:
       'The whole system: customers write to the support agent; in shadow its drafts land in the review tool I built, a review screen with a store behind it. A team of experts, the support staff who answer those tickets, grades each draft there as they pick up its ticket, and I read their comments there in batches and add my own on how to fix each one; nobody messages anybody directly. Each night the coding agent implements the tickets I commented on, checks itself against evals and CI and ships into the support agent. For a new read tool, the coding agent writes a spec that I hand to IT, the one handoff outside the review tool, and IT build the endpoint.',
   },
+  // The slides' first look at the system: the loop, with evals and CI and the
+  // endpoints greyed out until their own slides.
+  loop: {
+    focus: ['customers', 'messages', 'support', 'drafts', 'tool', 'store', 'expert', 'graded', 'comment', 'me', 'nightly', 'coder', 'ships'],
+    description:
+      'The whole system, with the loop highlighted: customers write to the support agent; its drafts land in the review tool; the experts grade them there; I comment on how to fix each one; each night the coding agent implements the fixes and ships them into the support agent. Evals and CI, IT and the endpoints are greyed out.',
+  },
   'coding-agents': {
     focus: ['coder', 'checks', 'tests'],
     small: true,
@@ -97,6 +104,7 @@ export const PRESETS = {
     description: 'Highlighted: step 4, evals and CI check the coding agent’s change, the same check a coding agent gets on every attempt.',
   },
   // The two maps of "The bottleneck moves": who writes the code, and where the bottleneck sits.
+  // The slides draw it as a pipe instead (BottleneckStage.tsx).
   before: {
     focus: ['me', 'plan', 'coder'],
     meCodes: true,
@@ -239,6 +247,9 @@ const WIDE: Layout = (() => {
       endpoints: { x: 500, y: 526 },
     },
     badges: {
+      customers: { x: N.customers.x + 52, y: N.customers.y - 36 },
+      support: { x: N.support.x + 84, y: N.support.y - 50 },
+      tool: { x: N.tool.x + 62, y: N.tool.y - 42 },
       expert: { x: 36, y: 100 },
       me: { x: N.me.x + 48, y: N.me.y + 32 },
       // Top right, so the nightly run can come in at the top left.
@@ -315,6 +326,7 @@ const TALL: Layout = (() => {
       endpoints: { x: 150, y: 740 },
     },
     badges: {
+      customers: { x: 286, y: 54 },
       expert: { x: 78, y: 534 },
       me: { x: 522, y: 450 },
       coder: { x: 536, y: 214 },
@@ -345,6 +357,55 @@ const LABELS: Partial<Record<NodeId, string>> = {
 };
 
 const STEPS: Partial<Record<NodeId, string>> = { expert: '1', me: '2', coder: '3', tests: '4' };
+/**
+ * The slides follow one message through the whole loop, from the customer
+ * writing in, so they count every hop.
+ */
+const STEPS_CUSTOMER_FIRST: Partial<Record<NodeId, string>> = { customers: '1', support: '2', tool: '3', expert: '4', me: '5', coder: '6', tests: '7' };
+
+/**
+ * The walk: where the message sits at each hop of the slides' first map, in
+ * the wide layout's units, in step order. Beside its node, clear of the
+ * label and the badge. The last hop goes back through the review tool, since
+ * the coding agent pulls its work from there.
+ */
+const WALK: { node: NodeId; at: Point }[] = [
+  { node: 'customers', at: { x: 86, y: 244 } },
+  { node: 'support', at: { x: 216, y: 252 } },
+  { node: 'tool', at: { x: 236, y: 188 } },
+  { node: 'expert', at: { x: 138, y: 104 } },
+  { node: 'me', at: { x: 572, y: 52 } },
+  { node: 'coder', at: { x: 562, y: 256 } },
+];
+/** Where the last hop passes through the review tool on its way to the coding agent. */
+const WALK_VIA = { x: 380, y: 150 };
+const px = ({ x, y }: Point) => `${x}px ${y}px`;
+
+/**
+ * The message on its walk, moved by the presentation page: each hop has a
+ * marker that is on from its step, and the CSS in system-map-walk.css puts
+ * the message where the last marker that is on says. An envelope, then a
+ * draft once the support agent has answered it.
+ */
+function WalkToken() {
+  const vars = Object.fromEntries([...WALK.map(({ at }, i) => [`--walk-${i + 1}`, px(at)]), ['--walk-via', px(WALK_VIA)]]);
+  return (
+    <>
+      {WALK.map((_, i) => (
+        <g key={i} className={`walk-at walk-at-${i + 1}${i === 0 ? ' is-on' : ''}`} data-on={`${i}-`} />
+      ))}
+      <g className="walk-token" style={vars}>
+        <circle r={24} fill={color('surface')} stroke={color('added')} strokeWidth={2.5} />
+        <g className="walk-envelope">
+          <Envelope x={0} y={0} scale={0.95} />
+        </g>
+        <g className="walk-draft">
+          <Reply x={0} y={0} stroke={color('added')} scale={1.05} />
+        </g>
+      </g>
+    </>
+  );
+}
 
 function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point; agentTranslates?: boolean; meCodes?: boolean }) {
   const { x, y } = at;
@@ -420,7 +481,7 @@ function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point;
     case 'expert':
       return <Experts x={x} y={y} scale={1.45} />;
     case 'me':
-      return agentTranslates ? <Agent x={x} y={y} scale={1.4} typing={1} /> : <Person x={x} y={y} scale={1.6} fill={color('text')} />;
+      return agentTranslates ? <Agent x={x} y={y} scale={1.4} typing={1} /> : <Me x={x} y={y} scale={1.6} />;
     case 'coder':
       return meCodes ? <Developer x={x} y={y} scale={1.6} /> : <Agent x={x} y={y} scale={1.6} typing={1} />;
     case 'tests':
@@ -445,8 +506,9 @@ function NodeIcon({ id, at, agentTranslates, meCodes }: { id: NodeId; at: Point;
   }
 }
 
-function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Preset; id: string; className: string }) {
+function MapSvg({ layout, preset, id, className, customerFirst, walk }: { layout: Layout; preset: Preset; id: string; className: string; customerFirst?: boolean; walk?: boolean }) {
   const p = preset;
+  const steps = customerFirst ? STEPS_CUSTOMER_FIRST : STEPS;
   const { N } = layout;
   const all = p.focus.length === 0;
   const on = (part: Part) => all || p.focus.includes(part);
@@ -479,6 +541,7 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         return (
           <Dim key={e} on={on(e)}>
             <path
+              data-flip={`map-${e}`}
               d={edge.d}
               fill="none"
               stroke={color('node-border')}
@@ -495,7 +558,7 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
                 ) : r.icon === 'mine' ? (
                   <Comment x={0} y={0} stroke={color('added')} />
                 ) : r.icon === 'person' ? (
-                  <Person x={0} y={0} scale={1.1} fill={color('text')} />
+                  <Me x={0} y={0} scale={1.1} />
                 ) : (
                   <Reply x={0} y={0} stroke={color('added')} scale={1.2} />
                 )}
@@ -510,11 +573,13 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         );
       })}
 
-      {/* The coding agent's own loop: the verdict it gets for free */}
+      {/* The coding agent's own loop: the verdict it gets for free. The slides make it flow on step 4. */}
       <Dim on={on('checks')}>
-        {layout.checks.map((d) => (
-          <path key={d} d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
-        ))}
+        <g data-flip="map-checks">
+          {layout.checks.map((d) => (
+            <path key={d} className="map-checks" d={d} fill="none" stroke={color('ok')} strokeWidth={3} markerEnd={`url(#${marker})`} />
+          ))}
+        </g>
       </Dim>
 
       {(Object.keys(N) as NodeId[]).filter(shown).map((n) => {
@@ -523,16 +588,35 @@ function MapSvg({ layout, preset, id, className }: { layout: Layout; preset: Pre
         const badge = layout.badges[n];
         return (
           <Dim key={n} on={on(n)}>
-            <NodeIcon id={n} at={N[n]} agentTranslates={p.agentTranslates} meCodes={p.meCodes} />
+            {/* data-flip: where a slide after this one can move the node from. */}
+            <g data-flip={`map-${n}`}>
+              <NodeIcon id={n} at={N[n]} agentTranslates={p.agentTranslates} meCodes={p.meCodes} />
+            </g>
             {text && (
-              <text x={label.x} y={label.y} textAnchor={label.anchor ?? 'middle'} fontSize={layout.labelSize ?? 21} fontWeight={600} fill={color('text')}>
+              <text data-flip={`map-${n}-label`} x={label.x} y={label.y} textAnchor={label.anchor ?? 'middle'} fontSize={layout.labelSize ?? 21} fontWeight={600} fill={color('text')}>
                 {text}
               </text>
             )}
-            {STEPS[n] && badge && <Badge {...badge} text={STEPS[n]!} />}
+            {steps[n] &&
+              badge &&
+              (walk && WALK.some((hop) => hop.node === n) ? (
+                // On the walk, a hop's number comes up as the message gets there.
+                (() => {
+                  const hop = WALK.findIndex((h) => h.node === n);
+                  return (
+                    <g className={`fade${hop === 0 ? ' is-on' : ''}`} data-on={`${hop}-`}>
+                      <Badge {...badge} text={steps[n]!} />
+                    </g>
+                  );
+                })()
+              ) : (
+                <Badge {...badge} text={steps[n]!} />
+              ))}
           </Dim>
         );
       })}
+
+      {walk && <WalkToken />}
 
       {(p.tags ?? []).map((t) => (
         <Tag key={t.on} {...layout.tags[t.on]!} text={t.text} size={layout.tagSize ?? 19} />
@@ -553,12 +637,12 @@ const WIDE_SMALL: Layout = {
 };
 
 /** Both layouts; SystemMap.astro shows the one that fits the figure's width. */
-export default function SystemMap({ preset, id }: { preset: PresetName; id: string }) {
+export default function SystemMap({ preset, id, customerFirst, walk }: { preset: PresetName; id: string; customerFirst?: boolean; walk?: boolean }) {
   const p: Preset = PRESETS[preset];
   return (
     <>
-      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" />
-      <MapSvg layout={TALL} preset={p} id={`${id}-tall`} className="map-tall" />
+      <MapSvg layout={p.small ? WIDE_SMALL : WIDE} preset={p} id={`${id}-wide`} className="map-wide" customerFirst={customerFirst} walk={walk} />
+      <MapSvg layout={TALL} preset={p} id={`${id}-tall`} className="map-tall" customerFirst={customerFirst} />
     </>
   );
 }

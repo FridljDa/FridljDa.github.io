@@ -2,6 +2,48 @@
 
 This file holds rules that span the repo. Details live in an `AGENTS.md` in the directory they cover, as deep as fits; read the one nearest to the files you change, and put new details there rather than here. Don't put one under `src/pages/`: Astro turns every `.md` file there into a page.
 
+Instructions for coding agents go in these files, so any agent can use them:
+no rules file for a single tool (`.cursorrules`, `CLAUDE.md`), and a skill goes in
+`.agents/skills/`. Where a tool can't read the shared file, link to it rather
+than copying it.
+
+## Working on the site
+
+An Astro site rendered on request, with React components, Tailwind and MDX posts.
+Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
+
+- Start a branch from an up-to-date `origin/master`.
+- `npm run dev` serves http://localhost:4321. The chat needs `GEMINI_API_KEY`,
+  and the real quota is small: use `npm run dev:fake`, which runs the chat against
+  a fake Gemini (`scripts/fake-gemini.mjs`), unless you need a real answer.
+- Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
+  The tests use the server on port 4321 and start the dev server if there is none.
+  The type check also fails on unused imports, variables and parameters: delete
+  them rather than silencing it.
+
+## Three readers: agent, laptop, phone
+
+Every change to the site is for three readers, so consider and check all three:
+
+- **An AI agent** reads `llms.txt`, `index.md`, a post's `.md` and the
+  structured data. It gets the full detail as text, with nothing that only
+  exists in a drawing or behind JavaScript.
+- **A person on a laptop** skims: the point first, detail on demand. Check at
+  about 1440×900.
+- **A person on a phone** has one narrow column: nothing wider than the screen,
+  nothing hidden under the chat button, buttons easy to tap. Check at about
+  390×844.
+
+They may get a different amount of detail, never different facts.
+
+## Pull requests: merge when CI passes
+
+The owner reviews the deployed site, not pull requests, and iterates from
+there. So once every check has passed on a pull request's current head and it
+has no merge conflict, squash-merge it without asking. Before merging a change
+to a page, look at it in the browser (for a deck, click through every slide
+and every click), since nobody else will before it goes live.
+
 ## Images: full resolution, no Astro Image pipeline
 
 Raster images are served as **original files** via plain `<img src="/images/...">` tags. The browser downscales in CSS (`object-cover`, Tailwind width classes).
@@ -10,11 +52,36 @@ We intentionally **do not** use `astro:assets` (`<Image />`, `srcset`, WebP conv
 
 **Tradeoff accepted:** larger downloads and slightly slower loads on slow connections. **Priority:** visual sharpness over bandwidth.
 
+A large PNG may be shown as a **lossless** WebP with the same dimensions
+(identical pixels, fewer bytes; the site's bandwidth allowance is small). Check
+that the pixels match, and in a post's frontmatter keep the PNG as
+`socialImage`, which link previews use.
+
 Assets live under `src/assets/images/` with `public/images` symlinked for stable `/images/...` URLs in MDX and frontmatter. Do not reintroduce responsive image optimization without explicit owner approval.
 
-## Reposts (LinkedIn, presentations)
+## Facts: written once, generated everywhere else
 
-LinkedIn versions of blog posts are written by hand: read `src/content/reposts/linkedin/AGENTS.md` before writing one. So are slides for a talk on a post: `src/content/reposts/presentation/AGENTS.md`.
+`src/data/` holds the facts about the owner. The home page, `index.md`,
+`llms.txt`, the structured data and the chat's context are generated from it, and
+each post's `.md` from its MDX, so never write such a fact (an employer, a
+number, a list of posts) into a page or a static file by hand.
+
+- **Jobs:** `src/data/experience.ts`. `short` is what people see first and
+  `description` is the full record for agents; both state the same facts. The
+  current job follows from the dates, so a new one is added ahead of time and
+  appears on its `dateStart`.
+- **Figures in `.md` files:** each becomes the description it gives screen
+  readers (`src/utils/mdx-to-markdown.ts`). Add a new component there.
+- **Résumé:** `public/uploads/cv.yaml` and `resume.pdf` are synced from the
+  CV_management repo, so change them there, not here.
+
+`tests/agent-pages.spec.ts` fails on component code left in a post's Markdown,
+a post missing from `llms.txt`, or an employer or date in the résumé that
+differs from the site.
+
+## Adaptations (LinkedIn, presentations)
+
+LinkedIn versions of blog posts are written by hand: read `src/content/adaptations/linkedin/AGENTS.md` before writing one. So are slides for a talk on a post: `src/content/adaptations/presentation/AGENTS.md`.
 
 ## Examples: invented, never passed off as the project
 
@@ -39,7 +106,7 @@ Stanford), since the CV makes that public, for example where a talk is
 given. Never name a client, or a company from any other context that isn't
 public knowledge, such as a job application: describe a client only in
 generic terms, as in the section above. The same applies to
-reposts, file names, slugs, frontmatter, figure text, commit messages and PR
+adaptations, file names, slugs, frontmatter, figure text, commit messages and PR
 descriptions, since this repo is public.
 
 ## Links in the text, no source lists
@@ -72,6 +139,15 @@ done | sort -rn | head
 In October 2026 these were Workflow or Agent, The Missing Test Suite and
 Architecture of a First-Level Support Automation. Kernel to Attention has many commits, but most
 are from April, so it is not a reference.
+
+## Slides and videos: carry what the next one shows too
+
+When a slide or a video scene shows something the one before also showed
+(the bottle, a figure's box, the agent), move it from where it was to where
+it goes, rather than fading it out and back in. Viewers then see one thing
+moving, not two things that look alike. Take that whenever it is easy. In a
+deck: `data-flip` (`src/content/adaptations/presentation/AGENTS.md`). In a
+video: `carry` on the scene (`src/remotion/AGENTS.md`).
 
 ## Figures: one style per post
 

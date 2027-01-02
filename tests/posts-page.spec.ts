@@ -5,7 +5,7 @@ const POSTS = readdirSync('src/content/blog').filter((f) => /\.mdx?$/.test(f)).l
 const card = 'a[href^="/post/"] h3';
 
 test.describe('Recent posts and the page of all posts', () => {
-  test('the home page shows the six newest posts and links to all of them', async ({ page }) => {
+  test('the home page shows six recent posts and links to all of them', async ({ page }) => {
     await page.goto('/');
     const recent = page.locator('#posts');
     await expect(recent.getByRole('heading', { name: 'Recent posts' })).toBeVisible();
@@ -28,5 +28,20 @@ test.describe('Recent posts and the page of all posts', () => {
     await tag.click();
     await expect(page).toHaveURL(new RegExp(`/posts\\?tags=${encodeURIComponent(name)}$`));
     await expect(page.getByTestId(`tag-filter-${name}`)).toHaveClass(/bg-link/);
+  });
+
+  test('Back undoes a tag click, then leaves the page', async ({ page }) => {
+    await page.goto('/privacy');
+    await page.goto('/posts?tags=AI');
+    const ai = page.getByTestId('tag-filter-AI');
+    await expect(ai).toHaveClass(/bg-link/);
+    await ai.click();
+    await expect(page).toHaveURL(/\/posts$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/posts\?tags=AI$/);
+    await expect(ai).toHaveClass(/bg-link/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/privacy$/);
   });
 });

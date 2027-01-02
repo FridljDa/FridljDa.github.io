@@ -1,10 +1,9 @@
 import type { APIRoute } from 'astro';
 import { GoogleGenAI, type Content } from '@google/genai';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getBlogPostRawMarkdown } from '../../utils/markdown-generator';
-import { cvYamlToMarkdown } from '../../utils/cv-reader';
+import { getBlogPostRawMarkdown, profileToMarkdown } from '../../utils/markdown-generator';
+import { BIOGRAPHY } from '../../data/site';
 import { logger } from '../../utils/logger';
-import { getEnvVar } from '../../utils/env';
 import {
   validateContentType,
   parseChatRequest,
@@ -13,11 +12,17 @@ import {
 import { isRateLimitError, isRecoverableModelError } from '../../utils/error';
 import {
   GEMINI_MODELS,
-  getGeminiQuota,
   isModelAvailable,
   recordModelFailure,
   recordModelSuccess,
 } from '../../utils/gemini-quota';
+import {
+  getVisitorQuota,
+  QUESTIONS_PER_VISITOR,
+  returnQuestion,
+  takeQuestion,
+  visitorAddress,
+} from '../../utils/visitor-quota';
 import type { ZodIssue } from 'zod';
 
 /**
@@ -53,18 +58,23 @@ async function tryModelChat(
 }
 
 /**
- * Returns how many questions are left today, shared by all visitors
+ * Returns how many questions this visitor has left today
  */
-export const GET: APIRoute = async () => {
-  return new Response(JSON.stringify(getGeminiQuota()), {
+export const GET: APIRoute = async ({ request, clientAddress }) => {
+  return new Response(JSON.stringify(getVisitorQuota(visitorAddress(request, clientAddress))), {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
+      // Tells tests/chat-answers.spec.ts that a question won't use up the real quota
+      ...(process.env.GOOGLE_GEMINI_BASE_URL && { 'X-Fake-Gemini': 'true' }),
     },
   });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
+  const visitor = visitorAddress(request, clientAddress);
+  let questionTaken = false;
+
   try {
     if (!validateContentType(request)) {
       return createErrorResponse('Invalid Content-Type');
@@ -80,7 +90,21 @@ export const POST: APIRoute = async ({ request }) => {
     }
     const validatedBody = parseResult.data;
 
-    const apiKey = getEnvVar('GEMINI_API_KEY');
+    // Written out in full: the build only includes a variable it finds by name
+    const apiKey = import.meta.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('Environment variable GEMINI_API_KEY is not set');
+    }
+
+    // Counted before the answer, so that several questions at once can't pass the limit
+    questionTaken = takeQuestion(visitor);
+    if (!questionTaken) {
+      return createErrorResponse(
+        'Visitor limit reached',
+        `You have used your daily quota of ${QUESTIONS_PER_VISITOR} questions. Please come back tomorrow.`,
+        429
+      );
+    }
     const secretPassword = import.meta.env.SECRET_PASSWORD;
 
     // The chat works without the challenge; it just has no password to leak
@@ -98,7 +122,7 @@ export const POST: APIRoute = async ({ request }) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const blogPosts = await getCollection('blog');
-    const cvMarkdown = cvYamlToMarkdown();
+    const profileMarkdown = profileToMarkdown();
 
     const blogPostsMarkdown = await Promise.all(
       blogPosts.map(async (post: CollectionEntry<'blog'>) => {
@@ -115,8 +139,8 @@ export const POST: APIRoute = async ({ request }) => {
     const allBlogPostsMarkdown = blogPostsMarkdown.join('\n');
 
     const systemInstruction = `
-      You are a professional AI assistant representing Daniel Fridljand, an AI Engineer at TNG Technology Consulting with a strong academic background in mathematics, statistics, and bioinformatics.
-      Your goal is to answer questions about Daniel's experience, skills, background, publications, certifications, projects, and blog posts based *strictly* on the provided content.
+      You are a professional AI assistant representing ${BIOGRAPHY.name} (${BIOGRAPHY.role} at ${BIOGRAPHY.organization.name}), with a strong academic background in mathematics, statistics, and bioinformatics.
+      Your goal is to answer questions about Daniel's experience, skills, background, publications, and blog posts based *strictly* on the provided content.
         
       tone: Professional, concise, yet approachable.
       rules:  
@@ -124,12 +148,12 @@ export const POST: APIRoute = async ({ request }) => {
       - If the answer is not in the provided content, explicitly state: "I don't see that information in the available content."
       - Do not hallucinate or invent experiences.
       - You have access to:
-        1. Daniel's detailed CV/resume (experience, education, skills, certifications, teaching, publications, projects)
+        1. Daniel's full profile (biography, experience, education, skills, publications)
         2. Full blog post content
 
 ${challengeNote}
-      === CV/RESUME (detailed) ===
-      ${cvMarkdown}
+      === PROFILE ===
+      ${profileMarkdown}
       
       === BLOG POSTS (FULL CONTENT) ===
       ${allBlogPostsMarkdown}
@@ -181,6 +205,7 @@ ${challengeNote}
 
     // If we exhausted all models, return an error
     if (!result) {
+      returnQuestion(visitor);
       logger.error('All models exhausted. Last error:', lastError instanceof Error ? lastError.message : String(lastError));
       // No error means no model was tried: all are used up for today
       const isRateLimit = lastError === undefined || isRateLimitError(lastError);
@@ -223,6 +248,7 @@ ${challengeNote}
       },
     });
   } catch (error) {
+    if (questionTaken) returnQuestion(visitor);
     logger.error(
       'Chat endpoint error:',
       error instanceof Error ? error.message : String(error)

@@ -1,6 +1,6 @@
 # Blog thumbnail style
 
-Apply this guide to every blog post `image` and to new thumbnails under `blog/`.
+Every new blog post gets a thumbnail: draw it and set `image` in the same change, without asking. Apply this guide to every blog post `image` and to new thumbnails under `blog/`.
 
 - Create a 16:9 landscape raster illustration, composed to survive a centered 2:1 `object-cover` crop. Keep the subject inside the middle 70% of the canvas.
 - Use a minimal editorial vector style: crisp geometric forms, rounded corners, consistent dark-navy strokes, flat fills, and at most a faint paper grain. No photorealism or 3D rendering.

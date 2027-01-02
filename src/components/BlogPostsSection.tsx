@@ -30,6 +30,11 @@ interface BlogPostsSectionProps {
   page: PostsPage;
 }
 
+function tagsInUrl(): Set<string> {
+  const tags = new URLSearchParams(window.location.search).get('tags');
+  return new Set(tags ? tags.split(',') : []);
+}
+
 /** The post list of /posts: one page of posts, or every post matching the selected tags. */
 export default function BlogPostsSection({ posts, page }: BlogPostsSectionProps) {
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
@@ -43,30 +48,25 @@ export default function BlogPostsSection({ posts, page }: BlogPostsSectionProps)
     return Array.from(tagSet).sort();
   }, [posts]);
 
-  // Read initial tags from URL on mount
+  // The URL holds the selected tags: read them on load and when Back or Forward changes it.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const tags = params.get('tags');
-      if (tags) {
-        setSelectedTags(new Set(tags.split(',')));
-      }
-    }
+    const read = () => setSelectedTags(tagsInUrl());
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
   }, []);
 
-  // Update URL when tags change
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (selectedTags.size > 0) {
-        url.searchParams.set('tags', Array.from(selectedTags).join(','));
-      } else {
-        url.searchParams.delete('tags');
-      }
-      // Update URL without reload
-      window.history.pushState({}, '', url.toString());
+  // Only a click adds a history entry, so Back undoes one click and then leaves the page.
+  const selectTags = (tags: Set<string>) => {
+    setSelectedTags(tags);
+    const url = new URL(window.location.href);
+    if (tags.size > 0) {
+      url.searchParams.set('tags', Array.from(tags).join(','));
+    } else {
+      url.searchParams.delete('tags');
     }
-  }, [selectedTags]);
+    window.history.pushState({}, '', url.toString());
+  };
 
   // Filter posts based on selected tags (OR logic)
   const filteredPosts = useMemo(() => {
@@ -81,19 +81,17 @@ export default function BlogPostsSection({ posts, page }: BlogPostsSectionProps)
   const handleTagClick = (e: React.MouseEvent<HTMLButtonElement>, tag: string) => {
     e.preventDefault();
     e.stopPropagation();
-    setSelectedTags((prev) => {
-      const newTags = new Set(prev);
-      if (newTags.has(tag)) {
-        newTags.delete(tag);
-      } else {
-        newTags.add(tag);
-      }
-      return newTags;
-    });
+    const newTags = new Set(selectedTags);
+    if (newTags.has(tag)) {
+      newTags.delete(tag);
+    } else {
+      newTags.add(tag);
+    }
+    selectTags(newTags);
   };
 
   const handleClearFilter = () => {
-    setSelectedTags(new Set());
+    selectTags(new Set());
   };
 
   return (

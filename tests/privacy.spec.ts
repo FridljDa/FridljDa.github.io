@@ -9,6 +9,19 @@ test.describe('Privacy and consent', () => {
     await expect(page.locator('article').getByRole('heading', { name: 'AI chat', level: 2 })).toBeVisible();
   });
 
+  test('loads nothing from other sites that the policy does not name', async ({ page }) => {
+    const hosts = new Set<string>();
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol.startsWith('http')) hosts.add(url.host);
+    });
+    await page.goto('/post/kernel-to-attention', { waitUntil: 'load' });
+    const own = new URL(page.url()).host;
+    // GoatCounter, which the policy describes
+    const named = [own, 'gc.zgo.at', 'danielfridljand.goatcounter.com'];
+    expect([...hosts].filter((host) => !named.includes(host))).toEqual([]);
+  });
+
   test('should link to privacy policy from footer', async ({ page }) => {
     await page.goto('/');
     const privacyLink = page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' });
@@ -25,12 +38,7 @@ test.describe('Privacy and consent', () => {
     await expect(page.locator('astro-island[component-url*="Chat."]')).not.toHaveAttribute('ssr', '');
 
     const minimizedButton = page.locator('button[aria-label="Open chat"]');
-    if ((page.viewportSize()?.width ?? 768) < 768) {
-      await expect(minimizedButton).toBeVisible();
-    }
-    if (await minimizedButton.isVisible().catch(() => false)) {
-      await minimizedButton.click();
-    }
+    await minimizedButton.click();
 
     await expect(page.getByTestId('chat-consent-panel')).toBeVisible();
     await expect(page.getByTestId('chat-form')).not.toBeVisible();

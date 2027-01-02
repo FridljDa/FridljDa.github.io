@@ -1,0 +1,21 @@
+---
+/**
+ * The stage the slides for The Missing Test Suite follow one ticket on (see
+ * TestSuiteStage.tsx). Goes on a slide with layout="stage", followed by one
+ * <Step> per click. Rendered on the server, no JavaScript of its own: the
+ * presentation page moves it from step to step.
+ */
+import { TestSuiteStage } from './TestSuiteStage';
+import './loop-animation.css';
+import './test-suite-stage.css';
+
+interface Props {
+  mode: 'loop' | 'rounds';
+}
+
+const { mode } = Astro.props;
+---
+
+<div class="lv-theme">
+  <TestSuiteStage mode={mode} />
+</div>

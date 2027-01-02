@@ -1,0 +1,89 @@
+name: Merge Dependabot updates
+
+# Merges a Dependabot pull request once its CI has passed, if it is a minor or
+# patch update and every new version is at least two weeks old, so a hijacked
+# release has time to be found and pulled. Everything else stays open for a
+# person: major versions, and updates to GitHub Actions, which this workflow's
+# token may not merge.
+#
+# It runs from master with write access, so it must never run code from the
+# pull request: it only reads its files as data.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge
+
+jobs:
+  merge:
+    name: Merge
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          persist-credentials: false
+
+      - name: Decide
+        id: decide
+        run: |
+          leave() { echo "Left open: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          pr=$(gh pr list --head "$HEAD_BRANCH" --base master --state open --json number,author,headRefOid \
+            --jq '.[] | select(.author.login == "app/dependabot" and .headRefOid == env.HEAD_SHA) | .number')
+          [ -n "$pr" ] || leave "no open Dependabot pull request at this commit"
+
+          gh api "repos/$GH_REPO/pulls/$pr/commits" > commits.json
+          jq -e 'length > 0 and all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)' commits.json > /dev/null \
+            || leave "#$pr has a commit that is not Dependabot's"
+
+          types=$(jq -r '.[].commit.message' commits.json | sed -n 's/^ *update-type: *//p' | sort -u)
+          [ -n "$types" ] || leave "#$pr does not say what kind of update it is"
+          ! grep -qvE '^version-update:semver-(minor|patch)$' <<< "$types" || leave "#$pr is a major update"
+
+          ! gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[].filename' \
+            | grep -qvE '^(package(-lock)?\.json|requirements[^/]*\.txt)$' \
+            || leave "#$pr changes more than dependency lists"
+
+          gh api "repos/$GH_REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+            --jq '.check_runs | length > 0 and all(.[]; .conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral")' \
+            | grep -qx true || leave "#$pr has a check that has not passed"
+
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Check that every new version is two weeks old
+        if: steps.decide.outputs.pr
+        run: |
+          gh api "repos/$GH_REPO/contents/package-lock.json?ref=$HEAD_SHA" -H 'Accept: application/vnd.github.raw' > "$RUNNER_TEMP/new-lock.json"
+          node .github/scripts/check-dependency-age.mjs package-lock.json "$RUNNER_TEMP/new-lock.json"
+
+      - name: Merge
+        if: steps.decide.outputs.pr
+        env:
+          PR: ${{ steps.decide.outputs.pr }}
+        run: |
+          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
+          # A merge with this token starts no workflow, so start master's CI.
+          gh workflow run ci.yml --ref master

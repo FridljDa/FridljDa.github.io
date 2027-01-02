@@ -1,3 +1,6 @@
+# New versions wait two weeks (cooldown), so a hijacked release has time to be
+# found. Security fixes skip that wait. dependabot-auto-merge.yml then merges
+# minor and patch updates once CI passes.
 version: 2
 updates:
   # npm dependencies
@@ -5,7 +8,15 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
+    # Remotion refuses to run with two versions of its packages, so they move together.
+    groups:
+      remotion:
+        patterns:
+          - "remotion"
+          - "@remotion/*"
     target-branch: "master"
     commit-message:
       prefix: "chore"
@@ -16,6 +27,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
     target-branch: "master"
     commit-message:
@@ -27,6 +40,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
     target-branch: "master"
     commit-message:

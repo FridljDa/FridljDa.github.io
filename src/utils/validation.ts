@@ -16,11 +16,6 @@ const ChatRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
 });
 
-export function validateChatRequest(body: unknown): body is ChatRequest {
-  const result = ChatRequestSchema.safeParse(body);
-  return result.success;
-}
-
 export function parseChatRequest(body: unknown): { success: true; data: ChatRequest } | { success: false; error: z.ZodError } {
   const result = ChatRequestSchema.safeParse(body);
   if (result.success) {

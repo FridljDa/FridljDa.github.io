@@ -1,26 +1,23 @@
 ---
 /**
  * All blog posts, newest first, POSTS_PER_PAGE to a page: /posts, /posts/2, ...
- * The home page shows only the newest few and links here. Built at build time.
+ * The home page shows only the newest few and links here. Rendered
+ * on request, like the rest of the site, so the current job in its metadata is.
  */
 import Layout from '../../layouts/Layout.astro';
 import BlogPostsSection from '../../components/BlogPostsSection';
 import { SITE } from '../../data/site';
 import { getPostCards, POSTS_PER_PAGE, postsPageUrl } from '../../utils/post-cards';
 
-export const prerender = true;
-
-export async function getStaticPaths() {
-  const total = (await getPostCards()).length;
-  const last = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
-  return Array.from({ length: last }, (_, i) => ({
-    params: { page: i === 0 ? undefined : String(i + 1) },
-    props: { current: i + 1, last },
-  }));
+const posts = await getPostCards();
+const last = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+const { page: param } = Astro.params;
+const current = param === undefined ? 1 : Number(param);
+// The first page is /posts, not /posts/1.
+if (param !== undefined && !(Number.isInteger(current) && current > 1 && current <= last)) {
+  return Astro.redirect('/404', 404);
 }
 
-const { current, last } = Astro.props;
-const posts = await getPostCards();
 const page = {
   start: (current - 1) * POSTS_PER_PAGE,
   end: current * POSTS_PER_PAGE,

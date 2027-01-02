@@ -1,16 +1,5 @@
 import { test, expect } from '@playwright/test';
-import type { Locator } from '@playwright/test';
 import { expandChatAndAcceptConsent } from './helpers/chat';
-
-/**
- * Helper function to get the "View as Markdown" button from an article element.
- * Uses a specific selector to avoid matching heading links that contain "View as Markdown" text.
- * @param article - The article locator to search within
- * @returns Locator for the "View as Markdown" button
- */
-function getViewMarkdownButton(article: Locator): Locator {
-  return article.locator('a[aria-label="View as Markdown"][href$=".md"]');
-}
 
 test.describe('Regression Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -167,142 +156,6 @@ test.describe('Regression Tests', () => {
     await expect(summary).toBeVisible();
   });
 
-  test('should have View as Markdown button in Biography section', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('domcontentloaded');
-    
-    // Scroll to Biography section
-    const biographySection = page.locator('#about');
-    await biographySection.scrollIntoViewIfNeeded();
-    await expect(biographySection).toBeVisible();
-    
-    // Find the "View as Markdown" button in the Biography section
-    const viewMarkdownButton = biographySection.getByRole('link', { name: /View as Markdown/i });
-    await expect(viewMarkdownButton).toBeVisible();
-    
-    // Verify the button is a link (not a button element)
-    const tagName = await viewMarkdownButton.evaluate((el) => el.tagName.toLowerCase());
-    expect(tagName).toBe('a');
-    
-    // Verify the link points to /index.md
-    const href = await viewMarkdownButton.getAttribute('href');
-    expect(href).toBe('/index.md');
-  });
-
-  test('should navigate to index.md when clicking View as Markdown on homepage', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('domcontentloaded');
-    
-    // Scroll to Biography section
-    const biographySection = page.locator('#about');
-    await biographySection.scrollIntoViewIfNeeded();
-    
-    // Find and click the "View as Markdown" button
-    const viewMarkdownButton = biographySection.getByRole('link', { name: /View as Markdown/i });
-    await viewMarkdownButton.click();
-    
-    // Wait for navigation to markdown URL
-    await page.waitForURL('**/index.md', { timeout: 10000 });
-    
-    // Verify we're on the markdown page
-    expect(page.url()).toMatch(/\/index\.md$/);
-    
-    // Verify the content is markdown (should contain markdown syntax)
-    const content = await page.textContent('body');
-    expect(content).toBeTruthy();
-    
-    // Verify markdown content includes expected sections
-    expect(content).toMatch(/# Daniel Fridljand/i);
-    expect(content).toMatch(/# Experience/i);
-    expect(content).toMatch(/# Publication\b/i);
-    expect(content).toMatch(/# Blog Posts/i);
-    
-    // Verify content type is markdown (check response headers)
-    const response = await page.goto('/index.md');
-    const contentType = response?.headers()['content-type'];
-    expect(contentType).toContain('text/markdown');
-  });
-
-  test('should have View as Markdown button on blog post page', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    // Get the first blog post link
-    const firstBlogPost = blogPostLinks.first();
-    await firstBlogPost.click();
-    
-    // Wait for navigation
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Find the "View as Markdown" button in the article header
-    const article = page.locator('article');
-    await expect(article).toBeVisible();
-    
-    const viewMarkdownButton = getViewMarkdownButton(article);
-    await expect(viewMarkdownButton).toBeVisible();
-    
-    // Verify the button is a link
-    const tagName = await viewMarkdownButton.evaluate((el) => el.tagName.toLowerCase());
-    expect(tagName).toBe('a');
-    
-    // Verify the link points to the correct markdown URL
-    const href = await viewMarkdownButton.getAttribute('href');
-    expect(href).toMatch(/\/post\/.*\.md$/);
-  });
-
-  test('should navigate to blog post markdown when clicking View as Markdown', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    // Get the first blog post link and extract the slug
-    const firstBlogPost = blogPostLinks.first();
-    const postHref = await firstBlogPost.getAttribute('href');
-    expect(postHref).toBeTruthy();
-    
-    // Navigate to the blog post
-    await firstBlogPost.click();
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Extract the slug from the current URL
-    const currentUrl = page.url();
-    const slugMatch = currentUrl.match(/\/post\/([^/]+)/);
-    expect(slugMatch).toBeTruthy();
-    const slug = slugMatch![1];
-    
-    // Find the "View as Markdown" button and get its href
-    const article = page.locator('article');
-    const viewMarkdownButton = getViewMarkdownButton(article);
-    await expect(viewMarkdownButton).toBeVisible();
-    
-    // Get the href and navigate directly (more reliable than clicking through overlays)
-    const markdownHref = await viewMarkdownButton.getAttribute('href');
-    expect(markdownHref).toBeTruthy();
-    expect(markdownHref).toMatch(new RegExp(`/post/${slug}\\.md$`));
-    
-    // Navigate to the markdown URL
-    await page.goto(markdownHref!);
-    
-    // Verify we're on the markdown page
-    expect(page.url()).toMatch(new RegExp(`/post/${slug}\\.md$`));
-    
-    // Verify the content is markdown
-    const content = await page.textContent('body');
-    expect(content).toBeTruthy();
-    
-    // Verify markdown content includes frontmatter
-    expect(content).toMatch(/^---/);
-    expect(content).toMatch(/title:/);
-    
-    // Verify content type is markdown
-    const response = await page.goto(`/post/${slug}.md`);
-    const contentType = response?.headers()['content-type'];
-    expect(contentType).toContain('text/markdown');
-  });
-
   test('should serve markdown with correct content type headers', async ({ page }) => {
     // Skip on mobile devices - this is server-side functionality that doesn't vary by device
     const projectName = test.info().project.name;
@@ -359,12 +212,30 @@ test.describe('Regression Tests', () => {
     expect(headers['cache-control']).toContain('must-revalidate');
   });
 
+  test('slides may be framed by the site only, for the speaker view, and the post links them', async ({ request }) => {
+    const projectName = test.info().project.name;
+    test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');
+
+    const slides = await request.get('/post/the-missing-test-suite/presentation');
+    expect(slides.status()).toBe(200);
+    expect(slides.headers()['content-security-policy']).toBe("frame-ancestors 'self'");
+
+    const post = await request.get('/post/the-missing-test-suite');
+    expect(post.headers()['content-security-policy']).toBe("frame-ancestors 'none'");
+    expect(await post.text()).toContain('href="/post/the-missing-test-suite/presentation"');
+
+    // A post without slides doesn't link any.
+    const other = await request.get('/post/workflow-vs-agent');
+    expect(await other.text()).not.toContain('/post/workflow-vs-agent/presentation');
+  });
+
   test('should preserve immutable cache headers on fingerprinted assets', async ({ request }) => {
     const projectName = test.info().project.name;
     test.skip(projectName === 'iPhone 13' || projectName === 'iPad Pro' || projectName === 'Pixel 5', 'Server-side functionality, only needs desktop testing');
 
     const homeResponse = await request.get('/');
     const homeHtml = await homeResponse.text();
+    test.skip(homeHtml.includes('/@vite/client'), 'The dev server has no fingerprinted assets; CI runs this on the build');
     const assetMatch = homeHtml.match(/\/_astro\/[^"']+\.css/);
     expect(assetMatch).not.toBeNull();
 
@@ -426,163 +297,5 @@ test.describe('Regression Tests', () => {
     const postsSection = page.locator('#posts');
     await expect(postsSection).toBeVisible();
     await expect(postsSection).toBeInViewport();
-  });
-
-  test('should have Suggest changes link on blog post page', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    // Get the first blog post link
-    const firstBlogPost = blogPostLinks.first();
-    await firstBlogPost.click();
-    
-    // Wait for navigation
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Find the "Suggest changes" button in the header
-    const article = page.locator('article');
-    await expect(article).toBeVisible();
-    
-    const header = article.locator('header');
-    await expect(header).toBeVisible();
-    
-    const editLink = header.getByRole('link', { name: /Suggest changes/i });
-    await expect(editLink).toBeVisible();
-    
-    // Verify the link is an anchor tag
-    const tagName = await editLink.evaluate((el) => el.tagName.toLowerCase());
-    expect(tagName).toBe('a');
-  });
-
-  test('should have correct GitHub edit URL format for blog post', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    // Get the first blog post link and extract the slug
-    const firstBlogPost = blogPostLinks.first();
-    const postHref = await firstBlogPost.getAttribute('href');
-    expect(postHref).toBeTruthy();
-    
-    // Navigate to the blog post
-    await firstBlogPost.click();
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Extract the slug from the current URL
-    const currentUrl = page.url();
-    const slugMatch = currentUrl.match(/\/post\/([^/]+)/);
-    expect(slugMatch).toBeTruthy();
-    const slug = slugMatch![1];
-    
-    // Find the "Suggest changes" link
-    const article = page.locator('article');
-    const editLink = article.getByRole('link', { name: /Suggest changes/i });
-    await expect(editLink).toBeVisible();
-    
-    // Verify the GitHub edit URL format
-    const editUrl = await editLink.getAttribute('href');
-    expect(editUrl).toBeTruthy();
-    
-    // Expected format: https://github.com/FridljDa/FridljDa.github.io/edit/master/src/content/blog/{slug}.mdx
-    const expectedUrlPattern = new RegExp(
-      `^https://github\\.com/FridljDa/FridljDa\\.github\\.io/edit/master/src/content/blog/${slug}\\.mdx$`
-    );
-    expect(editUrl).toMatch(expectedUrlPattern);
-  });
-
-  test('should open GitHub edit link in new tab', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    const firstBlogPost = blogPostLinks.first();
-    await firstBlogPost.click();
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Find the "Suggest changes" link
-    const article = page.locator('article');
-    const editLink = article.getByRole('link', { name: /Suggest changes/i });
-    await expect(editLink).toBeVisible();
-    
-    // Verify the link opens in a new tab
-    const target = await editLink.getAttribute('target');
-    expect(target).toBe('_blank');
-    
-    // Verify security attributes
-    const rel = await editLink.getAttribute('rel');
-    expect(rel).toContain('noopener');
-    expect(rel).toContain('noreferrer');
-  });
-
-  test('should have accessible label for Suggest changes link', async ({ page }) => {
-    // Navigate to a blog post
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    const firstBlogPost = blogPostLinks.first();
-    await firstBlogPost.click();
-    await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-    
-    // Find the "Suggest changes" link
-    const article = page.locator('article');
-    const editLink = article.getByRole('link', { name: /Suggest changes/i });
-    await expect(editLink).toBeVisible();
-    
-    // Verify accessibility attributes
-    const ariaLabel = await editLink.getAttribute('aria-label');
-    expect(ariaLabel).toBe('Suggest changes');
-    
-    const title = await editLink.getAttribute('title');
-    expect(title).toBe('Suggest changes');
-  });
-
-  test('should have correct GitHub edit URL for all blog posts', async ({ page }) => {
-    // Navigate to homepage
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
-    
-    // Get all blog post links
-    const blogPostLinks = page.locator('a[href^="/post/"]');
-    const count = await blogPostLinks.count();
-    expect(count).toBeGreaterThan(0);
-    
-    // Test up to 3 blog posts to verify URL generation works for different slugs
-    const postsToTest = Math.min(3, count);
-    
-    for (let i = 0; i < postsToTest; i++) {
-      // Navigate to homepage to get fresh links
-      await page.goto('/');
-      await page.waitForLoadState('domcontentloaded');
-      
-      const blogPostLinks = page.locator('a[href^="/post/"]');
-      const blogPost = blogPostLinks.nth(i);
-      const postHref = await blogPost.getAttribute('href');
-      expect(postHref).toBeTruthy();
-      
-      // Extract slug from href
-      const slugMatch = postHref!.match(/\/post\/([^/]+)/);
-      expect(slugMatch).toBeTruthy();
-      const slug = slugMatch![1];
-      
-      // Navigate to the blog post
-      await blogPost.click();
-      await page.waitForURL(new RegExp('/post/.*'), { timeout: 10000 });
-      
-      // Find the edit link
-      const article = page.locator('article');
-      const editLink = article.getByRole('link', { name: /Suggest changes/i });
-      await expect(editLink).toBeVisible();
-      
-      // Verify the GitHub edit URL matches the slug
-      const editUrl = await editLink.getAttribute('href');
-      expect(editUrl).toBeTruthy();
-      expect(editUrl).toContain(`/src/content/blog/${slug}.mdx`);
-      expect(editUrl).toMatch(/^https:\/\/github\.com\/FridljDa\/FridljDa\.github\.io\/edit\/master\//);
-    }
   });
 });

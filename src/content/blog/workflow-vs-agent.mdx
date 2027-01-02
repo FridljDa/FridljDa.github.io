@@ -1,6 +1,7 @@
 ---
 title: "Workflow or Agent: Where the Decisions Live"
 pubDate: 2026-04-19T00:00:00.000Z
+featured: 2
 updatedDate: 2026-10-31T00:00:00.000Z
 tags:
   - AI
@@ -31,7 +32,7 @@ The running example is invented to protect the client, but the project behind it
 
 To answer Alex, something has to work out what Alex wants and which account is theirs, check whether it is safe to help, and choose the reply. Each of those steps can be code or the model.
 
-Two facts pushed us toward code. No model was trained on Northstar's escalation rules or on Alex's account. And no test can tell us whether a reply to Alex is right, the way a test suite tells a coding agent its code works: someone who knows the bank has to read the reply. [The Missing Test Suite](/post/the-missing-test-suite) makes the longer argument for the second.
+Two facts pushed us toward code. No model was trained on Northstar's escalation rules or on Alex's account. And no test can tell us whether a reply to Alex is right, the way a test suite tells a coding agent its code works: someone who knows the bank has to read the reply. [The Missing Test Suite](/post/the-missing-test-suite) makes the longer argument for the second, and [the talk on it](/post/the-missing-test-suite/presentation) ends on this post's case for starting with an agent.
 
 The first design we tried left all of it to the model: a single support agent that held every tool (account lookup, security-flag check, send unlock instructions, escalate to security), decided which to call next, and wrote the reply itself.
 
@@ -85,7 +86,7 @@ Before the tree had an Account locked intent, Alex's message landed in "Other", 
 
 *Compare the map in "The agent got the leftovers": the same routes, the default swapped.*
 
-I would invert the default, following Will Larson's [Building an internal agent](https://lethain.com/agents-coordinators/), which starts every workflow with the LLM in charge. A path graduates into a workflow only once it shows up often and the agent handles it unreliably, or when the action is irreversible enough that you don't want a model deciding it. Rarer request types stay with the agent. Anthropic has since [reached the same conclusion](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop).
+I would invert the default, following Will Larson's [Building an internal agent](https://lethain.com/agents-coordinators/), which starts every workflow with the LLM in charge. A path graduates into a workflow only once it shows up often and the agent handles it unreliably, or when the action is irreversible enough that you don't want a model deciding it. Rarer request types stay with the agent. Anthropic has since [reached the same conclusion](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop). Microsoft Research's [Freehand](https://microsoft.github.io/FreeHand/) goes further for coding agents: one bash tool, a prompt of about 200 words and no preset workflows, which they report beats harnesses with more scaffolding. Coding has the test suite that support lacks, so I read it as direction rather than proof.
 
 <DecisionFigure name="default" />
 

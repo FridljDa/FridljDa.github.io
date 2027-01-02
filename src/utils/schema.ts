@@ -1,6 +1,7 @@
 import { SITE, BIOGRAPHY } from '../data/site';
+import type { Publication } from '../data/publications';
 import type { CollectionEntry } from 'astro:content';
-import type { WithContext, Person, Organization, WebSite, CollectionPage, BlogPosting, Article } from 'schema-dts';
+import type { WithContext, Person, Organization, WebSite, CollectionPage, BlogPosting, ScholarlyArticle } from 'schema-dts';
 
 export function generatePersonSchema(): WithContext<Person> {
   return {
@@ -25,7 +26,8 @@ export function generateDetailedPersonSchema(): WithContext<Person> {
     name: BIOGRAPHY.name,
     jobTitle: BIOGRAPHY.role,
     url: SITE.url,
-    description: BIOGRAPHY.bio,
+    // Plain text: links become their words
+    description: BIOGRAPHY.bio.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'),
     sameAs: BIOGRAPHY.social.map((s) => s.url),
     worksFor: {
       '@type': 'Organization',
@@ -102,9 +104,9 @@ export function generateBlogPostingSchema(
       sameAs: BIOGRAPHY.social.map((s) => s.url),
     },
     publisher: {
-      '@type': 'Organization',
-      name: BIOGRAPHY.organization.name,
-      url: BIOGRAPHY.organization.url,
+      '@type': 'Person',
+      name: BIOGRAPHY.name,
+      url: SITE.url,
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
@@ -114,35 +116,20 @@ export function generateBlogPostingSchema(
   };
 }
 
-export function generateArticleSchema(
-  post: CollectionEntry<'blog'>,
-  postUrl: string,
-  postImage: string
-): WithContext<Article> {
+export function generatePublicationSchema(publication: Publication): WithContext<ScholarlyArticle> {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.data.title,
-    description: post.data.description || '',
-    image: postImage,
-    datePublished: post.data.pubDate.toISOString(),
-    dateModified:
-      post.data.updatedDate?.toISOString() ||
-      post.data.pubDate.toISOString(),
-    author: {
-      '@type': 'Person',
-      name: BIOGRAPHY.name,
-      url: SITE.url,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: BIOGRAPHY.organization.name,
-      url: BIOGRAPHY.organization.url,
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': postUrl,
+    '@type': 'ScholarlyArticle',
+    headline: publication.title,
+    abstract: publication.abstract,
+    datePublished: publication.date,
+    url: publication.urlPdf,
+    author: publication.authors.map((name) =>
+      name === BIOGRAPHY.name ? { '@type': 'Person', name, url: SITE.url } : { '@type': 'Person', name }
+    ),
+    isPartOf: {
+      '@type': 'Periodical',
+      name: publication.publicationShort,
     },
   };
 }
-

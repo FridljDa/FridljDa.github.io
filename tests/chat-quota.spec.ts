@@ -1,5 +1,12 @@
 import { test, expect, type Route } from '@playwright/test';
 import { expandChatAndAcceptConsent } from './helpers/chat';
+import {
+  getVisitorQuota,
+  QUESTIONS_PER_VISITOR,
+  returnQuestion,
+  takeQuestion,
+  visitorAddress,
+} from '../src/utils/visitor-quota';
 
 const RESETS_AT = '2030-01-01T08:00:00.000Z';
 
@@ -76,5 +83,31 @@ test.describe('Chat quota', () => {
     await expect(page.getByTestId('chat-quota')).toHaveText('0 questions left today');
     await expect(chatInput).toBeDisabled();
     await expect(chatInput).toHaveAttribute('placeholder', /Daily quota used up until/);
+  });
+});
+
+test.describe('Chat questions per visitor', () => {
+  const day = new Date('2030-01-01T12:00:00Z');
+  const nextDay = new Date('2030-01-02T12:00:00Z');
+
+  test('a visitor runs out without affecting others, and starts again the next day', () => {
+    for (let i = 0; i < QUESTIONS_PER_VISITOR; i++) expect(takeQuestion('192.0.2.1', day)).toBe(true);
+    expect(takeQuestion('192.0.2.1', day)).toBe(false);
+    expect(getVisitorQuota('192.0.2.1', day)).toMatchObject({ remaining: 0, exhausted: true });
+
+    expect(getVisitorQuota('192.0.2.2', day)).toMatchObject({ remaining: QUESTIONS_PER_VISITOR, exhausted: false });
+
+    returnQuestion('192.0.2.1', day);
+    expect(getVisitorQuota('192.0.2.1', day)).toMatchObject({ remaining: 1, exhausted: false });
+
+    expect(getVisitorQuota('192.0.2.1', nextDay).remaining).toBe(QUESTIONS_PER_VISITOR);
+  });
+
+  test('the address Cloudflare sets wins over one a visitor can make up', () => {
+    const request = (headers: Record<string, string>) => new Request('http://localhost/', { headers });
+    const madeUp = { 'x-forwarded-for': '203.0.113.9, 198.51.100.1' };
+    expect(visitorAddress(request({ ...madeUp, 'cf-connecting-ip': '192.0.2.1' }), '10.0.0.1')).toBe('192.0.2.1');
+    expect(visitorAddress(request(madeUp), '10.0.0.1')).toBe('203.0.113.9');
+    expect(visitorAddress(request({}), '10.0.0.1')).toBe('10.0.0.1');
   });
 });
