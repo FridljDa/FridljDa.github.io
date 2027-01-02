@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { test, expect } from '@playwright/test';
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { currentPosition, EXPERIENCE, experienceAt, type ExperienceItem } from '../src/data/experience';
 
 /**
@@ -82,7 +82,7 @@ test.describe('Pages for agents', () => {
 test.describe('Experience data', () => {
   test('the résumé only lists positions the site has, with the same dates', () => {
     type Entry = { company?: string; institution?: string; start_date: string; end_date: string };
-    const { cv } = yaml.load(fs.readFileSync(path.join(process.cwd(), 'public/uploads/cv.yaml'), 'utf-8')) as {
+    const { cv } = load(fs.readFileSync(path.join(process.cwd(), 'public/uploads/cv.yaml'), 'utf-8')) as {
       cv: { sections: Record<string, Entry[]> };
     };
     // The résumé's experience sections go by different names from version to version.
