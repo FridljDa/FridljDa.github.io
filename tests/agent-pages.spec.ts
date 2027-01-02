@@ -63,6 +63,19 @@ test.describe('Pages for agents', () => {
     expect(markdown).toContain(`> **Figure:** ${label}`);
   });
 
+  test('a page points to its Markdown, and serves it to a client that asks', async ({ request }) => {
+    for (const [page, markdown] of [['/', '/index.md'], [`/post/${posts[0]}`, `/post/${posts[0]}.md`]]) {
+      const html = await request.get(page, { headers: { accept: 'text/html,*/*' } });
+      expect(html.headers()['content-type']).toContain('text/html');
+      expect(await html.text()).toMatch(new RegExp(`<link rel="alternate" type="text/markdown" href="[^"]*${markdown}"`));
+
+      const asked = await request.get(page, { headers: { accept: 'text/markdown, text/html, */*' } });
+      expect(asked.headers()['content-type']).toContain('text/markdown');
+      expect(asked.headers()['vary']).toContain('Accept');
+      expect(await asked.text()).toBe(await (await request.get(markdown)).text());
+    }
+  });
+
   test('llms.txt lists every post', async ({ request }) => {
     const llms = await (await request.get('/llms.txt')).text();
     for (const post of posts) {
