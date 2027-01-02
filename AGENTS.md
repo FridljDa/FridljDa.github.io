@@ -16,6 +16,9 @@ Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
 - `npm run dev` serves http://localhost:4321. The chat needs `GEMINI_API_KEY`,
   and the real quota is small: use `npm run dev:fake`, which runs the chat against
   a fake Gemini (`scripts/fake-gemini.mjs`), unless you need a real answer.
+- `dev` and `preview` pass `--ignore-lock` to keep the server in the foreground.
+  Without it, Astro moves a server that an agent starts into the background,
+  which stops the fake Gemini and `npm test`'s own server.
 - Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
   The tests use the server on port 4321 and start the dev server if there is none.
   The type check also fails on unused imports, variables and parameters: delete
