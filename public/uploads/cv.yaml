@@ -9,30 +9,30 @@ cv:
       username: FridljDa
   sections:
     summary:
-      - "AI engineer building production systems in Python and Rust, with a mathematician's rigor about whether they work. My proudest work to date: an LLM-based customer-support system I took from discovery to live production as the sole AI engineer, drafting resolutions for 800+ B2C tickets in its first three months at ~87% reviewer approval."
-    industry_experience:
+      - "I help companies facing an acute bottleneck find where AI pays off: I build a proof of concept in a fixed time budget, typically two months, and often take it to production and generate value for the client within that budget. My proudest work so far: a customer-support automation, built as sole AI engineer, that processed 811 live tickets in its first three months, with 86.6% of in-scope drafts approved by reviewers."
+    software_development_experience:
       - company: TNG Technology Consulting
         position: AI Engineer - Software Consultant
         location: Munich, Germany
         start_date: 2025-12
         end_date: present
-        summary: "Building AI and predictive-analytics systems for clients and for TNG, from discovery through live operation."
+        summary: "AI systems for clients and TNG: support automation, manufacturing scrap analytics, an internal agent platform."
         highlights:
-          - "Architected a customer-support system for a SaaS company as a hybrid: deterministic paths for the recurring-intent majority, agentic fallback for the long tail, every draft reviewed by staff before customer contact."
-          - "Built a feedback-driven improvement loop: reviewer corrections became shipped code changes, each gated against a growing Langfuse evaluation suite, on Temporal workflows that pause for staff sign-off."
-          - "Sole engineer on a scrap-prediction proof of concept for a manufacturer: across ~40 benchmarked models, order attributes fixed at booking matched the full sensor set, steering the client toward tracking raw-material batches."
-          - "One of three developers on an internal sandboxed platform (Tauri/React, Rust) for agentic workflows on sensitive local files; it cleared a 15-person adversarial red-team, unlocking expansion beyond the pilot."
-          - "Scaled a retailer's cashier-fraud anomaly scoring from a 7-store sample to its full estate via SQL Server aggregation."
+          - "Architected the [support automation](https://danielfridljand.de/post/first-level-support-automation) in Python and took it to production in April 2026: deterministic paths for the >80% of tickets with a known intent, an agentic fallback for the long tail, and nothing reached a customer without staff approval. Daily volume rose ~5x after an internal CEO showcase."
+          - "Built a loop in which a nightly coding-agent run turned reviewer rejections, plus my implementation plan, into eval-gated pull requests, so [every reviewer rejection became a regression test](https://danielfridljand.de/post/the-missing-test-suite)."
+          - "Orchestrated multi-step [resolutions on Temporal](https://danielfridljand.de/post/temporal-human-in-the-loop) with durable retries and deterministic replay, pausing mid-workflow for staff sign-off before any resolution ran; migrated the persistence layer under live load, bringing reviewer requests back under 2 minutes."
+          - "Sole engineer on a scrap-prediction proof of concept: benchmarked ~40 model combinations and showed with five methods that [scrap is predictable](https://danielfridljand.de/post/scrap-conditional-independence) mainly from order attributes fixed at booking."
+          - "Co-built an internal sandboxed agent platform (Tauri/React, Rust) that cleared a 15-person red-team, unlocking approval for a department-wide rollout; co-developed an LLM offer-review service on Kubernetes."
       - company: TNG Technology Consulting
         position: Platform Engineer - Software Consultant
         location: Munich, Germany
         start_date: 2024-12
         end_date: 2025-12
-        summary: "Platform engineer on a multi-team program modernizing a global supply-chain application from Java 8 to 17."
+        summary: "Platform engineer on a multi-team program modernizing a supply-chain application from Java 8 to 17."
         highlights:
-          - "Deployed a JFrog Artifactory proxy in three days after the work had been repeatedly postponed as too costly, cutting a recurring CI step from eight hours to 30 seconds — saving each developer ~1–2 hours a week."
-          - "Added OWASP dependency scanning to the Jenkins pipeline and built Grafana dashboards over Prometheus metrics, giving stakeholders visibility of CVE reduction throughout the migration."
-    research_experience:
+          - "Delivered in three days a JFrog Artifactory proxy that had been scoped as a multi-month migration, cutting a recurring CI step from eight hours to 30 seconds — saving each developer ~1–2 hours a week."
+          - "Built the CVE dashboards lead developers used to show management the modernization's progress, wiring OWASP dependency scans from the Jenkins pipeline through Prometheus into Grafana."
+    data_science_experience:
       - company: Stanford University School of Medicine
         position: Research Data Analyst - Environmental Epidemiology
         location: Palo Alto, USA
@@ -40,8 +40,8 @@ cv:
         end_date: 2023-12
         summary: "Statistical analysis and data tooling for a national study of air pollution and mortality inequality."
         highlights:
-          - "Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024), which found that over half the Black–White age-adjusted mortality gap in the US is attributable to fine-particulate air pollution."
-          - "Built a reproducible pipeline integrating 63M+ death records with pollution estimates and demographic data; open-sourced the analysis code and interactive R Shiny explorer."
+          - "Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024), which found that over half the Black–White age-adjusted mortality gap in the US is attributable to fine-particulate air pollution; wrote the initial manuscript and led the revise-and-resubmit."
+          - "Built a reproducible pipeline integrating 63M+ death records with pollution estimates and demographic data; open-sourced the [analysis code](https://github.com/FridljDa/pm25_inequality) and interactive R Shiny explorer."
       - company: European Molecular Biology Laboratory (EMBL)
         position: Research Data Analyst - Statistical Genomics (Master's Thesis)
         location: Heidelberg, Germany
@@ -49,7 +49,7 @@ cv:
         end_date: 2022-05
         summary: "Research on multiple-testing methods for large-scale genomics."
         highlights:
-          - "Developed IHW-Forest, a random-forest hypothesis-weighting method with its splitting and weighting logic written in C++ via Rcpp — it recovered over 30% more discoveries than standard corrections."
+          - "Implemented [IHW-Forest](https://danielfridljand.de/post/ihw-forest-master-thesis) (R, C++ via Rcpp), a multi-covariate extension of hypothesis weighting: on ~16 billion genomic tests it made more discoveries than quantile binning wherever both ran."
     education:
       - institution: University of Heidelberg
         area: Mathematics
@@ -58,18 +58,18 @@ cv:
         start_date: 2020-10
         end_date: 2023-05
         highlights:
-          - "Grade: 1.0. Exchange studies at Yale and Hebrew University of Jerusalem."
+          - "Grade: 1.0. Yale exchange year (Honors grades); exchange semester at the Hebrew University of Jerusalem during the B.Sc."
     skills:
       - label: Stack
-        details: "Python (scikit-learn, PydanticAI), Rust, TypeScript/React, Java, SQL, R, C++"
+        details: "Python, Rust, Java, TypeScript/React, C++"
       - label: Systems and delivery
-        details: "Temporal, Langfuse, Kubernetes, Jenkins, Grafana/Prometheus"
+        details: "Kubernetes, Jenkins, Grafana/Prometheus, Temporal, Langfuse"
 design:
   theme: sb2nov
   page:
-    size: us-letter
-    top_margin: 1.5cm
-    bottom_margin: 1.5cm
+    size: a4
+    top_margin: 1.0cm
+    bottom_margin: 1.0cm
     left_margin: 1.5cm
     right_margin: 1.5cm
     show_footer: false
@@ -162,5 +162,5 @@ design:
 locale:
   language: english
 settings:
-  current_date: '2026-10-02'
+  current_date: '2026-10-21'
   bold_keywords: []
