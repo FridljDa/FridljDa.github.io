@@ -54,7 +54,7 @@
     "remotion": "4.0.525",
     "reveal.js": "^6.0.2",
     "schema-dts": "^1.1.5",
-    "tailwindcss": "^4.2.1",
+    "tailwindcss": "^4.3.5",
     "turndown": "^7.2.4",
     "typescript": "^6.0.3",
     "unified": "^11.0.6",
