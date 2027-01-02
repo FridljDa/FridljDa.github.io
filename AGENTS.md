@@ -13,8 +13,9 @@ An Astro site rendered on request, with React components, Tailwind and MDX posts
 Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
 
 - Start a branch from an up-to-date `origin/master`.
-- `npm run dev` serves http://localhost:4321. The chat needs `GEMINI_API_KEY`;
-  everything else works without it.
+- `npm run dev` serves http://localhost:4321. The chat needs `GEMINI_API_KEY`,
+  and the real quota is small: use `npm run dev:fake`, which runs the chat against
+  a fake Gemini (`scripts/fake-gemini.mjs`), unless you need a real answer.
 - Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
   The tests use the server on port 4321 and start the dev server if there is none.
   The type check also fails on unused imports, variables and parameters: delete

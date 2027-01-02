@@ -30,10 +30,14 @@ npm run dev
 
 The site will be available at `http://localhost:4321`.
 
+To try the chat without an API key or using up the quota, run `npm run dev:fake`
+instead. It answers every question with a fake answer, and a question containing
+`[quota]` as if the day's quota were used up.
+
 ## Features
 
 - **Server-Side Rendering (SSR)** - Built with Astro 6.x SSR mode
-- **AI Chat** - Interactive chat powered by Google Gemini API. The chat header shows how many questions are left today on the shared free Gemini quota (per-model limits in `src/utils/gemini-quota.ts`)
+- **AI Chat** - Interactive chat powered by Google Gemini API. All visitors share the free Gemini quota (per-model limits in `src/utils/gemini-quota.ts`), and each can ask `QUESTIONS_PER_VISITOR` a day (`src/utils/visitor-quota.ts`). The chat header shows how many are left
 - **Blog** - MDX-based blog posts with math support (KaTeX)
 - **Responsive Design** - Built with Tailwind CSS
 
@@ -47,7 +51,9 @@ The live site is available at: **https://danielfridljand.de/**
 npm test
 ```
 
-The tests use the server on port 4321 and start the dev server if there is none.
+The tests use the server on port 4321 and start the dev server with a fake
+Gemini if there is none. They never ask the real one: if your own server runs
+without the fake, the tests that need it are skipped.
 One test checks the build's cache headers and is skipped on the dev server; to
 run it too, serve the build first with `npm run build && npm run preview`, as CI
 does. The iPhone tests need WebKit: `npx playwright install webkit`.

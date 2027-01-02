@@ -8,9 +8,9 @@ export interface ChatRequest {
 }
 
 export interface GeminiQuota {
-  /** Estimated questions left today across all models, shared by all visitors */
+  /** Estimated questions left today */
   remaining: number;
-  /** Gemini has rejected every model for the rest of the day */
+  /** No question can be asked for the rest of the day */
   exhausted: boolean;
   /** ISO timestamp of the next daily reset */
   resetsAt: string;

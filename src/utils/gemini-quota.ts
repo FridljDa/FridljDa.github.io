@@ -55,7 +55,7 @@ const offsetFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 /** Calendar day (YYYY-MM-DD) in the quota time zone. */
-function quotaDay(now: Date): string {
+export function quotaDay(now: Date): string {
   return dayFormatter.format(now);
 }
 
