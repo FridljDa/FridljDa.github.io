@@ -24,12 +24,23 @@ export interface ExperienceItem {
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
+    title: 'AI Engineer',
+    company: 'calliora',
+    companyUrl: 'https://calliora.com/en/',
+    companyLogo: 'calliora.svg',
+    location: 'Munich, Germany',
+    dateStart: '2027-02-01',
+    bio: 'I work on AI for hospital economics, which connects each case from admission to billing. Before that, I took a customer-support system from discovery to live rollout as the sole AI engineer.',
+    description: `* AI platform for hospital economics: it connects the context of each case from admission to billing.`,
+  },
+  {
     title: 'AI Engineer - Software Consultant',
     company: 'TNG Technology Consulting',
     companyUrl: 'https://www.tngtech.com/en/',
     companyLogo: 'tng_logo.svg',
     location: 'Munich, Germany',
     dateStart: '2025-12-01',
+    dateEnd: '2027-01-31',
     role: 'AI Engineer',
     bio: 'I find where AI actually helps a company, prove it in about two months, and often take it to production. One example: I took a customer-support system from discovery to live rollout as the sole AI engineer.',
     short: `* **Scrap prediction:** A manufacturer wanted to predict its scrap rate. What is known when an order is booked turned out to [predict it as well as all the sensors](/post/scrap-conditional-independence), so the next data to collect is raw-material batches, not more sensors.
