@@ -35,6 +35,12 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* Even a 0.01ms transition moves Mermaid's boxes only after it has measured
+       them, which scatters the diagram. So none at all in there. */
+    .mermaid-chart * {
+      transition-property: none !important;
+    }
   }
 }
 
