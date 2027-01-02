@@ -4,11 +4,6 @@ export const SITE = {
   title: 'Daniel Fridljand',
   description: 'AI engineer building production systems, with a research background in computational oncology, environmental epidemiology, and statistical genomics',
   url: 'https://danielfridljand.de',
-  github: {
-    owner: 'FridljDa',
-    repo: 'FridljDa.github.io',
-    branch: 'master',
-  },
   // Visit counting: https://danielfridljand.goatcounter.com
   goatcounterCode: 'danielfridljand',
 } as const;

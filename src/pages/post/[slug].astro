@@ -3,7 +3,6 @@ import { getCollection, getEntry, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { formatDateLong } from '../../utils/date';
 import ViewAsMarkdown from '../../components/ViewAsMarkdown';
-import EditLink from '../../components/EditLink.astro';
 import { SITE, BIOGRAPHY } from '../../data/site';
 import { generateBlogPostingSchema } from '../../utils/schema';
 import TableOfContents from '../../components/TableOfContents';
@@ -47,9 +46,6 @@ const postImage = shareImage
   : `${SITE.url}/images/avatar.jpg`;
 
 const blogPostingSchema = generateBlogPostingSchema(post, postUrl, postImage);
-
-// Generate GitHub edit URL - simplified to always use .mdx since all blog posts migrated from .md
-const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.repo}/edit/${SITE.github.branch}/src/content/blog/${slug}.mdx`;
 ---
 
 <Layout 
@@ -88,10 +84,7 @@ const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.rep
                 </span>
               ))}
             </div>
-            <div class="flex flex-col gap-2">
-              <ViewAsMarkdown client:load href={`/post/${slug}.md`} />
-              <EditLink editUrl={githubEditUrl} />
-            </div>
+            <ViewAsMarkdown client:load href={`/post/${slug}.md`} />
           </div>
           <h1 class="text-4xl font-bold mb-4 text-heading">
             {post.data.title}
