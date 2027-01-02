@@ -22,7 +22,7 @@ import { renderExperienceDescription } from '../utils/experience-render';
                   alt={exp.company}
                   width={64}
                   height={64}
-                  class="w-16 h-16 object-contain"
+                  class:list={['w-16 h-16 object-contain', { 'dark:invert': exp.logoIsBlack }]}
                   loading="lazy"
                   onerror="this.style.display='none'"
                 />
