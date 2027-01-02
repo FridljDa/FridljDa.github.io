@@ -10,6 +10,7 @@
  * below 100%: rare and new kinds of request, the long tail, keep coming. Not
  * measured data, so there are no axis values and no hover layer.
  */
+import { APPROVAL_CURVE } from './figure-descriptions';
 
 const W = 720;
 const H = 380;
@@ -34,12 +35,7 @@ const steps = Array.from({ length: ROUNDS }, (_, k) => [
 const tailX = x(ROUNDS - 1.4);
 const lastY = y(rate(ROUNDS - 1));
 
-const title = 'First-pass approval rate on new tickets, round after round of grading';
-const desc =
-  'Schematic of what the loop is meant to do, not measured. The share of drafts for new tickets that experts ' +
-  'approve on first review stays flat while a round of drafts is graded and rises when the nightly run ships the ' +
-  'fixes that round exposed. Common requests get fixed first, so each step is smaller than the last, and the rate ' +
-  'levels off below 100%: the long tail of rare and new requests stays.';
+const { title, desc } = APPROVAL_CURVE;
 ---
 
 <figure class="approval-curve not-prose my-8">

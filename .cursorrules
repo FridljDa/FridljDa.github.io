@@ -50,7 +50,7 @@ This is a personal website built with Astro, featuring an AI chat functionality 
 
 ### Resume PDF
 - **Artifact**: `public/uploads/resume.pdf` - Synced from the [CV_management](https://github.com/FridljDa/CV_management) repository (that repo renders the PDF from YAML and pushes it here via PR).
-- **Chat API usage**: `src/pages/api/chat.ts` uses `generateHomePageMarkdown()` which includes CV/resume information from the home page content (biography, experience, publications).
+- **Chat API usage**: `src/pages/api/chat.ts` reads the profile from `src/data/` (`profileToMarkdown()`) and the blog posts, not the résumé.
 
 ### Testing Changes
 To test changes, you can:

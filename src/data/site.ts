@@ -1,3 +1,5 @@
+import { currentPosition } from './experience';
+
 export const SITE = {
   title: 'Daniel Fridljand',
   description: 'AI engineer building production systems, with a research background in computational oncology, environmental epidemiology, and statistical genomics',
@@ -13,16 +15,33 @@ export const SITE = {
 
 export const BIOGRAPHY = {
   name: 'Daniel Fridljand',
-  role: 'AI Engineer',
-  organization: {
-    name: 'TNG Technology Consulting',
-    url: 'https://www.tngtech.com/en/',
+  // Read on each request, so a new job takes over on its first day: see experience.ts.
+  get role(): string {
+    const position = currentPosition();
+    return position.role ?? position.title;
   },
-  bio: 'I work with companies, from SaaS to manufacturing, that face a bottleneck they have to overcome to stay competitive. My job is to find where AI actually helps, build a proof of concept in a fixed budget, typically two months, and often take it to production. My proudest work so far: a customer-support automation I built as sole AI engineer, live since April 2026, with 86.6% of in-scope drafts approved by reviewers.',
+  get organization(): { name: string; url: string } {
+    const { company, companyUrl } = currentPosition();
+    return { name: company, url: companyUrl };
+  },
+  get bio(): string {
+    return currentPosition().bio ?? SITE.description;
+  },
   interests: [
     'Applied AI',
     'Machine Learning',
     'Software Development',
+  ],
+  // The résumé (CV_management) lists the same skills; keep the two in step.
+  skills: [
+    {
+      label: 'Stack',
+      details: 'Python (scikit-learn, PydanticAI), Rust, TypeScript/React, Java, SQL, R, C++',
+    },
+    {
+      label: 'Systems and delivery',
+      details: 'Temporal, Langfuse, Kubernetes, Jenkins, Grafana/Prometheus',
+    },
   ],
   education: [
     {
