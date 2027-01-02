@@ -13,6 +13,7 @@ import {
   generatePublicationSchema,
 } from '../utils/schema';
 import { getHomePagePosts } from '../utils/post-cards';
+import { renderBio } from '../utils/experience-render';
 const { featured, recent, total } = await getHomePagePosts();
 const linkedIn = BIOGRAPHY.social.find((s) => s.name === 'LinkedIn')!;
 
@@ -45,15 +46,22 @@ const detailedPersonSchema = generateDetailedPersonSchema();
       <p class="text-lg md:text-2xl mb-6 md:mb-8">
         {BIOGRAPHY.role} at {BIOGRAPHY.organization.name}
       </p>
-      <p class="text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-6">{BIOGRAPHY.bio}</p>
-      <a
-        href={linkedIn.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-block py-2 underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors"
-      >
-        Message me on LinkedIn
-      </a>
+      <p class="text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-6" set:html={renderBio(BIOGRAPHY.bio)} />
+      <div class="flex flex-wrap justify-center gap-x-8">
+        {[
+          { label: 'Message me on LinkedIn', href: linkedIn.url },
+          { label: 'Résumé (PDF)', href: BIOGRAPHY.resumeUrl },
+        ].map(({ label, href }) => (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block py-2 underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors"
+          >
+            {label}
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 

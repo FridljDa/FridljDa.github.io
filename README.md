@@ -72,5 +72,5 @@ The easiest way to test how the website looks on mobile devices is using browser
 
 ## Resume PDF
 
-The resume PDF at `public/uploads/resume.pdf` is synced from the [CV_management](https://github.com/FridljDa/CV_management) repository. That repo owns CV source and rendering; it pushes the rendered PDF to this site via PR.
+The resume PDF at `public/uploads/resume.pdf` is synced from the CV_management repository, which is private. That repo owns CV source and rendering; it pushes the rendered PDF to this site via PR.
 

@@ -35,3 +35,11 @@ export function renderExperienceDescription(description: string): string {
   });
 }
 
+/** The introduction on the home page's blue panel: one paragraph, links underlined in the text's colour. */
+export function renderBio(bio: string): string {
+  const html = (marked.parseInline(bio) as string).replace(
+    /<a /g,
+    '<a class="underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors" '
+  );
+  return DOMPurify.sanitize(html, { ALLOWED_TAGS: ['a', 'strong', 'em'], ALLOWED_ATTR: ['href', 'class'] });
+}

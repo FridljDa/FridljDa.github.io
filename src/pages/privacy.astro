@@ -2,11 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { SITE, BIOGRAPHY } from '../data/site';
 
-const lastUpdated = new Date().toLocaleDateString('en-GB', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+// Change this whenever the text below changes.
+const lastUpdated = '2 January 2027';
 
 const linkedInUrl = BIOGRAPHY.social.find((s) => s.name === 'LinkedIn')?.url;
 ---
@@ -54,8 +51,8 @@ const linkedInUrl = BIOGRAPHY.social.find((s) => s.name === 'LinkedIn')?.url;
       <h2>Theme preference</h2>
       <p>
         The site follows your device&apos;s light/dark setting by default. If you
-        use the theme toggle, that choice applies only for your current visit and
-        is not stored in your browser.
+        use the theme toggle, your browser remembers that choice until you close
+        the tab. It is never sent to this server.
       </p>
 
       <h2>Visit statistics</h2>

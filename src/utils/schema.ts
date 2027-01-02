@@ -26,7 +26,8 @@ export function generateDetailedPersonSchema(): WithContext<Person> {
     name: BIOGRAPHY.name,
     jobTitle: BIOGRAPHY.role,
     url: SITE.url,
-    description: BIOGRAPHY.bio,
+    // Plain text: links become their words
+    description: BIOGRAPHY.bio.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'),
     sameAs: BIOGRAPHY.social.map((s) => s.url),
     worksFor: {
       '@type': 'Organization',
