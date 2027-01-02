@@ -18,6 +18,21 @@ Setup is in `README.md`, hosting on Render in `DEPLOYMENT.md`.
 - Before a pull request, run `npx tsc --noEmit`, `npm run build` and `npm test`.
   The tests use the server on port 4321 and start the dev server if there is none.
 
+## Three readers: agent, laptop, phone
+
+Every change to the site is for three readers, so consider and check all three:
+
+- **An AI agent** reads `llms.txt`, `index.md`, a post's `.md` and the
+  structured data. It gets the full detail as text, with nothing that only
+  exists in a drawing or behind JavaScript.
+- **A person on a laptop** skims: the point first, detail on demand. Check at
+  about 1440×900.
+- **A person on a phone** has one narrow column: nothing wider than the screen,
+  nothing hidden under the chat button, buttons easy to tap. Check at about
+  390×844.
+
+They may get a different amount of detail, never different facts.
+
 ## Pull requests: merge when CI passes
 
 The owner reviews the deployed site, not pull requests, and iterates from

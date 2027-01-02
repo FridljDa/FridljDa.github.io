@@ -25,12 +25,7 @@ test.describe('Privacy and consent', () => {
     await expect(page.locator('astro-island[component-url*="Chat."]')).not.toHaveAttribute('ssr', '');
 
     const minimizedButton = page.locator('button[aria-label="Open chat"]');
-    if ((page.viewportSize()?.width ?? 768) < 768) {
-      await expect(minimizedButton).toBeVisible();
-    }
-    if (await minimizedButton.isVisible().catch(() => false)) {
-      await minimizedButton.click();
-    }
+    await minimizedButton.click();
 
     await expect(page.getByTestId('chat-consent-panel')).toBeVisible();
     await expect(page.getByTestId('chat-form')).not.toBeVisible();

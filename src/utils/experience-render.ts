@@ -17,7 +17,7 @@ export function renderExperienceDescription(description: string): string {
       /<summary>/g,
       '<summary class="cursor-pointer font-medium text-link-hover">'
     )
-    .replace(/<ul>/g, '<ul class="list-disc list-inside ml-4 mt-2">')
+    .replace(/<ul>/g, '<ul class="list-disc pl-5 mt-2">')
     .replace(/<li>/g, '<li class="mb-1">')
     .replace(
       /<a href="(https?:[^"]+)">/g,

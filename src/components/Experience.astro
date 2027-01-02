@@ -52,8 +52,19 @@ import { renderExperienceDescription } from '../utils/experience-render';
                 </p>
                 <div
                   class="prose prose-sm dark:prose-invert max-w-none text-body"
-                  set:html={renderExperienceDescription(exp.description)}
+                  set:html={renderExperienceDescription(exp.short ?? exp.description)}
                 />
+                {exp.short && (
+                  <details class="mt-3">
+                    <summary class="cursor-pointer text-sm font-medium text-link-hover">
+                      More detail<span class="sr-only"> on {exp.title} at {exp.company}</span>
+                    </summary>
+                    <div
+                      class="prose prose-sm dark:prose-invert max-w-none text-body mt-2"
+                      set:html={renderExperienceDescription(exp.description)}
+                    />
+                  </details>
+                )}
               </div>
             </div>
           </div>
