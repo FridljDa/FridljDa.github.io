@@ -4,6 +4,7 @@ import node from '@astrojs/node';
 import react from '@astrojs/react';
 import tailwind from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeSlug from 'rehype-slug';
@@ -41,6 +42,11 @@ export default defineConfig({
   
   vite: {
     plugins: [tailwind()],
+    // The browsers Tailwind 4 supports. Astro's default target is the newest
+    // ones, which drops the prefixes Safari 16 and 17 need (backdrop-filter).
+    build: {
+      cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'],
+    },
     // Pre-bundled at startup: otherwise the dev server discovers Remotion (and
     // the slides' reveal.js) on a page's first visit, re-bundles it, and fails
     // that page's requests with 504.
@@ -58,18 +64,25 @@ export default defineConfig({
     port: 4321,
   },
   
+  // Keeps a space between inline elements on separate lines, as the components
+  // are written for. Astro 7's default ('jsx') removes it.
+  compressHTML: true,
+
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [
-      rehypeKatex,
-      rehypeSlug,
-      [rehypeAutolinkHeadings, {
-        behavior: 'wrap',
-        properties: {
-          class: 'heading-link'
-        }
-      }]
-    ],
+    // Astro 7's default processor (Sätteri) doesn't run remark and rehype plugins.
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [
+        rehypeKatex,
+        rehypeSlug,
+        [rehypeAutolinkHeadings, {
+          behavior: 'wrap',
+          properties: {
+            class: 'heading-link'
+          }
+        }]
+      ],
+    }),
     shikiConfig: {
       theme: 'github-dark',
       wrap: true
