@@ -5,7 +5,7 @@ const POSTS = readdirSync('src/content/blog').filter((f) => /\.mdx?$/.test(f)).l
 const card = 'a[href^="/post/"] h3';
 
 test.describe('Recent posts and the page of all posts', () => {
-  test('the home page shows the six newest posts and links to all of them', async ({ page }) => {
+  test('the home page shows six recent posts and links to all of them', async ({ page }) => {
     await page.goto('/');
     const recent = page.locator('#posts');
     await expect(recent.getByRole('heading', { name: 'Recent posts' })).toBeVisible();

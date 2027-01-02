@@ -10,7 +10,8 @@ const blog = defineCollection({
     description: z.string().optional(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    featured: z.boolean().default(false),
+    // Pins the post above the recent ones on the home page, in this order.
+    featured: z.number().int().positive().optional(),
     tags: z.array(z.string()).default([]),
     image: z.string().optional(),
     // For link previews, where `image` is a format some of them handle poorly (WebP).

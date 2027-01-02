@@ -3,10 +3,23 @@ import type { BlogPost } from '../components/BlogPostsSection';
 import { calculateReadingTime } from './reading-time';
 import { readBlogPostFile, extractMarkdownContent } from './content-reader';
 
-/** How many of the newest posts the home page shows. */
+/** How many posts the home page shows below the pinned ones. */
 export const RECENT_POSTS = 6; // tests/posts-page.spec.ts checks this count
 /** How many posts one page of /posts shows. */
 export const POSTS_PER_PAGE = 50;
+
+/** The home page's posts: the pinned ones in their order, and the newest of the rest. */
+export async function getHomePagePosts(): Promise<{ featured: BlogPost[]; recent: BlogPost[]; total: number }> {
+  const cards = await getPostCards();
+  const place = new Map<string, number | undefined>(
+    (await getCollection('blog')).map((post: CollectionEntry<'blog'>) => [post.id, post.data.featured])
+  );
+  return {
+    featured: cards.filter((c) => place.get(c.slug)).sort((a, b) => place.get(a.slug)! - place.get(b.slug)!),
+    recent: cards.filter((c) => !place.get(c.slug)).slice(0, RECENT_POSTS),
+    total: cards.length,
+  };
+}
 
 /** Every blog post as a card, newest first. */
 export async function getPostCards(): Promise<BlogPost[]> {

@@ -15,16 +15,13 @@ function ChatContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasConsent, setHasConsent] = useState(false);
   const [quota, setQuota] = useState<GeminiQuota | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.innerWidth < 768) {
-      setIsMinimized(true);
-    }
     setHasConsent(sessionStorage.getItem(CHAT_CONSENT_KEY) === 'true');
   }, []);
 
