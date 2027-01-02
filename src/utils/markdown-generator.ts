@@ -212,7 +212,7 @@ export async function getBlogPostRawMarkdown(
     `author: ${BIOGRAPHY.name}`,
     `pubDate: ${pubDate.toISOString()}`,
     updatedDate && `updatedDate: ${updatedDate.toISOString()}`,
-    tags.length > 0 && `tags:\n${tags.map((tag) => `  - ${JSON.stringify(tag)}`).join('\n')}`,
+    tags.length > 0 && `tags:\n${tags.map((tag: string) => `  - ${JSON.stringify(tag)}`).join('\n')}`,
     image && `image: ${absoluteUrl(image)}`,
   ].filter(Boolean);
 

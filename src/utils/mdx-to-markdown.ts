@@ -93,7 +93,7 @@ const map =
 
 function table(component: ComponentType): string {
   const rows = [...renderToStaticMarkup(createElement(component)).matchAll(/<tr>(.*?)<\/tr>/gs)].map((row) =>
-    [...row[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map((cell) => decode(cell[1].replace(/<[^>]+>/g, '')))
+    [...row[1].matchAll(/<t[hd][^>]*>([^<]*)<\/t[hd]>/g)].map((cell) => decode(cell[1]))
   );
   const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
   return [line(rows[0]), line(rows[0].map(() => '---')), ...rows.slice(1).map(line)].join('\n');

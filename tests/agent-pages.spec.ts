@@ -49,7 +49,8 @@ test.describe('Pages for agents', () => {
 
       const text = withoutCode(markdown);
       expect(text.match(/<\/?[A-Z][A-Za-z]*[^>]*>/g), `${post}: component code`).toBeNull();
-      expect(text.match(/^(import|export) .*|\{\/\*|(className|style)=/gm), `${post}: MDX syntax`).toBeNull();
+      expect(text.match(/^(?:import|export) .*/gm), `${post}: imports`).toBeNull();
+      expect(text.match(/\{\/\*|className=|style=/g), `${post}: JSX syntax`).toBeNull();
       expect(text.match(/\]\(\/[^)]*\)/g), `${post}: relative links`).toBeNull();
     }
   });
