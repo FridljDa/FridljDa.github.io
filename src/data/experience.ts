@@ -120,8 +120,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2020-10-01',
     dateEnd: '2023-05-31',
     description: `* Grade: 1.0 (full marks).
-* Master's thesis: ['Better multiple Testing: Using multivariate co-data for hypothesis weighting'](/post/ihw-forest-master-thesis), conducted at EMBL.
-* Award: [Baden-Württemberg Stipend](https://www.bw-stipendium.de/en/).`,
+* Master's thesis: ['Better multiple Testing: Using multivariate co-data for hypothesis weighting'](/post/ihw-forest-master-thesis), conducted at EMBL.`,
   },
   {
     title: 'Exchange Student',
