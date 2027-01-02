@@ -28,7 +28,7 @@
     "@astrojs/react": "^5.0.7",
     "@google/genai": "^3.3.0",
     "@remotion/player": "4.0.550",
-    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/typography": "^0.5.20",
     "astro": "^6.4.5",
     "consola": "^3.4.2",
     "date-fns": "^4.4.0",
