@@ -40,7 +40,7 @@ cv:
         end_date: 2023-12
         summary: "Statistical analysis and data tooling for a national study of air pollution and mortality inequality."
         highlights:
-          - "Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024), which found that over half the Black–White age-adjusted mortality gap in the US is attributable to fine-particulate air pollution; wrote the initial manuscript and led the revise-and-resubmit."
+          - "Led the statistical analysis as co-first author of a [*Nature Medicine* paper](https://www.nature.com/articles/s41591-024-03117-0) (2024), which found that over half the Black–White age-adjusted mortality gap in the US was attributable to fine-particulate air pollution from 2000 to 2011; wrote the initial manuscript and led the revise-and-resubmit."
           - "Built a reproducible pipeline integrating 63M+ death records with pollution estimates and demographic data; open-sourced the [analysis code](https://github.com/FridljDa/pm25_inequality) and interactive R Shiny explorer."
       - company: European Molecular Biology Laboratory (EMBL)
         position: Research Data Analyst - Statistical Genomics (Master's Thesis)
