@@ -29,7 +29,7 @@ await Promise.all(
     // A bundled package ships inside its parent, whose age is checked.
     if (inBundle) return;
     if (!resolved?.startsWith(`${REGISTRY}${name}/-/`)) return problems.push(`${id}: not from the npm registry`);
-    const response = await fetch(REGISTRY + name.replace('/', '%2F'));
+    const response = await fetch(REGISTRY + encodeURIComponent(name));
     const published = response.ok && (await response.json()).time?.[version];
     if (!published) return problems.push(`${id}: no publish date found`);
     const days = Math.floor((Date.now() - Date.parse(published)) / 86_400_000);
