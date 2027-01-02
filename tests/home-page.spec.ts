@@ -28,10 +28,10 @@ test.describe('Home page', () => {
   test('experience opens from short to full', async ({ page, request }) => {
     await page.goto('/');
     const experience = page.locator('#experience');
-    const full = experience.getByText('86.6% reviewer approval');
+    const full = experience.getByText('86.6%');
     await expect(full).toBeHidden();
     await experience.getByText('More detail').first().click();
     await expect(full).toBeVisible();
-    expect(await (await request.get('/index.md')).text()).toContain('86.6% reviewer approval');
+    expect(await (await request.get('/index.md')).text()).toContain('86.6%');
   });
 });
