@@ -13,6 +13,8 @@ export interface ExperienceItem {
   company: string;
   companyUrl: string;
   companyLogo: string;
+  /** The logo is black only, so dark mode inverts it. */
+  logoIsBlack?: boolean;
   location: string;
   dateStart: string;
   dateEnd?: string;
@@ -28,6 +30,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: 'calliora',
     companyUrl: 'https://calliora.com/en/',
     companyLogo: 'calliora.svg',
+    logoIsBlack: true,
     location: 'Munich, Germany',
     dateStart: '2027-02-01',
     bio: 'I work on AI for hospital economics, which connects each case from admission to billing. Before that, I took a customer-support system from discovery to live rollout as the sole AI engineer.',
