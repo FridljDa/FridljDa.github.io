@@ -197,7 +197,7 @@ Host: auth.crm.example.com
 
 </CodeMarks>
 
-`n` and `e` are the RSA public key. Publishing it is safe: it can check signatures, not make them.
+`n` and `e` are the RSA public key. Publishing it is safe: it can [check signatures, not make them](/post/signing-a-file-two-black-boxes).
 
 **Step 6: check the token.** The API picks the key the token's header names as <Mark c="teal">kid</Mark>, verifies the signature with it, then checks the claims: issued by the right server, addressed to this API, not expired. Only then does it look at `scope`. No call to the auth server is needed, which is what JWTs buy.
 
