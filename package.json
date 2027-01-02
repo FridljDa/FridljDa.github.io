@@ -51,7 +51,7 @@
     "remark-math": "^6.0.0",
     "remark-mdx": "^3.2.0",
     "remark-parse": "^11.0.0",
-    "remotion": "4.0.525",
+    "remotion": "4.0.550",
     "reveal.js": "^6.0.2",
     "schema-dts": "^2.1.0",
     "tailwindcss": "^4.3.5",
