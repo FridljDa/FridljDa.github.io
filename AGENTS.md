@@ -25,6 +25,26 @@ that the pixels match, and in a post's frontmatter keep the PNG as
 
 Assets live under `src/assets/images/` with `public/images` symlinked for stable `/images/...` URLs in MDX and frontmatter. Do not reintroduce responsive image optimization without explicit owner approval.
 
+## Facts: written once, generated everywhere else
+
+`src/data/` holds the facts about the owner. The home page, `index.md`,
+`llms.txt`, the structured data and the chat's context are generated from it, and
+each post's `.md` from its MDX, so never write such a fact (an employer, a
+number, a list of posts) into a page or a static file by hand.
+
+- **Jobs:** `src/data/experience.ts`. `short` is what people see first and
+  `description` is the full record for agents; both state the same facts. The
+  current job follows from the dates, so a new one is added ahead of time and
+  appears on its `dateStart`.
+- **Figures in `.md` files:** each becomes the description it gives screen
+  readers (`src/utils/mdx-to-markdown.ts`). Add a new component there.
+- **Résumé:** `public/uploads/cv.yaml` and `resume.pdf` are synced from the
+  CV_management repo, so change them there, not here.
+
+`tests/agent-pages.spec.ts` fails on component code left in a post's Markdown,
+a post missing from `llms.txt`, or an employer or date in the résumé that
+differs from the site.
+
 ## Adaptations (LinkedIn, presentations)
 
 LinkedIn versions of blog posts are written by hand: read `src/content/adaptations/linkedin/AGENTS.md` before writing one. So are slides for a talk on a post: `src/content/adaptations/presentation/AGENTS.md`.

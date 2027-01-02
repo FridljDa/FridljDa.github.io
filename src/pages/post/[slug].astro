@@ -4,12 +4,8 @@ import Layout from '../../layouts/Layout.astro';
 import { formatDateLong } from '../../utils/date';
 import ViewAsMarkdown from '../../components/ViewAsMarkdown';
 import EditLink from '../../components/EditLink.astro';
-import { getBlogPostRawMarkdown } from '../../utils/markdown-generator';
 import { SITE, BIOGRAPHY } from '../../data/site';
-import {
-  generateBlogPostingSchema,
-  generateArticleSchema,
-} from '../../utils/schema';
+import { generateBlogPostingSchema } from '../../utils/schema';
 import TableOfContents from '../../components/TableOfContents';
 import { calculateReadingTime, formatReadingTime } from '../../utils/reading-time';
 import { readBlogPostFile, extractMarkdownContent } from '../../utils/content-reader';
@@ -31,7 +27,6 @@ if (!post) {
 const { Content } = await render(post);
 // Slides from a talk on the post, if there was one: the header links them.
 const deck = await getEntry('presentation', post.id);
-const postMarkdown = await getBlogPostRawMarkdown(post);
 
 // Calculate reading time
 let readingTime: number | undefined;
@@ -52,7 +47,6 @@ const postImage = shareImage
   : `${SITE.url}/images/avatar.jpg`;
 
 const blogPostingSchema = generateBlogPostingSchema(post, postUrl, postImage);
-const articleSchema = generateArticleSchema(post, postUrl, postImage);
 
 // Generate GitHub edit URL - simplified to always use .mdx since all blog posts migrated from .md
 const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.repo}/edit/${SITE.github.branch}/src/content/blog/${slug}.mdx`;
@@ -67,9 +61,6 @@ const githubEditUrl = `https://github.com/${SITE.github.owner}/${SITE.github.rep
 >
   {/* AI discoverability: JSON-LD structured data for BlogPosting */}
   <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />
-  
-  {/* AI discoverability: JSON-LD structured data for Article (alternative schema) */}
-  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
   
   {/* AI discoverability: Article-specific meta tags */}
   <link rel="alternate" type="text/markdown" href={postMarkdownUrl} />

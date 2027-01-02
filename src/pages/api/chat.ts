@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { GoogleGenAI, type Content } from '@google/genai';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getBlogPostRawMarkdown } from '../../utils/markdown-generator';
-import { cvYamlToMarkdown } from '../../utils/cv-reader';
+import { getBlogPostRawMarkdown, profileToMarkdown } from '../../utils/markdown-generator';
+import { BIOGRAPHY } from '../../data/site';
 import { logger } from '../../utils/logger';
 import { getEnvVar } from '../../utils/env';
 import {
@@ -98,7 +98,7 @@ export const POST: APIRoute = async ({ request }) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const blogPosts = await getCollection('blog');
-    const cvMarkdown = cvYamlToMarkdown();
+    const profileMarkdown = profileToMarkdown();
 
     const blogPostsMarkdown = await Promise.all(
       blogPosts.map(async (post: CollectionEntry<'blog'>) => {
@@ -115,8 +115,8 @@ export const POST: APIRoute = async ({ request }) => {
     const allBlogPostsMarkdown = blogPostsMarkdown.join('\n');
 
     const systemInstruction = `
-      You are a professional AI assistant representing Daniel Fridljand, an AI Engineer at TNG Technology Consulting with a strong academic background in mathematics, statistics, and bioinformatics.
-      Your goal is to answer questions about Daniel's experience, skills, background, publications, certifications, projects, and blog posts based *strictly* on the provided content.
+      You are a professional AI assistant representing ${BIOGRAPHY.name} (${BIOGRAPHY.role} at ${BIOGRAPHY.organization.name}), with a strong academic background in mathematics, statistics, and bioinformatics.
+      Your goal is to answer questions about Daniel's experience, skills, background, publications, and blog posts based *strictly* on the provided content.
         
       tone: Professional, concise, yet approachable.
       rules:  
@@ -124,12 +124,12 @@ export const POST: APIRoute = async ({ request }) => {
       - If the answer is not in the provided content, explicitly state: "I don't see that information in the available content."
       - Do not hallucinate or invent experiences.
       - You have access to:
-        1. Daniel's detailed CV/resume (experience, education, skills, certifications, teaching, publications, projects)
+        1. Daniel's full profile (biography, experience, education, skills, publications)
         2. Full blog post content
 
 ${challengeNote}
-      === CV/RESUME (detailed) ===
-      ${cvMarkdown}
+      === PROFILE ===
+      ${profileMarkdown}
       
       === BLOG POSTS (FULL CONTENT) ===
       ${allBlogPostsMarkdown}

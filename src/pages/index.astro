@@ -4,29 +4,22 @@ import Biography from '../components/Biography.astro';
 import Experience from '../components/Experience.astro';
 import RecentPosts from '../components/RecentPosts.astro';
 import PublicationCard from '../components/PublicationCard.astro';
-import ViewAsMarkdown from '../components/ViewAsMarkdown';
-import { getCollection } from 'astro:content';
 import { PUBLICATIONS } from '../data/publications';
-import { SITE } from '../data/site';
-import { generateHomePageMarkdown } from '../utils/markdown-generator';
+import { BIOGRAPHY, SITE } from '../data/site';
 import {
   generateCollectionPageSchema,
   generateDetailedPersonSchema,
+  generatePublicationSchema,
 } from '../utils/schema';
 import { getPostCards, RECENT_POSTS } from '../utils/post-cards';
-const blogPosts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-);
-
 const postCards = await getPostCards();
 
-const homePageMarkdown = generateHomePageMarkdown(blogPosts);
 const collectionPageSchema = generateCollectionPageSchema();
 const detailedPersonSchema = generateDetailedPersonSchema();
 ---
 
 <Layout 
-  title="Daniel Fridljand - AI Engineer"
+  title={`${BIOGRAPHY.name} - ${BIOGRAPHY.role}`}
   description={SITE.description}
   url={SITE.url}
 >
@@ -35,6 +28,11 @@ const detailedPersonSchema = generateDetailedPersonSchema();
   
   {/* AI discoverability: JSON-LD structured data for detailed Person information */}
   <script type="application/ld+json" set:html={JSON.stringify(detailedPersonSchema)} />
+
+  {/* AI discoverability: JSON-LD structured data for each publication */}
+  {PUBLICATIONS.map((pub) => (
+    <script type="application/ld+json" set:html={JSON.stringify(generatePublicationSchema(pub))} />
+  ))}
   <section
     id="home"
     class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#004ba0] to-[#1976d2] text-white scroll-mt-20"

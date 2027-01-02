@@ -8,6 +8,7 @@
  * of responses in each weekly demo. Not measured data, so there are no axis
  * values and no hover layer.
  */
+import { SHADOW_TIMELINE } from './figure-descriptions';
 
 type Point = [t: number, count: number];
 
@@ -52,13 +53,7 @@ const noteX = x(GAP_AT) - 12;
 const noteY = gapBottom - 28;
 const bracketY = plot.bottom + 34;
 
-const title = 'Responses reviewed by experts over time, shadow first versus shadow after offline tuning';
-const desc =
-  'Schematic. Both projects start at the same time and have the same reviewer capacity. One goes into shadow ' +
-  'deployment almost immediately, and experts grade and comment on its responses from then on. The other spends ' +
-  'the first stretch iterating offline, with experts seeing only a handful of responses in each weekly demo, and ' +
-  'only then goes into shadow. From that point both collect at the same rate, so the lead from the early start is ' +
-  'never made up.';
+const { title, desc } = SHADOW_TIMELINE;
 ---
 
 <figure class="shadow-timeline not-prose my-8">
