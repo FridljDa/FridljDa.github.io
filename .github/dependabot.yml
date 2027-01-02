@@ -11,6 +11,12 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
+    # Remotion refuses to run with two versions of its packages, so they move together.
+    groups:
+      remotion:
+        patterns:
+          - "remotion"
+          - "@remotion/*"
     target-branch: "master"
     commit-message:
       prefix: "chore"
