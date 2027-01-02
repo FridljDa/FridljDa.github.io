@@ -120,7 +120,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2020-10-01',
     dateEnd: '2023-05-31',
     description: `* Grade: 1.0 (full marks).
-* Master's thesis: 'Better multiple Testing: Using multivariate co-data for hypothesis weighting', conducted at EMBL.
+* Master's thesis: ['Better multiple Testing: Using multivariate co-data for hypothesis weighting'](/post/ihw-forest-master-thesis), conducted at EMBL.
 * Awards: Gerhard C. Starck Foundation Stipend, Baden-Württemberg Stipend.`,
   },
   {
@@ -142,7 +142,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     dateStart: '2017-10-01',
     dateEnd: '2020-09-30',
     description: `* Grade: 1.4 (top 10% of cohort).
-* Bachelor's thesis: 'Online estimation of the geometric median in a Hilbert space'.`,
+* Bachelor's thesis: ['Online estimation of the geometric median in a Hilbert space'](/post/geometric-median-bachelor-thesis).`,
   },
 ];
 
