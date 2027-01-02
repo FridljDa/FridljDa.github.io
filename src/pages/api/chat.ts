@@ -4,7 +4,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { getBlogPostRawMarkdown, profileToMarkdown } from '../../utils/markdown-generator';
 import { BIOGRAPHY } from '../../data/site';
 import { logger } from '../../utils/logger';
-import { getEnvVar } from '../../utils/env';
 import {
   validateContentType,
   parseChatRequest,
@@ -80,7 +79,11 @@ export const POST: APIRoute = async ({ request }) => {
     }
     const validatedBody = parseResult.data;
 
-    const apiKey = getEnvVar('GEMINI_API_KEY');
+    // Written out in full: the build only includes a variable it finds by name
+    const apiKey = import.meta.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('Environment variable GEMINI_API_KEY is not set');
+    }
     const secretPassword = import.meta.env.SECRET_PASSWORD;
 
     // The chat works without the challenge; it just has no password to leak
